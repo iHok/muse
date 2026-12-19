@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ミラクデク</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#06231a;--bg2:#0c3a2a;--panel:#123c2d;--panel2:#1d5240;--line:#2a5c46;
+  --ink:#f3ecd9;--sub:#b9cfc2;--gold:#f2c14e;--red:#e4574d;--card:#f6efdc;--cardink:#26312a;
+  --chip:#0a2119;--accent:#2e7d5b;
+}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100dvh}
+button{font:inherit;cursor:pointer;min-height:36px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 28px}
+h1{font-size:22px;margin:2px 0 2px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+h1 .titleicon{font-size:18px;background:var(--card);border-radius:5px;padding:2px 4px;line-height:1}
+.subtitle{color:var(--sub);font-size:12px;margin:0 0 12px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.langbtn{background:rgba(6,24,18,.5);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:12.5px;flex:none;margin-top:2px}
+.quickbtn{display:block;width:100%;background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border:1px solid #c79a2e;border-radius:10px;padding:13px;font-size:16px;font-weight:900}
+.quickhint{color:var(--sub);font-size:11.5px;line-height:1.55;margin:6px 2px 4px}
+section.plain{margin:16px 0 0}
+section.plain h2{font-size:14.5px;margin:0 0 8px}
+.placehintrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:nowrap}
+.placehintrow .hint{color:var(--gold);font-size:11.5px;margin:0 0 8px}
+.placehintrow .facenote{color:var(--sub);font-size:11px;margin:0 0 8px;white-space:nowrap}
+section.box{background:rgba(10,33,25,.55);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+section.box h2{font-size:15px;margin:2px 0 8px}
+.hint{color:var(--sub);font-size:12.5px;margin:4px 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:700;text-align:left;align-self:stretch;vertical-align:top}
+.seg button.on{background:#1a4d38;border-color:var(--gold)}
+.seg button small{display:block;color:var(--sub);font-size:11.5px;font-weight:400;line-height:1.55;margin-top:4px}
+.seg button .suits-red{color:#f08a7d}.seg button .suits-black{color:#e8e4d4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{background:var(--card);color:var(--cardink);border:3px solid transparent;border-radius:9px;padding:7px 9px;text-align:left;width:100%;min-height:86px;position:relative}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px #7a5a12}
+.slot .pair{font-weight:800;font-size:15px}
+.slot .pair .r{color:#c0392b}.slot .pair .b{color:#222}
+.slot .role{font-size:16px;font-weight:700;margin:2px 0}
+.slot .eff{font-size:12px;line-height:1.45;color:#3c4a40;white-space:pre-line}
+.slot .face{font-size:11px;color:#5a6b5e;margin-left:10px}
+.slot.joker{background:#e9ddf5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--gold);color:#3a2c05;border-color:#c79a2e;font-weight:800;flex:1}
+.btn.danger{background:#5c2723;border-color:#8a443d}
+select,input[type=text]{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
+.deckrow{display:flex;gap:8px;margin-top:8px;align-items:center}
+.deckrow select{flex:1;min-width:0}
+.iconbtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:44px;font-size:16px}
+.iconbtn:disabled{opacity:.4}
+details.rules{background:rgba(10,33,25,.55);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+details.rules summary{font-weight:700;cursor:pointer;padding:6px 0}
+.rules h3{font-size:14px;margin:14px 0 6px;color:var(--gold)}
+.rules p,.rules li{font-size:13px;line-height:1.65;color:#e6e0cb}
+.rules ul{margin:4px 0;padding-left:18px}
+.rules table{border-collapse:collapse;width:100%;font-size:12.5px}
+.rules td,.rules th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.rules th{background:var(--panel)}
+/* battle */
+#battle{display:none;flex-direction:column;height:100dvh;max-width:640px;margin:0 auto;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));touch-action:pan-y}
+.status{background:#1b4636;border:1px solid #2f6350;border-radius:16px;padding:8px 12px}
+.status.low{border-color:var(--red)}
+.status .row1{display:flex;align-items:center;gap:8px}
+.status .avatar{font-size:20px;line-height:1}
+.status .name{font-weight:800;font-size:19px;white-space:nowrap}
+.status .suits{font-size:16px;white-space:nowrap}
+.status .suits .r{color:#f08a7d}.status .suits .b{color:#e8e4d4}
+.status .hpnum{font-weight:800;font-size:19px;white-space:nowrap}
+.status.low .hpnum{color:#ff8a80}
+.status.crit .hpnum{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hpbar{flex:1;height:12px;background:#0a2119;border-radius:99px;overflow:hidden;min-width:40px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#4fae62,#a8d86a);border-radius:99px;transition:width .4s}
+.status.low .hpbar i{background:linear-gradient(90deg,#d84a3a,#f08a3c)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;min-height:24px;align-items:center;margin-top:6px}
+.chip{background:rgba(6,24,18,.45);border:1px solid #3a6a57;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip.gold{border-color:var(--gold);color:var(--gold)}
+.chip.purple{border-color:#8b6fc7;color:#c4b5fd}
+.chip.red{border-color:#8a443d;color:#ffab9e}
+.cardbacks{display:inline-flex;gap:4px;align-items:center}
+.cardbacks i{width:16px;height:24px;background:repeating-linear-gradient(45deg,#2b3a67,#2b3a67 3px,#1c2949 3px,#1c2949 6px);border:1.5px solid #d8d2bd;border-radius:3px}
+.centerpanel{flex:1;min-height:0;display:flex;flex-direction:column;background:#0a261e;border:1px solid #26503f;border-radius:20px;padding:10px 12px;margin:8px 0}
+.turnrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px}
+.deckpill{justify-self:start;background:rgba(6,24,18,.45);border:1px solid #3a6a57;border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.turnstack{text-align:center}
+.turnpill{display:inline-block;background:var(--gold);color:#3a2c05;font-weight:900;font-size:16px;border-radius:999px;padding:2px 18px;white-space:nowrap}
+.turnwho{color:var(--gold);font-weight:800;font-size:15px;margin-top:3px;white-space:nowrap;min-height:20px}
+.turnbtns{justify-self:end;display:flex;gap:6px}
+.turnbtns button{background:#1d5240;color:var(--ink);border:1px solid #3a6a57;border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.turnbtns button:disabled{opacity:.4}
+#preview{flex:none;max-height:42%;overflow-y:auto;min-height:54px;margin:6px 0 2px;font-size:14px;line-height:2}
+#preview .selcount{font-weight:700;margin-right:6px}
+#preview .combo{display:inline-block;background:var(--gold);color:#3a2c05;font-weight:900;border-radius:999px;padding:0 14px;line-height:1.7;margin-right:6px}
+#preview .result{color:#e6e0cb;font-size:13px;line-height:1.6;margin-top:4px;background:rgba(6,24,18,.45);border:1px solid #3a6a57;border-radius:12px;padding:5px 12px}
+#log{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px;border-top:1px solid #26503f;margin-top:8px;padding-top:10px}
+.logcard{background:#0e2f25;border:1px solid #24503f;border-radius:14px;padding:8px 10px;font-size:13.5px}
+.logcard.sys{color:var(--sub)}
+.logcard .head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.logcard .chip{font-size:12.5px}
+.logcard .who{font-weight:800;border-radius:999px;padding:2px 12px;background:#8a6d2f;color:#fff8e6}
+.logcard.cpu .who{background:#5b7183}
+.logcard .combo{font-weight:700;color:var(--gold)}
+.logcard .cards{color:var(--sub);font-size:12px}
+.logcard .totals{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.logcard .hpchange{font-weight:800;margin-top:5px;color:#f0a08e}
+#hand{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,clamp(104px,16dvh,140px));gap:8px}
+.hcard{min-width:0;background:var(--card);color:var(--cardink);border:3px solid transparent;border-radius:16px;
+  padding:7px 4px 6px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.hcard:disabled{opacity:.85}
+.hcard.sel{border-color:var(--gold);background:#fffdf4;box-shadow:0 0 0 1px #c79a2e}
+.hcard .rank{align-self:flex-start;font-weight:900;font-size:21px;line-height:1.05;padding-left:6px}
+.hcard .rank .r{color:#c0392b}
+.hcard .ricon{font-size:32px;line-height:1.2;margin-top:2px}
+.hcard .rname{font-size:15.5px;font-weight:800;line-height:1.25;word-break:keep-all}
+.hcard .eff{font-size:13px;line-height:1.45;color:#3c4a40;margin-top:3px;white-space:pre-line}
+.hcard .wild{font-size:10.5px;font-weight:700;color:#6b5a8a;white-space:nowrap}
+.hcard .jname{font-size:16px;font-weight:900;color:#c0392b;line-height:1.2;margin-top:8px;white-space:nowrap}
+.hcard .badge{position:absolute;top:6px;right:6px;background:var(--gold);color:#3a2c05;font-size:10px;font-weight:900;
+  border-radius:999px;padding:2px 7px;pointer-events:none;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.hcard.joker{background:#fdf6e3}
+.hcard.joker.sel{background:#fffdf4}
+.playrow{display:flex;margin-top:10px}
+.playrow .btn{flex:1;padding:16px;font-size:20px;font-weight:900;border-radius:16px;background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border:1px solid #c79a2e}
+.playrow .btn:disabled{opacity:.45}
+/* modal */
+.modalbg{position:fixed;inset:0;background:rgba(4,14,10,.72);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modalbg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;
+  max-height:92dvh;overflow-y:auto;padding:16px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.modal h2{margin:0 0 8px;font-size:18px}
+.modal p{font-size:13.5px;line-height:1.65;color:#e6e0cb}
+.rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rolebtn{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.rolebtn.on{border-color:var(--gold)}
+.rolebtn .rn{font-weight:800;font-size:15px}
+.rolebtn .re{font-size:12.5px;color:var(--sub);margin-top:2px}
+.modal .btnrow{justify-content:flex-end}
+#detailText{white-space:pre-wrap;font-size:12.5px;line-height:1.7;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:55dvh;overflow-y:auto}
+.endpanel{background:rgba(10,33,25,.85);border:1px solid var(--gold);border-radius:12px;padding:12px;text-align:center}
+.endpanel .big{font-size:20px;font-weight:900;margin-bottom:8px}
+@media (max-width:420px){
+  .hcard .ricon{font-size:27px}.hcard .rank{font-size:18px}.hcard .rname{font-size:13.5px}
+  .hcard .eff{font-size:11px;letter-spacing:-.02em}.hcard .jname{font-size:14.5px}
+  .status .name{font-size:17px}.status .hpnum{font-size:16px}
+  .deckpill{font-size:11.5px;padding:4px 8px}
+  .turnbtns button{font-size:11.5px;padding:4px 8px}
+  .turnpill{font-size:14px;padding:2px 12px}.turnwho{font-size:13px}
+  .slot{min-height:80px}.slot .role{font-size:14.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="setup">
+  <div class="toprow">
+    <div>
+      <h1><span class="titleicon">🃏</span><span id="title">ミラクデク</span></h1>
+      <p class="subtitle" id="subtitle">トランプとキャラ（効果）を組み合わせた対戦カードゲーム</p>
+    </div>
+    <button class="langbtn" id="btnLang">English</button>
+  </div>
+
+  <button class="quickbtn" id="btnQuick"></button>
+  <p class="quickhint" id="quickHint"></p>
+
+  <section class="plain">
+    <h2 id="hColor">1. 自分の色</h2>
+    <div class="seg" id="segColor">
+      <button data-color="red"></button>
+      <button data-color="black"></button>
+    </div>
+  </section>
+
+  <section class="plain">
+    <h2 id="hMode">2. 山札ルール</h2>
+    <div class="seg" id="segMode">
+      <button data-mode="mix"></button>
+      <button data-mode="sep"></button>
+    </div>
+  </section>
+
+  <section class="plain">
+    <h2 id="hPlace">3. キャラ配置</h2>
+    <div class="placehintrow">
+      <p class="hint" id="placeHint">枠を2つタップで交換できます（長押しでキャラの説明）</p>
+      <p class="facenote" id="faceNote"></p>
+    </div>
+    <p class="hint" id="selInfo"></p>
+    <div class="grid" id="placeGrid"></div>
+    <div class="btnrow">
+      <button class="btn" id="btnShuffle"></button>
+      <button class="btn primary" id="btnStart"></button>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2 id="hDecks">4. 保存した組み合わせ</h2>
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn" id="btnSaveDeck"></button>
+      <button class="btn" id="btnApplyDeck"></button>
+    </div>
+    <div class="deckrow">
+      <select id="deckSelect" aria-label="deck"></select>
+      <button class="iconbtn" id="btnRenameDeck" title="✏️">✏️</button>
+      <button class="iconbtn" id="btnDeleteDeck" title="🗑️">🗑️</button>
+    </div>
+    <p class="hint" id="deckHint"></p>
+  </section>
+
+  <details class="rules" id="rulesBox">
+    <summary id="rulesSummary">ルール・効果・役の一覧</summary>
+    <div id="rulesBody"></div>
+  </details>
+</div>
+
+<div id="battle">
+  <div class="status" id="cpuStatus"></div>
+  <div class="centerpanel">
+    <div class="turnrow">
+      <span class="deckpill" id="deckInfo"></span>
+      <div class="turnstack">
+        <span class="turnpill" id="turnLabel"></span>
+        <div class="turnwho" id="turnWho"></div>
+      </div>
+      <div class="turnbtns">
+        <button id="btnSurrender"></button>
+        <button id="btnDetail"></button>
+      </div>
+    </div>
+    <div id="preview"></div>
+    <div id="log"></div>
+  </div>
+  <div class="status" id="youStatus"></div>
+  <div id="hand" style="margin-top:8px"></div>
+  <div class="playrow">
+    <button class="btn primary" id="btnPlay"></button>
+  </div>
+</div>
+
+<div class="modalbg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var ROLES=[
+ {id:1,icon:"⚔️",ja:"剣士",en:"Swordsman",formulaJa:"💥ceil(1.1n)",formulaEn:"💥ceil(1.1n)",
+  descJa:"数字に比例したダメージ。安定した攻撃役。",descEn:"Damage scaling with the number. A steady attacker."},
+ {id:2,icon:"🛡️",ja:"守護者",en:"Guardian",formulaJa:"🛡️ceil(1.3n)＋1〜7は✊耐える／8〜13は🧱完全防御",
+  formulaEn:"🛡️ceil(1.3n) + ✊Endure on 1-7 / 🧱Full guard on 8-13",
+  descJa:"大きなシールドに加え、1〜7は次の相手ターンの間ダメージでHPが1未満にならない✊耐える、8〜13は通常ダメージを全て無効化する🧱完全防御（貫通・毒は通過、破盾はシールドがある時だけ有効）。",
+  descEn:"Big shield plus, on 1-7, ✊Endure (HP cannot drop below 1 during the next enemy turn), or on 8-13, 🧱Full guard (negates normal damage; pierce and poison pass, shield-break works only while shield remains)."},
+ {id:3,icon:"✨",ja:"僧侶",en:"Priest",formulaJa:"✨ceil(1.3n)＋毒消しceil(0.4n)",formulaEn:"✨ceil(1.3n) + cure ceil(0.4n)",
+  descJa:"大きく回復し、自分の毒も消す。",descEn:"Heals a lot and cures your poison."},
+ {id:4,icon:"🏹",ja:"弓兵",en:"Archer",formulaJa:"🏹貫通ceil(0.9n)",formulaEn:"🏹Pierce ceil(0.9n)",
+  descJa:"シールドを無視してHPへ直接ダメージ。完全防御も貫く。",descEn:"Damage straight to HP, ignoring shield and full guard."},
+ {id:5,icon:"🧛",ja:"吸血鬼",en:"Vampire",formulaJa:"💥ceil(0.7n)＋🦇ceil(0.4n)",formulaEn:"💥ceil(0.7n) + 🦇ceil(0.4n)",
+  descJa:"ダメージを与え、HPに一部でも入れば🦇吸血回復する。シールドや完全防御で全て防がれたら回復しない。",
+  descEn:"Deals damage and heals 🦇 if any of it reaches HP. No heal if fully blocked by shield or full guard."},
+ {id:6,icon:"☠️",ja:"毒術師",en:"Poisoner",formulaJa:"☠️+ceil(n/3)",formulaEn:"☠️+ceil(n/3)",
+  descJa:"相手に毒を付ける。毒は相手ターン開始時にシールド貫通でHPへ入り、その後ceil(毒/3)減る。毒ではHPが0にならない。",
+  descEn:"Poisons the foe. At their turn start it hits HP through shield, then drops by ceil(poison/3). Poison cannot reduce HP below 1."},
+ {id:7,icon:"⚗️",ja:"錬金術師",en:"Alchemist",formulaJa:"🛡️ceil(n/4)＋8〜13（7は片方）は1枚ドロー／他は⬆️強化ceil(n/4)",
+  formulaEn:"🛡️ceil(n/4) + draw on 8-13 (one of the 7s) / ⬆️buff ceil(n/4) otherwise",
+  descJa:"小さいシールドと、手札効果。大きい数字はドロー、小さい数字は次のプレイへの強化。",
+  descEn:"Small shield plus a hand effect: draw on high numbers, buff for your next play on low ones."},
+ {id:8,icon:"🗡️",ja:"盗賊",en:"Thief",formulaJa:"💥ceil(n/5)（1〜3干渉なし／4〜10破棄／11〜13は盗むのみ）",
+  formulaEn:"💥ceil(n/5) (1-3 no interference / 4-10 discard / 11-13 steal only)",
+  descJa:"相手の手札をランダムに1枚破棄する。11〜13は通常ダメージなしで代わりに1枚盗む（自分の手札が上限なら破棄）。",
+  descEn:"Discards a random card from the foe's hand. On 11-13, no normal damage; instead steal a card (discard if your hand is full)."},
+ {id:9,icon:"🪄",ja:"祝福術師",en:"Blesser",formulaJa:"⬆️強化ceil(0.9n)",formulaEn:"⬆️Buff ceil(0.9n)",
+  descJa:"次の自分のプレイの最も大きい基礎効果に強化分が上乗せされる。対象が無いプレイでは強化が残る。",
+  descEn:"Adds to the largest base effect of your next play. If a play has no valid target, the buff stays."},
+ {id:10,icon:"🔨",ja:"破盾士",en:"Shieldbreaker",formulaJa:"🔨ceil(0.7n)（シールドには2倍）",
+  formulaEn:"🔨ceil(0.7n) (double vs shield)",
+  descJa:"シールドを2倍の効率で割り、余りはHPへ。完全防御中はシールドがある時だけ有効。",
+  descEn:"Breaks shield at double efficiency; the rest hits HP. Against full guard it works only while shield remains."},
+ {id:11,icon:"🪞",ja:"鏡騎士",en:"Mirror Knight",formulaJa:"🛡️ceil(0.4n)＋💥ceil(0.6n)",formulaEn:"🛡️ceil(0.4n) + 💥ceil(0.6n)",
+  descJa:"守りながら攻撃するバランス型。",descEn:"Attacks while defending."},
+ {id:12,icon:"📖",ja:"賢者",en:"Sage",formulaJa:"✨ceil(n/4)＋8〜13（7は片方）は1枚ドロー／他は⬆️強化ceil(n/4)",
+  formulaEn:"✨ceil(n/4) + draw on 8-13 (one of the 7s) / ⬆️buff ceil(n/4) otherwise",
+  descJa:"小さい回復と、手札効果。大きい数字はドロー、小さい数字は次のプレイへの強化。",
+  descEn:"Small heal plus a hand effect: draw on high numbers, buff for your next play on low ones."},
+ {id:13,icon:"🪓",ja:"狂戦士",en:"Berserker",formulaJa:"💥n+ceil(n/4)＋🩸自傷ceil(0.4n)",
+  formulaEn:"💥n+ceil(n/4) + 🩸self ceil(0.4n)",
+  descJa:"最大級のダメージと引き換えに、シールド無視の自傷を受ける。役が成立すると自傷は軽減される。",
+  descEn:"Huge damage at the cost of self-damage that ignores shield. Combos reduce the self-damage."}
+];
+function roleById(id){for(var i=0;i<ROLES.length;i++)if(ROLES[i].id===id)return ROLES[i];return null}
+var COMBO_JA={"":"なし","ワンペア":"ワンペア","ツーペア":"ツーペア","数値＋役ペア":"数値＋役ペア","スリーカード":"スリーカード",
+ "フルハウス":"フルハウス","フォーカード":"フォーカード","ファイブカード":"ファイブカード","ストレート":"ストレート",
+ "フラッシュ":"フラッシュ","ストレートフラッシュ":"ストレートフラッシュ","ロイヤルストレートフラッシュ":"ロイヤルストレートフラッシュ",
+ "役なし":"役なし","ハイカード":"ハイカード"};
+var COMBO_EN={"":"None","ワンペア":"One Pair","ツーペア":"Two Pair","数値＋役ペア":"Number + Role Pair","スリーカード":"Three of a Kind",
+ "フルハウス":"Full House","フォーカード":"Four of a Kind","ファイブカード":"Five of a Kind","ストレート":"Straight",
+ "フラッシュ":"Flush","ストレートフラッシュ":"Straight Flush","ロイヤルストレートフラッシュ":"Royal Straight Flush",
+ "役なし":"No Combo","ハイカード":"High Card"};
+function comboName(name){
+  if(name.indexOf("ペア×")===0)return lang==="ja"?name:"Pairs ×"+name.slice(4);
+  if(name.indexOf("＋役ペア")>0&&name!=="数値＋役ペア"){
+    var base=name.replace("＋役ペア","");
+    return (lang==="ja"?COMBO_JA[base]:COMBO_EN[base])+(lang==="ja"?"＋役ペア":" + Role Pair");
+  }
+  return lang==="ja"?(COMBO_JA[name]||name):(COMBO_EN[name]||name);
+}
+var T={
+ ja:{subtitle:"トランプとキャラ（効果）を組み合わせた対戦カードゲーム",color:"1. 自分の色",mode:"2. 山札ルール",place:"3. キャラ配置",
+  decks:"4. 保存した組み合わせ",
+  quick:"🔀 シャッフルしてすぐ開始",
+  quickHint:"自分の配置とジョーカーの初期役割をランダムに決めて、そのまま対戦を始めます。色と山札ルールは下の選択を使います。",
+  mix:"混合山札",mixSub:"赤黒54枚（ジョーカー2枚含む）を1つに混ぜて順番に取り合う。相手のカードを引いても、効果は元の持ち主の配置のまま使える（どちらの配置かは、対戦画面で名前の横に出るマークで分かる）。山札が尽きたら共有の捨て札を混ぜ直して補充する。先行はランダムで、後攻は⬆️強化+3と✊耐えるを持った状態で始まる（耐えるは1ターン目終了で消える）。",
+  sep:"別山札",sepSub:function(color){return color==="red"
+    ?"赤27枚（♥・♦、ジョーカー1枚含む）があなた、黒27枚（♠・♣）がCPU。それぞれの山札から引く基本ルール。山札が尽きたら自分の捨て札を混ぜ直して補充する。先行はランダムで、後攻は⬆️強化+3と✊耐えるを持った状態で始まる（耐えるは1ターン目終了で消える）。"
+    :"黒27枚（♠・♣、ジョーカー1枚含む）があなた、赤27枚（♥・♦）がCPU。それぞれの山札から引く基本ルール。山札が尽きたら自分の捨て札を混ぜ直して補充する。先行はランダムで、後攻は⬆️強化+3と✊耐えるを持った状態で始まる（耐えるは1ターン目終了で消える）。"},
+  red:"赤",black:"黒",
+  redSub:"あなたは♥・♦の13枠、CPUは♠・♣の13枠を使います。",
+  blackSub:"あなたは♠・♣の13枠、CPUは♥・♦の13枠を使います。",
+  faceNote:"( )内は絵札ボーナス",
+  placeHint:"枠を2つタップで交換できます（長押しでキャラの説明）",selected:function(n){return n+"を選択中"},
+  shuffle:"配置シャッフル",start:"対戦開始▶︎",saveDeck:"現在の配置を新規保存",applyDeck:"選択した配置を適用",
+  noDeck:"（保存なし）",deckHint:"保存した組み合わせを選んで「選択した配置を適用」で反映されます。最後に使った組み合わせが次回の初期選択です。",
+  rules:"ルール・効果・役の一覧",jokerTap:"タップで変更（ゲーム中は再タップ）",jokerWild:"数値マーク万能",
+  you:"あなた",cpu:"CPU",turn:function(n){return "ターン"+n},surrender:"🏳️ 降参",detail:"📜 詳細",
+  play:function(n){return n+"枚を出す"},pass:"パス（1枚引く）",invalid:"この組み合わせは出せません",pickCards:"カードを選んでください（未選択＝パス）",
+  cpuTurn:"CPUのターン",yourTurn:"あなたのターン",selCount:function(n){return "選択中 "+n+"枚"},hand:function(n){return "手札"+n},deck:function(n){return "山札"+n},discardPile:function(n){return "捨て札"+n},
+  sharedDeck:function(n){return "共有山札"+n},win:"🎉 あなたの勝ち！",lose:"CPUの勝ち…",drawGame:"引き分け",
+  rematchShuffle:"シャッフルして再戦",rematchSame:"同じ配置で再戦",backSetup:"配置に戻る",saveThis:"組み合わせを保存",
+  surrenderQ:"サレンダーしますか？",surrenderYes:"サレンダーする",cancel:"キャンセル",
+  surrendered:"サレンダー",renameQ:"組み合わせの名前",save:"保存",deleteQ:"この組み合わせを削除しますか？",del:"削除",
+  jokerTitle:"ジョーカーの役割を選ぶ",jokerTitleSetup:"ジョーカーの初期役割を選ぶ",
+  jokerShort:"数値・マーク万能。ジョーカーで役が成立すると、プレイ全体の数値効果に係数0.9が掛かります。",
+  jokerDetailBtn:"詳細",deselect:"選択解除",
+  jokerDetail:"選んだ役割の効果を使い、＋1枚ドローします。各ボタンの表示が実際の効果です。選んだ役割は効果だけで、役ペアには数えません（数値・マークの万能札として役を補います）。係数0.9は種類ごとの合計に掛かり切り捨て・最低1です（例：ダメージ合計10・回復合計5なら9と4。ドロー・破棄・盗むはそのまま）。配置画面で選んだ初期役割が、対戦でジョーカーを引いた時の初期役割になります。対戦中は選択後に再タップで役割を変更できます。",
+  detailTitle:"詳細ログ",download:"📥 ログ保存",close:"閉じる",
+  first:function(n){return "先行："+n},second:function(n){return "後攻："+n+" ⬆️強化+3 ✊耐える"},randomFirst:"ランダム先行",
+  startLog:function(m){return "対戦開始！ "+m+"。"},poisonTick:function(n,p){return "毒で"+n+"ダメージ（シールド貫通・HP1残り下限、毒は"+p+"に）"},
+  passLog:"パス",noCombo:"なし",resultYou:"あなた",resultCpu:"CPU",
+  saved:function(n){return "「"+n+"」を保存しました"},applied:function(n){return "「"+n+"」を適用しました"},
+  deckName:function(n){return "組み合わせ"+n},storageFull:"保存できませんでした（保存領域が満杯かもしれません）",
+  endure:"✊耐える",fullGuard:"🧱完全防御",buff:function(n){return "⬆️強化+"+n},poisonChip:function(n){return "☠️毒"+n},
+  shieldChip:function(n){return "🛡️"+n},hp1:"✊耐えるでHP1残り",hp1First:"✊耐える（1ターン目）でHP1残り"},
+ en:{subtitle:"A card battler combining playing cards with character effects",color:"1. Your color",mode:"2. Deck rule",place:"3. Character placement",
+  decks:"4. Saved combinations",
+  quick:"🔀 Shuffle & start right away",
+  quickHint:"Randomizes your placement and the Joker's starting role, then starts the battle. Your color and deck rule selections below are used.",
+  mix:"Mixed deck",mixSub:"All 54 red and black cards (incl. 2 Jokers) shuffled into one deck you both draw from. Even the foe's cards keep their owner's placement effects (the suit marks by each name in battle show whose placement it is). When the deck runs out, the shared discard is reshuffled. First player is random; the second starts with ⬆️Buff +3 and ✊Endure (Endure fades after turn 1).",
+  sep:"Separate decks",sepSub:function(color){return color==="red"
+    ?"The 27 red cards (♥・♦, incl. 1 Joker) are yours; the 27 black cards (♠・♣) are the CPU's. The basic rule: each draws from their own deck, reshuffling their own discard when it runs out. First player is random; the second starts with ⬆️Buff +3 and ✊Endure (Endure fades after turn 1)."
+    :"The 27 black cards (♠・♣, incl. 1 Joker) are yours; the 27 red cards (♥・♦) are the CPU's. The basic rule: each draws from their own deck, reshuffling their own discard when it runs out. First player is random; the second starts with ⬆️Buff +3 and ✊Endure (Endure fades after turn 1)."},
+  red:"Red",black:"Black",
+  redSub:"You use the ♥・♦ 13 frames; the CPU uses the ♠・♣ 13 frames.",
+  blackSub:"You use the ♠・♣ 13 frames; the CPU uses the ♥・♦ 13 frames.",
+  faceNote:"( ) = face-card bonus",
+  placeHint:"Tap two frames to swap them (long-press for the character description)",selected:function(n){return n+" selected"},
+  shuffle:"Shuffle placement",start:"Start battle ▶︎",saveDeck:"Save current as new",applyDeck:"Apply selected combination",
+  noDeck:"(none saved)",deckHint:"Pick a saved combination, then press Apply. The last one used is preselected next time.",
+  rules:"Rules, effects & combos",jokerTap:"Tap to change (re-tap in battle)",jokerWild:"Wild number/suit",
+  you:"You",cpu:"CPU",turn:function(n){return "Turn "+n},surrender:"🏳️ Surrender",detail:"📜 Details",
+  play:function(n){return "Play "+n},pass:"Pass (draw 1)",invalid:"This combination cannot be played",pickCards:"Pick cards (none = pass)",
+  cpuTurn:"CPU's turn",yourTurn:"Your turn",selCount:function(n){return n+" selected"},hand:function(n){return "Hand "+n},deck:function(n){return "Deck "+n},discardPile:function(n){return "Discard "+n},
+  sharedDeck:function(n){return "Shared deck "+n},win:"🎉 You win!",lose:"CPU wins…",drawGame:"Draw",
+  rematchShuffle:"Shuffle & rematch",rematchSame:"Rematch, same placement",backSetup:"Back to placement",saveThis:"Save combination",
+  surrenderQ:"Surrender this battle?",surrenderYes:"Surrender",cancel:"Cancel",
+  surrendered:"Surrendered",renameQ:"Combination name",save:"Save",deleteQ:"Delete this combination?",del:"Delete",
+  jokerTitle:"Choose the Joker's role",jokerTitleSetup:"Choose the Joker's starting role",
+  jokerShort:"Wild number and suit. If a combo is made with the Joker, all numeric effects of the play are multiplied by 0.9.",
+  jokerDetailBtn:"Details",deselect:"Deselect",
+  jokerDetail:"Uses the chosen role's effect and draws +1 card. Each button shows the actual effect. The chosen role is effect-only and does not count for role pairs (the Joker completes combos as a wild number/suit). The 0.9 factor applies to each effect-type total, rounded down, minimum 1 (e.g. damage total 10 and heal total 5 become 9 and 4; draw/discard/steal are unchanged). The starting role chosen on the placement screen is the role when drawn. In battle, re-tap a selected Joker to change its role.",
+  detailTitle:"Detailed log",download:"📥 Save log",close:"Close",
+  first:function(n){return "First: "+n},second:function(n){return "Second: "+n+" ⬆️Buff +3 ✊Endure"},randomFirst:"Random first player",
+  startLog:function(m){return "Battle start! "+m+"."},poisonTick:function(n,p){return n+" poison damage (through shield, HP floor 1; poison now "+p+")"},
+  passLog:"Pass",noCombo:"None",resultYou:"You",resultCpu:"CPU",
+  saved:function(n){return "Saved \""+n+"\""},applied:function(n){return "Applied \""+n+"\""},
+  deckName:function(n){return "Combination "+n},storageFull:"Could not save (storage may be full)",
+  endure:"✊Endure",fullGuard:"🧱Full guard",buff:function(n){return "⬆️Buff +"+n},poisonChip:function(n){return "☠️Poison "+n},
+  shieldChip:function(n){return "🛡️"+n},hp1:"✊Endure: HP left at 1",hp1First:"✊Endure (turn 1): HP left at 1"}
+};
+var lang="ja";
+function t(k){return T[lang][k]}
+function roleName(r){return lang==="ja"?r.ja:r.en}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var RANK_LABEL={1:"A",11:"J",12:"Q",13:"K"};
+function rankLabel(r){return RANK_LABEL[r]||String(r)}
+function suitClass(s){return (s==="♥"||s==="♦")?"r":"b"}
+
+/* ================= effects ================= */
+var ceil=Math.ceil;
+function components(card){
+  if(card.joker)return jokerComponents(card.jokerRole);
+  var n=Math.min(card.rank,10),a=[];
+  function add(type,amt){a.push({type:type,amt:amt,base:amt})}
+  switch(card.role){
+    case 1:add("dmg",ceil(1.1*n));break;
+    case 2:add("shield",ceil(1.3*n));add(card.rank<=7?"endure":"full",0);break;
+    case 3:add("heal",ceil(1.3*n));add("cure",ceil(0.4*n));break;
+    case 4:add("pierce",ceil(0.9*n));break;
+    case 5:add("dmg",ceil(0.7*n));add("vheal",ceil(0.4*n));break;
+    case 6:add("poison",ceil(n/3));break;
+    case 7:add("shield",ceil(n/4));
+      if(card.rank>=8||(card.rank===7&&card.sevenMain))add("draw",1);else add("buff",ceil(n/4));break;
+    case 8:if(card.rank>=11)add("steal",1);
+      else{add("dmg",ceil(n/5));if(card.rank>=4)add("discard",1)}break;
+    case 9:add("buff",ceil(0.9*n));break;
+    case 10:add("break",ceil(0.7*n));break;
+    case 11:add("shield",ceil(0.4*n));add("dmg",ceil(0.6*n));break;
+    case 12:add("heal",ceil(n/4));
+      if(card.rank>=8||(card.rank===7&&card.sevenMain))add("draw",1);else add("buff",ceil(n/4));break;
+    case 13:add("dmg",n+ceil(n/4));add("self",ceil(0.4*n));break;
+  }
+  if(card.rank===11)add("fshield",3);
+  if(card.rank===12)add("fheal",3);
+  if(card.rank===13)add("fdmg",3);
+  return a;
+}
+function jokerComponents(roleId){
+  var a=[];function add(type,amt){a.push({type:type,amt:amt,base:amt})}
+  switch(roleId){
+    case 1:add("dmg",7);break;
+    case 2:add("shield",5);add("dmg",3);break;
+    case 3:add("heal",4);add("cure",3);break;
+    case 4:add("pierce",6);break;
+    case 5:add("dmg",5);add("vheal",2);break;
+    case 6:add("dmg",3);add("poison",2);break;
+    case 7:add("shield",2);add("dmg",4);break;
+    case 8:add("dmg",1);add("discard",1);break;
+    case 9:add("buff",4);add("dmg",3);break;
+    case 10:add("break",5);break;
+    case 11:add("shield",2);add("dmg",4);break;
+    case 12:add("heal",2);add("dmg",4);break;
+    case 13:add("dmg",8);add("self",3);break;
+    default:add("dmg",7);
+  }
+  add("draw",1);
+  return a;
+}
+var EFF_ICON={dmg:"💥",fdmg:"💥",pierce:"🏹",break:"🔨",shield:"🛡️",fshield:"🛡️",heal:"✨",fheal:"✨",
+  vheal:"🦇",poison:"☠️",cure:"💊",buff:"⬆️",draw:"🃏",discard:"🗑️",steal:"🤲",self:"🩸",endure:"✊",full:"🧱"};
+function effText(comps){
+  return comps.map(function(c){
+    if(c.type==="endure")return lang==="ja"?"✊耐える":"✊Endure";
+    if(c.type==="full")return lang==="ja"?"🧱完全防御":"🧱Full guard";
+    var sign=(c.type==="self")?"-":"+";
+    if(c.type==="dmg"||c.type==="fdmg"||c.type==="pierce"||c.type==="break")sign="";
+    return EFF_ICON[c.type]+sign+c.amt;
+  }).join(" ");
+}
+function cardEffText(card){return effText(components(card))}
+
+/* ================= combo ================= */
+function comboPlain(cards){
+  if(cards.length<2)return{name:"",cap:0};
+  var rankCounts={},charCounts={};
+  cards.forEach(function(c){
+    rankCounts[c.rank]=(rankCounts[c.rank]||0)+1;
+    if(c.role>0)charCounts[c.role]=(charCounts[c.role]||0)+1;
+  });
+  var maxRank=Math.max.apply(null,Object.values(rankCounts).concat([0]));
+  var maxChar=Math.max.apply(null,Object.values(charCounts).concat([0]));
+  var maxGroup=Math.max(maxRank,maxChar);
+  var ranks=cards.map(function(c){return c.rank}).sort(function(a,b){return a-b});
+  var flush=cards.length===5&&cards.every(function(c){return c.suit===cards[0].suit});
+  var uniq=ranks.filter(function(v,i){return ranks.indexOf(v)===i});
+  var royalSeq=JSON.stringify(ranks)==="[1,10,11,12,13]";
+  var straight=cards.length===5&&uniq.length===5&&((ranks[4]-ranks[0]===4)||royalSeq);
+  var cands=[];function add(name,cap){cands.push({name:name,cap:cap})}
+  if(cards.length===5){
+    if(flush&&royalSeq)add("ロイヤルストレートフラッシュ",13);
+    else if(straight&&flush)add("ストレートフラッシュ",11);
+    if(flush)add("フラッシュ",7);
+    if(straight)add("ストレート",6.5);
+  }
+  if(maxGroup>=5)add("ファイブカード",14.5);
+  else if(maxGroup===4)add("フォーカード",9.5);
+  else if(cards.length===5&&maxGroup===3){
+    var fh=false;
+    for(var i=0;i<5&&!fh;i++)for(var j=i+1;j<5&&!fh;j++)for(var k=j+1;k<5&&!fh;k++){
+      var trio=[cards[i],cards[j],cards[k]];
+      var rest=cards.filter(function(_,x){return x!==i&&x!==j&&x!==k});
+      var trioOk=(trio[0].rank===trio[1].rank&&trio[1].rank===trio[2].rank)||
+        (trio[0].role>0&&trio[0].role===trio[1].role&&trio[1].role===trio[2].role);
+      var pairOk=rest[0].rank===rest[1].rank||(rest[0].role>0&&rest[0].role===rest[1].role);
+      if(trioOk&&pairOk)fh=true;
+    }
+    if(fh)add("フルハウス",8.5);else add("スリーカード",6.5);
+  }
+  else if(maxGroup===3)add("スリーカード",6.5);
+  else{
+    var rankPairs=Object.values(rankCounts).reduce(function(s,v){return s+Math.floor(v/2)},0);
+    var charPairs=Object.values(charCounts).reduce(function(s,v){return s+Math.floor(v/2)},0);
+    var units=rankPairs+charPairs;
+    var capByUnits=[0,3.5,7,8,9.5,11];
+    if(units===2&&rankPairs>=1&&charPairs>=1)add("数値＋役ペア",7);
+    else if(units===2)add("ツーペア",5);
+    else if(units>=1)add(units===1?"ワンペア":"ペア×"+units,capByUnits[Math.min(units,5)]);
+  }
+  if(!cands.length)return{name:cards.length===5?"ハイカード":"役なし",cap:0};
+  cands.sort(function(a,b){return b.cap-a.cap});
+  var best=cands[0];
+  if(["ストレート","フラッシュ","ストレートフラッシュ","ロイヤルストレートフラッシュ"].indexOf(best.name)>=0){
+    var cp=Object.values(charCounts).reduce(function(s,v){return s+Math.floor(v/2)},0);
+    if(cp>=1)return{name:best.name+"＋役ペア",cap:best.cap+Math.min(cp,2)*2};
+  }
+  return best;
+}
+var comboCache={};
+function combo(cards){
+  var key=cards.map(function(c){return c.joker?"J":c.rank+c.suit+"#"+c.role}).sort().join(",");
+  if(comboCache[key])return comboCache[key];
+  var jokerIdx=[];
+  cards.forEach(function(c,i){if(c.joker)jokerIdx.push(i)});
+  var result;
+  if(!jokerIdx.length)result=comboPlain(cards);
+  else{
+    var best={name:"役なし",cap:-1};
+    var assign=function(k,current){
+      if(k===jokerIdx.length){var cb=comboPlain(current);if(cb.cap>best.cap)best=cb;return}
+      var idx=jokerIdx[k];
+      for(var r=1;r<=13;r++){
+        var suits=cards.length===5?["♥","♦","♠","♣"]:["♥"];
+        for(var s=0;s<suits.length;s++){
+          var next=current.slice();
+          var copy={};for(var p in current[idx])copy[p]=current[idx][p];
+          copy.rank=r;copy.suit=suits[s];copy.role=-1-idx;copy.joker=false;
+          next[idx]=copy;assign(k+1,next);
+        }
+      }
+    };
+    assign(0,cards.slice());
+    result=best;
+  }
+  comboCache[key]=result;return result;
+}
+function validPlay(cards,handSize){
+  if(cards.length===0)return handSize<8;
+  if(cards.length===1)return true;
+  var cb=combo(cards);
+  if(cb.cap<=0)return false;
+  var n=cards.length,name=cb.name;
+  if(name==="ワンペア")return n===2;
+  if(name==="ツーペア")return n===4;
+  if(name==="数値＋役ペア")return n<=4;
+  if(name==="ペア×3")return n===4;
+  if(name==="ペア×4")return n===5;
+  if(name==="スリーカード")return n===3;
+  if(name==="フォーカード")return n===4;
+  return n===5;
+}
+
+/* ================= resolution ================= */
+var BUFFABLE={dmg:1,pierce:1,break:1,shield:1,heal:1,vheal:1,poison:1,cure:1,buff:1};
+function resolveEntries(cards,actorBuff){
+  var cb=cards.length>=2?combo(cards):{name:"",cap:0};
+  var entries=[];
+  cards.forEach(function(card,ci){
+    components(card).forEach(function(c){
+      entries.push({type:c.type,base:c.base,amt:c.amt,card:card,cardIndex:ci,buffed:0});
+    });
+  });
+  var buffUsed=0;
+  if(actorBuff>0){
+    var target=null;
+    entries.forEach(function(e){
+      if(BUFFABLE[e.type]&&(!target||e.base>target.base))target=e;
+    });
+    if(target){target.base+=actorBuff;target.buffed=actorBuff;buffUsed=actorBuff}
+  }
+  entries.forEach(function(e){
+    if(e.type==="draw"||e.type==="discard"||e.type==="steal"||e.type==="endure"||e.type==="full"||
+       e.type==="fdmg"||e.type==="fshield"||e.type==="fheal"){e.amt=e.base;return}
+    if(!cb.cap){e.amt=e.base;return}
+    var boosted=Math.round(e.base+cb.cap*(e.base+4)/(e.base+12));
+    if(e.type==="self")e.amt=Math.max(1,e.base-ceil((boosted-e.base)/2));
+    else e.amt=boosted;
+  });
+  var jokerCoef=false;
+  if(cb.cap>0&&cards.some(function(c){return c.joker})){
+    jokerCoef=true;
+    var keyOf=function(type){
+      if(["dmg","fdmg","pierce","break"].indexOf(type)>=0)return "damage";
+      if(type==="fshield")return "shield";
+      if(type==="fheal")return "heal";
+      return type;
+    };
+    var groups={};
+    entries.forEach(function(e,i){
+      if(e.type==="draw"||e.type==="discard"||e.type==="steal"||e.type==="endure"||e.type==="full")return;
+      var k=keyOf(e.type);(groups[k]=groups[k]||[]).push(i);
+    });
+    Object.keys(groups).forEach(function(k){
+      var idx=groups[k];
+      var total=idx.reduce(function(s,i){return s+entries[i].amt},0);
+      if(total<=0)return;
+      var reduction=total-Math.max(1,Math.floor(total*0.9));
+      idx.sort(function(a,b){return entries[b].amt-entries[a].amt});
+      for(var q=0;q<idx.length&&reduction>0;q++){
+        var cut=Math.min(reduction,entries[idx[q]].amt);
+        entries[idx[q]].amt-=cut;reduction-=cut;
+      }
+    });
+  }
+  return{combo:cb,entries:entries,buffUsed:buffUsed,jokerCoef:jokerCoef};
+}
+function totalsOf(entries){
+  var tot={};
+  entries.forEach(function(e){
+    if(e.type==="endure"||e.type==="full"){tot[e.type]=1;return}
+    tot[e.type]=(tot[e.type]||0)+e.amt;
+  });
+  return tot;
+}
+function chipHTML(tot,jokerCoef){
+  var order=["dmg","fdmg","pierce","break","shield","fshield","heal","fheal","vheal","poison","cure","buff","draw","discard","steal","self","endure","full"];
+  var html="";
+  order.forEach(function(type){
+    if(!tot[type])return;
+    if(type==="endure"){html+='<span class="chip gold">✊'+(lang==="ja"?"耐える":"Endure")+'</span>';return}
+    if(type==="full"){html+='<span class="chip gold">🧱'+(lang==="ja"?"完全防御":"Full guard")+'</span>';return}
+    var sign=(type==="self")?"-":(type==="dmg"||type==="fdmg"||type==="pierce"||type==="break")?"":"+";
+    html+='<span class="chip">'+EFF_ICON[type]+sign+tot[type]+'</span>';
+  });
+  if(jokerCoef)html+='<span class="chip purple">🃏×0.9</span>';
+  return html;
+}
+
+/* ================= game state ================= */
+var setup={mode:"mix",color:"red",order:shuffleArr([1,2,3,4,5,6,7,8,9,10,11,12,13]),
+  jokerRole:1+Math.floor(Math.random()*13),selFrame:-1,decks:[],deckSel:""};
+var G=null;
+var cardSeq=1;
+function suitsFor(color){return color==="red"?["♥","♦"]:["♠","♣"]}
+function buildDeckCards(color,order,owner,jokerRole){
+  var suits=suitsFor(color),d=[];
+  suits.forEach(function(s,si){
+    for(var r=1;r<=13;r++){
+      d.push({id:cardSeq++,rank:r,suit:s,owner:owner,joker:false,
+        role:si===0?order[r-1]:order[13-r],sevenMain:(si===0&&r===7),jokerRole:0});
+    }
+  });
+  d.push({id:cardSeq++,rank:0,suit:"🃏",owner:owner,joker:true,role:0,sevenMain:false,jokerRole:jokerRole});
+  return shuffleArr(d);
+}
+function mkPlayer(key,color,order,jokerRole){
+  return{key:key,color:color,order:order.slice(),jokerRole:jokerRole,hp:54,shield:0,poison:0,buff:0,
+    endure:false,fullGuard:false,hand:[],deck:[],discard:[]};
+}
+function deckOf(p){return G.mode==="mix"?G.shared:p.deck}
+function discardOf(p){return G.mode==="mix"?G.sharedDiscard:p.discard}
+function drawCards(p,count){
+  var drawn=0;
+  while(drawn<count&&p.hand.length<8){
+    var d=deckOf(p);
+    if(!d.length){
+      var pile=discardOf(p);
+      if(!pile.length)break;
+      var nd=shuffleArr(pile.splice(0,pile.length));
+      if(G.mode==="mix")G.shared=nd;else p.deck=nd;
+      d=deckOf(p);
+    }
+    p.hand.push(d.pop());drawn++;
+  }
+  return drawn;
+}
+function other(p){return p===G.you?G.cpu:G.you}
+function playerName(p){return p.key==="you"?t("you"):t("cpu")}
+
+function cloneForPreview(){
+  function cp(p){return{key:p.key,hp:p.hp,shield:p.shield,poison:p.poison,buff:p.buff,
+    endure:p.endure,fullGuard:p.fullGuard,hand:p.hand.slice(),deck:p.deck,discard:p.discard}}
+  return{you:cp(G.you),cpu:cp(G.cpu),mode:G.mode,shared:G.shared,sharedDiscard:G.sharedDiscard,turn:G.turn,preview:true};
+}
+/* Apply resolved entries to state S (real G or preview clone). Returns summary. */
+function applyPlay(S,actor,foe,cards,resolved){
+  var sum={hpDealt:0,selfDealt:0,healed:0,shieldGained:0,poisonAdded:0,cured:0,buffGained:0,
+    drawn:0,discarded:0,stolen:0,blocked:0,hp1Saved:false,detail:[]};
+  var foeHpBefore=foe.hp,actorHpBefore=actor.hp;
+  if(resolved.buffUsed>0){
+    actor.buff-=resolved.buffUsed;
+    var tgt=null;resolved.entries.forEach(function(e){if(e.buffed)tgt=e});
+    if(tgt)sum.detail.push((lang==="ja"?"強化+":"Buff +")+resolved.buffUsed+(lang==="ja"?"は":" applied to ")+cardLabel(tgt.card)+(lang==="ja"?"に適用":""));
+  }
+  function hpDamage(target,amt,fromFoe){
+    if(amt<=0)return 0;
+    var floor=(fromFoe&&target.endure)||S.turn===1;
+    var dealt=amt;
+    if(floor&&target.hp-dealt<1){dealt=Math.max(0,target.hp-1);if(amt>dealt)sum.hp1Saved=true}
+    target.hp-=dealt;return dealt;
+  }
+  function normalDamage(target,amt){
+    if(target.fullGuard){sum.blocked+=amt;return 0}
+    var absorbed=Math.min(target.shield,amt);
+    target.shield-=absorbed;
+    return hpDamage(target,amt-absorbed,true);
+  }
+  var order=["shield","fshield","heal","fheal","cure","poison","buff","endure","full",
+             "dmg","fdmg","pierce","break","self","vheal","discard","steal","draw"];
+  order.forEach(function(type){
+    resolved.entries.filter(function(e){return e.type===type}).forEach(function(e){
+      var amt=e.amt,label=cardLabel(e.card);
+      switch(type){
+        case "shield":case "fshield":{
+          var before=actor.shield;actor.shield=Math.min(30,actor.shield+amt);
+          sum.shieldGained+=actor.shield-before;
+          sum.detail.push(label+" "+(lang==="ja"?"シールド+":"Shield +")+amt+(type==="fshield"?(lang==="ja"?"（絵札ボーナス）":" (face bonus)"):""));
+          break}
+        case "heal":case "fheal":{
+          var hb=actor.hp;actor.hp=Math.min(54,actor.hp+amt);sum.healed+=actor.hp-hb;
+          sum.detail.push(label+" "+(lang==="ja"?"回復":"Heal ")+amt+(lang==="ja"?"（実際":" (actual ")+(actor.hp-hb)+(lang==="ja"?"）":")")+(type==="fheal"?(lang==="ja"?"（絵札ボーナス）":" (face bonus)"):""));
+          break}
+        case "cure":{
+          var cb2=actor.poison;actor.poison=Math.max(0,actor.poison-amt);sum.cured+=cb2-actor.poison;
+          sum.detail.push(label+" "+(lang==="ja"?"毒消し":"Cure ")+amt+(lang==="ja"?"（毒は":" (poison now ")+actor.poison+(lang==="ja"?"に）":")"));
+          break}
+        case "poison":
+          foe.poison+=amt;sum.poisonAdded+=amt;
+          sum.detail.push(label+" "+(lang==="ja"?"毒+":"Poison +")+amt+(lang==="ja"?"（":" (")+playerName(foe)+(lang==="ja"?"の毒は":" poison now ")+foe.poison+(lang==="ja"?"に）":")"));
+          break;
+        case "buff":
+          actor.buff+=amt;sum.buffGained+=amt;
+          sum.detail.push(label+" "+(lang==="ja"?"強化+":"Buff +")+amt);
+          break;
+        case "endure":
+          actor.endure=true;
+          sum.detail.push(label+" ✊"+(lang==="ja"?"耐える（次の相手ターンの間HP1残り）":"Endure (HP floor 1 next enemy turn)"));
+          break;
+        case "full":
+          actor.fullGuard=true;
+          sum.detail.push(label+" 🧱"+(lang==="ja"?"完全防御（次の相手ターン）":"Full guard (next enemy turn)"));
+          break;
+        case "dmg":case "fdmg":{
+          var dealt=normalDamage(foe,amt);sum.hpDealt+=dealt;
+          sum.detail.push(label+" "+(lang==="ja"?"ダメージ":"Damage ")+amt+(lang==="ja"?"（実ダメージ":" (HP damage ")+dealt+(lang==="ja"?"）":")")+(type==="fdmg"?(lang==="ja"?"（絵札ボーナス）":" (face bonus)"):""));
+          break}
+        case "pierce":{
+          var pd=hpDamage(foe,amt,true);sum.hpDealt+=pd;
+          sum.detail.push(label+" "+(lang==="ja"?"貫通ダメージ":"Pierce damage ")+amt+(lang==="ja"?"（実ダメージ":" (HP damage ")+pd+(lang==="ja"?"）":")"));
+          break}
+        case "break":{
+          var bd=0,shieldLost=0;
+          if(foe.fullGuard&&foe.shield<=0){sum.blocked+=amt}
+          else if(foe.shield>=amt*2){shieldLost=amt*2;foe.shield-=shieldLost}
+          else{shieldLost=foe.shield;var cost=ceil(foe.shield/2);foe.shield=0;bd=hpDamage(foe,Math.max(0,amt-cost),true)}
+          sum.hpDealt+=bd;
+          sum.detail.push(label+" "+(lang==="ja"?"破盾ダメージ":"Break damage ")+amt+(lang==="ja"?"（シールド-":" (shield -")+shieldLost+(lang==="ja"?"、実ダメージ":" , HP damage ")+bd+(lang==="ja"?"）":")"));
+          break}
+        case "self":{
+          var sd=hpDamage(actor,amt,false);sum.selfDealt+=sd;
+          sum.detail.push(label+" "+(lang==="ja"?"自傷":"Self-damage ")+amt+(lang==="ja"?"（シールド無視、実ダメージ":" (ignores shield, HP damage ")+sd+(lang==="ja"?"）":")"));
+          break}
+        case "vheal":{
+          if(sum.hpDealt>0){
+            var vb=actor.hp;actor.hp=Math.min(54,actor.hp+amt);sum.healed+=actor.hp-vb;
+            sum.detail.push(label+" 🦇"+(lang==="ja"?"吸血回復":"Drain heal ")+amt+(lang==="ja"?"（実際":" (actual ")+(actor.hp-vb)+(lang==="ja"?"）":")"));
+          }else{
+            sum.detail.push(label+" 🦇"+(lang==="ja"?"吸血回復なし（HPに入らなかった）":"No drain heal (no HP damage)"));
+          }
+          break}
+        case "discard":{
+          if(foe.hand.length){
+            var di=S.preview?foe.hand.length-1:Math.floor(Math.random()*foe.hand.length);
+            var dc=foe.hand.splice(di,1)[0];
+            if(!S.preview)discardOf(foe).push(dc);
+            sum.discarded++;
+            sum.detail.push(label+" "+(lang==="ja"?"相手の":"Discarded foe's ")+(S.preview?"":cardLabel(dc))+(lang==="ja"?"を破棄":""));
+          }else sum.detail.push(label+" "+(lang==="ja"?"破棄対象なし":"Nothing to discard"));
+          break}
+        case "steal":{
+          if(foe.hand.length){
+            var si=S.preview?foe.hand.length-1:Math.floor(Math.random()*foe.hand.length);
+            var sc=foe.hand.splice(si,1)[0];
+            if(actor.hand.length<8){actor.hand.push(sc);sum.stolen++;
+              sum.detail.push(label+" "+(lang==="ja"?"相手の":"Stole foe's ")+(S.preview?"":cardLabel(sc))+(lang==="ja"?"を盗んだ":""));
+            }else{
+              if(!S.preview)discardOf(foe).push(sc);
+              sum.discarded++;
+              sum.detail.push(label+" "+(lang==="ja"?"手札上限のため相手の":"Hand full; discarded foe's ")+(S.preview?"":cardLabel(sc))+(lang==="ja"?"を破棄":""));
+            }
+          }else sum.detail.push(label+" "+(lang==="ja"?"盗む対象なし":"Nothing to steal"));
+          break}
+        case "draw":{
+          var dn=0;
+          if(S.preview){dn=Math.min(amt,8-actor.hand.length);for(var q=0;q<dn;q++)actor.hand.push(null)}
+          else{var saveG=G;G=S;dn=drawCards(actor,amt);G=saveG}
+          sum.drawn+=dn;
+          sum.detail.push(label+" "+dn+(lang==="ja"?"枚引いた":" card(s) drawn"));
+          break}
+      }
+    });
+  });
+  sum.foeHpBefore=foeHpBefore;sum.actorHpBefore=actorHpBefore;
+  if(sum.hp1Saved)sum.detail.push(S.turn===1?t("hp1First"):t("hp1"));
+  return sum;
+}
+function cardLabel(card){
+  if(card.joker){
+    var r=roleById(card.jokerRole);
+    return "🃏"+(r?r.icon+roleName(r):(lang==="ja"?"ジョーカー":"Joker"));
+  }
+  var role=roleById(card.role);
+  return rankLabel(card.rank)+card.suit+"「"+role.icon+roleName(role)+"」";
+}
+function cardShort(card){
+  if(card.joker)return "🃏"+roleById(card.jokerRole).icon;
+  return rankLabel(card.rank)+card.suit+roleById(card.role).icon;
+}
+
+/* ================= persistence ================= */
+var LS_KEY="mirakudeku-v1";
+function saveLocal(){
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify({mode:setup.mode,color:setup.color,order:setup.order,
+      jokerRole:setup.jokerRole,decks:setup.decks,deckSel:setup.deckSel,lang:lang}));
+  }catch(e){}
+}
+function loadLocal(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);if(!raw)return;
+    var d=JSON.parse(raw);
+    if(d.mode)setup.mode=d.mode;
+    if(d.color)setup.color=d.color;
+    if(Array.isArray(d.order)&&d.order.length===13)setup.order=d.order;
+    if(d.jokerRole)setup.jokerRole=d.jokerRole;
+    if(Array.isArray(d.decks))setup.decks=d.decks;
+    if(d.deckSel)setup.deckSel=d.deckSel;
+    if(d.lang)lang=d.lang;
+  }catch(e){}
+}
+
+/* ================= setup UI ================= */
+function $(id){return document.getElementById(id)}
+function frameCards(frame){
+  var suits=suitsFor(setup.color);
+  return[{suit:suits[0],rank:frame+1,sevenMain:frame===6},{suit:suits[1],rank:13-frame,sevenMain:false}];
+}
+function slotHTML(frame){
+  var role=roleById(setup.order[frame]);
+  var cards=frameCards(frame);
+  var pair=cards.map(function(c){
+    return '<span class="'+suitClass(c.suit)+'">'+c.suit+rankLabel(c.rank)+'</span>';
+  }).join("・");
+  var eff=cards.map(function(c){
+    var fake={joker:false,rank:c.rank,suit:c.suit,role:role.id,sevenMain:c.sevenMain};
+    var mainComps=components(fake).filter(function(x){
+      return x.type!=="fdmg"&&x.type!=="fshield"&&x.type!=="fheal"});
+    var line='<span class="'+suitClass(c.suit)+'">'+c.suit+rankLabel(c.rank)+'</span> '+effText(mainComps);
+    if(c.rank>=11){
+      var fb=c.rank===11?"🛡️+3":c.rank===12?"✨+3":"💥3";
+      line+='\n<span class="face">('+(lang==="ja"?"絵札":"face")+" "+fb+")</span>";
+    }
+    return line;
+  }).join("\n");
+  return '<div class="pair">'+pair+'</div><div class="role">'+role.icon+" "+roleName(role)+'</div><div class="eff">'+eff+'</div>';
+}
+function renderSetup(){
+  document.documentElement.lang=lang;
+  $("title").textContent=lang==="ja"?"ミラクデク":"mir x deck";
+  $("subtitle").textContent=t("subtitle");
+  $("btnLang").textContent=lang==="ja"?"English":"日本語";
+  $("hMode").textContent=t("mode");$("hColor").textContent=t("color");
+  $("hPlace").textContent=t("place");$("hDecks").textContent=t("decks");
+  $("placeHint").textContent=t("placeHint");
+  $("faceNote").textContent=t("faceNote");
+  $("btnQuick").textContent=t("quick");
+  $("quickHint").textContent=t("quickHint");
+  $("btnShuffle").textContent="🔀 "+t("shuffle");
+  $("btnStart").textContent=t("start");
+  $("btnSaveDeck").textContent=t("saveDeck");
+  $("btnApplyDeck").textContent=t("applyDeck");
+  $("deckHint").textContent=t("deckHint");
+  $("rulesSummary").textContent=t("rules");
+  var segM=$("segMode").children;
+  segM[0].innerHTML=t("mix")+"<small>"+t("mixSub")+"</small>";
+  segM[1].innerHTML=t("sep")+"<small>"+t("sepSub")(setup.color)+"</small>";
+  segM[0].className=setup.mode==="mix"?"on":"";segM[1].className=setup.mode==="sep"?"on":"";
+  var segC=$("segColor").children;
+  segC[0].innerHTML='<span class="suits-red">♥♦</span> '+t("red")+"<small>"+t("redSub")+"</small>";
+  segC[1].innerHTML='<span class="suits-black">♠♣</span> '+t("black")+"<small>"+t("blackSub")+"</small>";
+  segC[0].className=setup.color==="red"?"on":"";segC[1].className=setup.color==="black"?"on":"";
+  $("selInfo").textContent=setup.selFrame>=0?t("selected")(roleName(roleById(setup.order[setup.selFrame]))):"";
+  var grid=$("placeGrid");grid.innerHTML="";
+  var layout=[];
+  for(var i=0;i<6;i++){layout.push(i);layout.push(12-i)}
+  layout.push(6);layout.push(-1);
+  layout.forEach(function(frame){
+    var b=document.createElement("button");
+    if(frame===-1){
+      var jr=roleById(setup.jokerRole);
+      b.className="slot joker";
+      b.innerHTML='<div class="role">🃏 '+jr.icon+(lang==="ja"?"ジョーカー":"Joker")+'</div>'+
+        '<div class="eff">'+jr.icon+roleName(jr)+" "+effText(jokerComponents(setup.jokerRole))+"\n"+t("jokerTap")+"</div>";
+      b.onclick=function(){openJokerPicker(true,null)};
+      attachLongPress(b,function(){openJokerPicker(true,null)});
+    }else{
+      b.className="slot"+(setup.selFrame===frame?" sel":"");
+      b.innerHTML=slotHTML(frame);
+      (function(f){
+        b.onclick=function(){
+          if(suppressClick)return;
+          if(setup.selFrame===-1){setup.selFrame=f}
+          else if(setup.selFrame===f){setup.selFrame=-1}
+          else{
+            var tmp=setup.order[setup.selFrame];
+            setup.order[setup.selFrame]=setup.order[f];setup.order[f]=tmp;
+            setup.selFrame=-1;setup.deckSel="";saveLocal();
+          }
+          renderSetup();
+        };
+        attachLongPress(b,function(){openRoleDesc(setup.order[f])});
+      })(frame);
+    }
+    grid.appendChild(b);
+  });
+  renderDeckSelect();
+  renderRules();
+}
+function renderDeckSelect(){
+  var sel=$("deckSelect");sel.innerHTML="";
+  if(!setup.decks.length){
+    var o=document.createElement("option");o.value="";o.textContent=t("noDeck");sel.appendChild(o);
+  }
+  setup.decks.forEach(function(d){
+    var o=document.createElement("option");o.value=d.id;o.textContent=d.name;sel.appendChild(o);
+  });
+  sel.value=setup.deckSel||"";
+  var has=!!setup.deckSel&&setup.decks.some(function(d){return d.id===setup.deckSel});
+  $("btnApplyDeck").disabled=!has;
+  $("btnRenameDeck").disabled=!has;
+  $("btnDeleteDeck").disabled=!has;
+}
+function renderRules(){
+  var ja=lang==="ja";
+  var suits=suitsFor(setup.color);
+  var frameEx=suits[0]+"1・"+suits[1]+"13、"+suits[0]+"2・"+suits[1]+"12、…、"+suits[0]+"13・"+suits[1]+"1";
+  var roleRows=ROLES.map(function(r){
+    return "<tr><td>"+r.icon+" "+roleName(r)+"</td><td>"+(ja?r.formulaJa:r.formulaEn)+"</td><td>"+(ja?r.descJa:r.descEn)+"</td></tr>";
+  }).join("");
+  var comboRows=[
+    ["ワンペア","3.5"],["数値＋役ペア","7"],["ツーペア","5"],["ペア×3","8"],["ペア×4","9.5"],
+    ["スリーカード","6.5"],["フルハウス","8.5"],["フォーカード","9.5"],["ファイブカード","14.5"],
+    ["ストレート","6.5"],["フラッシュ","7"],["ストレートフラッシュ","11"],["ロイヤルストレートフラッシュ","13"]
+  ].map(function(r){return "<tr><td>"+comboName(r[0])+"</td><td>+"+r[1]+"</td></tr>"}).join("");
+  $("rulesBody").innerHTML=
+   "<h3>"+(ja?"基本ルール":"Basic rules")+"</h3><ul>"+
+   "<li>"+(ja?"HP54。相手のHPを0にすれば勝ち（相打ちは引き分け）。":"HP 54. Reduce the foe's HP to 0 to win (mutual KO is a draw).")+"</li>"+
+   "<li>"+(ja?"先行はランダム。後攻は⬆️強化+3と✊耐えるを持って開始し、1ターン目のダメージではHPが1未満になりません。":"First player is random. The second player starts with ⬆️Buff +3 and ✊Endure; turn-1 damage cannot reduce HP below 1.")+"</li>"+
+   "<li>"+(ja?"初期手札5枚、手札上限8枚。1ターンに0〜5枚出せます（0枚パスは手札上限未満の時だけ）。複数枚は役の構成カードのみで、キッカーは混ぜられません。プレイ後に1枚引きます。":"Start with 5 cards, hand limit 8. Play 0-5 cards per turn (passing only below the hand limit). Multi-card plays must be exactly the combo's cards, no kickers. Draw 1 after playing.")+"</li>"+
+   "<li>"+(ja?"山札が尽きたら捨て札を混ぜ直して補充します。混合山札では相手のカードも元の配置の効果のまま使えます。":"When a deck runs out, shuffle the discard pile back in. In the mixed deck, the foe's cards keep their original placement effects.")+"</li>"+
+   "<li>"+(ja?"配置枠：配置枠は「"+frameEx+"」の対称13枠で、13人を1人ずつ置きます。各キャラは対の2枚だけ入ります。同じ数字の2枚は通常別キャラで、7だけ同じキャラになります。":"Placement frames: 13 mirror frames ("+frameEx+"), one character each; each character enters as exactly those 2 cards. The two cards of a rank are usually different characters; only the 7s share one.")+"</li>"+
+   "<li>"+(ja?"J/Q/Kは威力10として計算し、絵札ボーナス（J🛡️+3／Q✨+3／K💥3）が付きます。":"J/Q/K count as power 10 with a face bonus (J 🛡️+3 / Q ✨+3 / K 💥3).")+"</li>"+
+   "<li>"+(ja?"ジョーカーは各山札に1枚。数値・マーク万能で、選んだ役割の効果＋1枚ドローを使います。役が成立すると数値効果全体に係数0.9（種類ごとの合計・切り捨て・最低1）。":"One Joker per deck. Wild number/suit, uses the chosen role's effect + draw 1. If it completes a combo, all numeric effects are ×0.9 (per type total, rounded down, min 1).")+"</li>"+
+   "</ul>"+
+   "<h3>"+(ja?"キャラ一覧（n＝数字、絵札は10）":"Characters (n = rank, face cards = 10)")+"</h3>"+
+   "<table><tr><th>"+(ja?"キャラ":"Character")+"</th><th>"+(ja?"効果":"Effect")+"</th><th>"+(ja?"説明":"Notes")+"</th></tr>"+roleRows+"</table>"+
+   "<h3>"+(ja?"効果・状態":"Effects & status")+"</h3><ul>"+
+   "<li>💥"+(ja?"ダメージ：シールドで受けられます。🧱完全防御中は無効。":"Damage: absorbed by shield; negated by 🧱Full guard.")+"</li>"+
+   "<li>🏹"+(ja?"貫通：シールドと完全防御を無視してHPへ。":"Pierce: straight to HP through shield and full guard.")+"</li>"+
+   "<li>🔨"+(ja?"破盾：シールドには2倍。割るのに必要な分は切り上げで、余りがHPへ。":"Shield-break: double vs shield; excess hits HP.")+"</li>"+
+   "<li>🛡️"+(ja?"シールド：上限30。ターンが変わっても残ります。":"Shield: cap 30, persists across turns.")+"</li>"+
+   "<li>✊"+(ja?"耐える：次の相手ターンの間、ダメージでHPが1未満になりません。":"Endure: HP cannot drop below 1 during the next enemy turn.")+"</li>"+
+   "<li>🧱"+(ja?"完全防御：次の相手ターンの間、通常ダメージを全て無効化。貫通・毒は通過し、破盾はシールドがある時だけ有効。":"Full guard: negates normal damage next enemy turn. Pierce/poison pass; shield-break works only while shield remains.")+"</li>"+
+   "<li>☠️"+(ja?"毒：ターン開始時にシールド貫通でHPへ入り（HP1残り下限）、その後ceil(毒/3)減ります。":"Poison: at turn start hits HP through shield (floor 1), then drops by ceil(poison/3).")+"</li>"+
+   "<li>⬆️"+(ja?"強化：次のプレイの最も大きい基礎効果に上乗せ。対象が無いプレイでは残ります。":"Buff: adds to the largest base effect of your next play; stays if no valid target.")+"</li>"+
+   "<li>🩸"+(ja?"自傷：シールド無視で自分のHPへ。役で軽減されます。":"Self-damage: ignores your shield; combos reduce it.")+"</li>"+
+   "</ul>"+
+   "<h3>"+(ja?"役（上限＝効果量の増え方の上限）":"Combos (cap = max effect boost)")+"</h3>"+
+   "<p>"+(ja?"同じ数字でも同じキャラでもペアになります。数値ペアと役ペアはカードを共有していても両方成立し、組数を合算します。ストレート／フラッシュ系と役ペアが並立すると役ペア1組ごとに上限+2（最大+4）。効果量は基礎値が高いほど伸びが鈍る逓減式で増えます。":"Pairs form by matching number or matching character. Number pairs and role pairs can share cards and both count. Straight/flush family plus role pairs adds +2 cap per role pair (max +4). Boosts use a diminishing formula.")+"</p>"+
+   "<table><tr><th>"+(ja?"役":"Combo")+"</th><th>"+(ja?"上限":"Cap")+"</th></tr>"+comboRows+"</table>"+
+   "<h3>"+(ja?"表示・ログの見方":"Reading the display & log")+"</h3><ul>"+
+   "<li>"+(ja?"選択中のカードには役・強化適用後の効果が表示され、プレビューに合計と実際の結果（両者のHP・シールド・毒・強化・手札の前→後）が出ます。":"Selected cards show effects after combo/buff; the preview shows totals and the actual result (HP/shield/poison/buff/hand before → after).")+"</li>"+
+   "<li>"+(ja?"ログはターンごとの要約で、📜詳細から効果ごとの内訳とログ保存ができます。":"The log summarizes each turn; 📜Details shows per-effect breakdowns and log download.")+"</li>"+
+   "</ul>";
+}
+
+/* long press */
+var suppressClick=false;
+function attachLongPress(el,fn){
+  var timer=null;
+  el.addEventListener("pointerdown",function(){
+    timer=setTimeout(function(){suppressClick=true;fn();setTimeout(function(){suppressClick=false},350)},550);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    el.addEventListener(ev,function(){if(timer)clearTimeout(timer)});
+  });
+  el.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
+
+/* ================= modal ================= */
+function openModal(html){$("modalBox").innerHTML=html;$("modalBg").className="modalbg open"}
+function closeModal(){$("modalBg").className="modalbg";$("modalBox").innerHTML=""}
+function openRoleDesc(roleId){
+  var r=roleById(roleId),ja=lang==="ja";
+  openModal("<h2>"+r.icon+" "+roleName(r)+"</h2><p><b>"+(ja?r.formulaJa:r.formulaEn)+"</b></p><p>"+(ja?r.descJa:r.descEn)+"</p>"+
+    '<div class="btnrow"><button class="btn" onclick="closeModal()">'+t("close")+"</button></div>");
+}
+function openJokerPicker(isSetup,card){
+  var current=isSetup?setup.jokerRole:card.jokerRole;
+  var btns=ROLES.map(function(r){
+    return '<button class="rolebtn'+(r.id===current?" on":"")+'" data-role="'+r.id+'">'+
+      '<div class="rn">'+r.icon+" "+roleName(r)+'</div><div class="re">'+effText(jokerComponents(r.id))+"</div></button>";
+  }).join("");
+  var deselect=isSetup?"":'<button class="rolebtn" id="jokerDeselect"><div class="rn">'+t("deselect")+"</div></button>";
+  openModal("<h2>"+(isSetup?t("jokerTitleSetup"):t("jokerTitle"))+"</h2><p>"+t("jokerShort")+"</p>"+
+    '<button class="btn" id="jokerDetailBtn">'+t("jokerDetailBtn")+"</button>"+
+    '<p id="jokerDetail" style="display:none">'+t("jokerDetail")+"</p>"+
+    '<div class="rolegrid">'+btns+deselect+"</div>"+
+    '<div class="btnrow"><button class="btn" id="jokerCancel">'+t("cancel")+"</button></div>");
+  $("jokerDetailBtn").onclick=function(){
+    var d=$("jokerDetail");d.style.display=d.style.display==="none"?"block":"none";
+  };
+  $("jokerCancel").onclick=closeModal;
+  Array.prototype.forEach.call(document.querySelectorAll(".rolebtn[data-role]"),function(b){
+    b.onclick=function(){
+      var rid=parseInt(b.getAttribute("data-role"),10);
+      if(isSetup){setup.jokerRole=rid;setup.deckSel="";saveLocal();renderSetup()}
+      else{card.jokerRole=rid;G.selected[card.id]=true;renderBattle()}
+      closeModal();
+    };
+  });
+  var ds=$("jokerDeselect");
+  if(ds)ds.onclick=function(){delete G.selected[card.id];closeModal();renderBattle()};
+}
+
+/* ================= battle ================= */
+function startBattle(shufflePlacement){
+  if(shufflePlacement){
+    setup.order=shuffleArr(setup.order.slice());
+    setup.jokerRole=1+Math.floor(Math.random()*13);
+    setup.deckSel="";saveLocal();
+  }
+  comboCache={};
+  var cpuColor=setup.color==="red"?"black":"red";
+  var cpuOrder=shuffleArr([1,2,3,4,5,6,7,8,9,10,11,12,13]);
+  var cpuJoker=1+Math.floor(Math.random()*13);
+  G={mode:setup.mode,turn:1,over:false,busy:false,selected:{},logCards:[],detail:[],
+     you:mkPlayer("you",setup.color,setup.order,setup.jokerRole),
+     cpu:mkPlayer("cpu",cpuColor,cpuOrder,cpuJoker),
+     shared:[],sharedDiscard:[],result:null,surrendered:false};
+  var youDeck=buildDeckCards(setup.color,setup.order,"you",setup.jokerRole);
+  var cpuDeck=buildDeckCards(cpuColor,cpuOrder,"cpu",cpuJoker);
+  if(G.mode==="mix")G.shared=shuffleArr(youDeck.concat(cpuDeck));
+  else{G.you.deck=youDeck;G.cpu.deck=cpuDeck}
+  for(var i=0;i<5;i++){drawCards(G.you,1);drawCards(G.cpu,1)}
+  var first=Math.random()<0.5?G.you:G.cpu;
+  var second=other(first);
+  second.buff+=3;second.endure=true;
+  G.current=first;G.first=first;
+  var modeName=G.mode==="mix"?t("mix"):t("sep");
+  addDetail(1,t("startLog")(modeName));
+  addDetail(1,t("first")(playerName(first))+" / "+t("second")(playerName(second))+"（"+t("randomFirst")+"）");
+  addLogCard("sys",1,"",t("first")(playerName(first))+"　"+t("second")(playerName(second)),
+    '<span class="chip">'+t("randomFirst")+'</span><span class="chip">'+modeName+"</span>","");
+  $("setup").style.display="none";
+  $("battle").style.display="flex";
+  renderBattle();
+  beginTurn();
+}
+function addDetail(turn,text){G.detail.push("["+t("turn")(turn)+"] "+text)}
+function addLogCard(kind,turn,who,head,chips,hpchange){
+  G.logCards.push({kind:kind,turn:turn,who:who,head:head,chips:chips,hpchange:hpchange});
+}
+function beginTurn(){
+  if(G.over)return;
+  var p=G.current;
+  addDetail(G.turn,playerName(p)+(lang==="ja"?"のターン開始":" turn start"));
+  if(p.poison>0){
+    var pd=Math.min(p.poison,Math.max(0,p.hp-1));
+    p.hp-=pd;
+    p.poison-=ceil(p.poison/3);
+    if(p.poison<0)p.poison=0;
+    addDetail(G.turn,playerName(p)+(lang==="ja"?"は":" ")+t("poisonTick")(pd,p.poison));
+    addLogCard(p.key,G.turn,playerName(p),"☠️ "+(lang==="ja"?"毒":"Poison"),
+      '<span class="chip">☠️-'+pd+"</span>",
+      playerName(p)+" HP "+(p.hp+pd)+" → "+p.hp);
+  }
+  renderBattle();
+  if(p===G.cpu){
+    G.busy=true;renderBattle();
+    setTimeout(cpuTurn,850);
+  }
+}
+function selectedCards(){
+  return G.you.hand.filter(function(c){return G.selected[c.id]});
+}
+function doPlay(actor,cards){
+  var foe=other(actor);
+  var resolved=resolveEntries(cards,actor.buff);
+  var cb=resolved.combo;
+  var comboLabel=cards.length===0?t("passLog"):(cb.cap>0?comboName(cb.name):t("noCombo"));
+  addDetail(G.turn,playerName(actor)+(lang==="ja"?"の役：":" combo: ")+comboLabel+
+    (cards.length?" "+cards.map(function(c){return "「"+cardShort(c)+"」"}).join(" "):""));
+  cards.forEach(function(c){
+    actor.hand.splice(actor.hand.indexOf(c),1);
+    if(G.mode==="mix")G.sharedDiscard.push(c);
+    else (c.owner==="you"?G.you:G.cpu).discard.push(c);
+  });
+  var sum=applyPlay(G,actor,foe,cards,resolved);
+  sum.detail.forEach(function(line){addDetail(G.turn,playerName(actor)+" "+line)});
+  var tot=totalsOf(resolved.entries);
+  var hpLine="";
+  if(sum.foeHpBefore!==foe.hp)hpLine+=playerName(foe)+" HP "+sum.foeHpBefore+" → "+foe.hp+"　";
+  if(sum.actorHpBefore!==actor.hp)hpLine+=playerName(actor)+" HP "+sum.actorHpBefore+" → "+actor.hp;
+  if(sum.hp1Saved)hpLine+=(hpLine?"　":"")+(G.turn===1?t("hp1First"):t("hp1"));
+  addLogCard(actor.key,G.turn,playerName(actor),
+    '<span class="combo">'+esc(comboLabel)+'</span> <span class="cards">'+cards.map(cardShort).join(" ")+"</span>",
+    cards.length?chipHTML(tot,resolved.jokerCoef):"",hpLine);
+  addDetail(G.turn,(lang==="ja"?"合計・結果：":"Totals/result: ")+
+    playerName(actor)+" HP"+actor.hp+" 🛡️"+actor.shield+" ☠️"+actor.poison+" ⬆️"+actor.buff+" / "+
+    playerName(foe)+" HP"+foe.hp+" 🛡️"+foe.shield+" ☠️"+foe.poison+" ⬆️"+foe.buff);
+  drawCards(actor,1);
+  foe.endure=false;foe.fullGuard=false;
+  G.selected={};
+  if(checkEnd()){renderBattle();return}
+  G.turn++;
+  G.current=foe;
+  renderBattle();
+  beginTurn();
+}
+function checkEnd(){
+  if(G.you.hp>0&&G.cpu.hp>0)return false;
+  G.over=true;G.busy=false;
+  G.result=G.you.hp<=0&&G.cpu.hp<=0?"draw":(G.cpu.hp<=0?"win":"lose");
+  var msg=G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
+  addDetail(G.turn,msg);
+  addLogCard("sys",G.turn,"",msg,"","");
+  return true;
+}
+function estimatePlay(actor,foe,cards){
+  var S=cloneForPreview();
+  var a=actor.key==="you"?S.you:S.cpu,f=foe.key==="you"?S.you:S.cpu;
+  cards.forEach(function(c){a.hand.splice(a.hand.indexOf(c),1)});
+  var resolved=resolveEntries(cards,a.buff);
+  var foeHp=f.hp,actorHp=a.hp,actorShield=a.shield;
+  var sum=applyPlay(S,a,f,cards,resolved);
+  var v=(foeHp-f.hp)*1.25+(a.hp-actorHp)*1.0+(a.shield-actorShield)*0.8+
+    sum.poisonAdded*1.9+sum.cured*1.5+sum.buffGained*0.7+sum.drawn*6+
+    sum.discarded*6+sum.stolen*9;
+  if(f.fullGuard)v-=2;
+  if(a.endure||a.fullGuard)v+=3;
+  v-=4*Math.max(0,cards.length-1);
+  if(f.hp<=0)v+=1000;
+  if(a.hp<=0)v-=1000;
+  return v*(0.92+Math.random()*0.16);
+}
+function cpuTurn(){
+  if(G.over)return;
+  var actor=G.cpu,foe=G.you;
+  actor.hand.forEach(function(c){
+    if(!c.joker)return;
+    var bestRole=c.jokerRole,bestVal=-Infinity;
+    for(var rid=1;rid<=13;rid++){
+      var old=c.jokerRole;c.jokerRole=rid;
+      var v=estimatePlay(actor,foe,[c]);
+      c.jokerRole=old;
+      if(v>bestVal){bestVal=v;bestRole=rid}
+    }
+    c.jokerRole=bestRole;
+  });
+  var hand=actor.hand,best=[],bestVal=estimatePlay(actor,foe,[]);
+  if(hand.length>=8)bestVal=-Infinity;
+  var subsets=[];
+  (function rec(start,picked){
+    if(picked.length)subsets.push(picked.slice());
+    if(picked.length===5)return;
+    for(var i=start;i<hand.length;i++){picked.push(hand[i]);rec(i+1,picked);picked.pop()}
+  })(0,[]);
+  subsets.forEach(function(cards){
+    if(!validPlay(cards,hand.length))return;
+    var v=estimatePlay(actor,foe,cards);
+    if(v>bestVal){bestVal=v;best=cards}
+  });
+  G.busy=false;
+  doPlay(actor,best);
+}
+function statusHTML(p){
+  var suits=suitsFor(p.color).map(function(x){
+    return '<span class="'+suitClass(x)+'">'+x+"</span>"}).join(" ");
+  var chips="";
+  if(p.shield>0)chips+='<span class="chip">'+t("shieldChip")(p.shield)+"</span>";
+  if(p.poison>0)chips+='<span class="chip red">'+t("poisonChip")(p.poison)+"</span>";
+  if(p.buff>0)chips+='<span class="chip gold">'+t("buff")(p.buff)+"</span>";
+  if(p.endure)chips+='<span class="chip gold">'+t("endure")+"</span>";
+  if(p.fullGuard)chips+='<span class="chip gold">'+t("fullGuard")+"</span>";
+  chips+='<span class="chip">'+t("hand")(p.hand.length)+"/8</span>";
+  if(G.mode==="sep")chips+='<span class="chip">'+t("deck")(p.deck.length)+" / "+t("discardPile")(p.discard.length)+"</span>";
+  if(p.key==="cpu"&&p.hand.length){
+    var backs="";for(var i=0;i<p.hand.length;i++)backs+="<i></i>";
+    chips+='<span class="cardbacks" aria-hidden="true">'+backs+"</span>";
+  }
+  return '<div class="row1"><span class="avatar">'+(p.key==="cpu"?"🤖":"👱")+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
+    '<div class="hpbar"><i style="width:'+Math.max(0,p.hp)/54*100+'%"></i></div>'+
+    '<span class="hpnum">HP '+Math.max(0,p.hp)+"/54</span></div>"+
+    '<div class="chips">'+chips+"</div>";
+}
+function renderBattle(){
+  if(!G)return;
+  var cpuEl=$("cpuStatus"),youEl=$("youStatus");
+  cpuEl.innerHTML=statusHTML(G.cpu);youEl.innerHTML=statusHTML(G.you);
+  cpuEl.className="status"+(G.cpu.hp<=15?" low":"")+(G.cpu.hp<=10?" crit":"");
+  youEl.className="status"+(G.you.hp<=15?" low":"")+(G.you.hp<=10?" crit":"");
+  $("turnLabel").textContent=t("turn")(G.turn);
+  $("turnWho").textContent=G.over?"":G.current===G.cpu?t("cpuTurn"):t("yourTurn");
+  $("deckInfo").textContent=G.mode==="mix"
+    ?(lang==="ja"?"山札 "+G.shared.length+"・捨て札 "+G.sharedDiscard.length
+                 :"Deck "+G.shared.length+" · Discard "+G.sharedDiscard.length)
+    :(lang==="ja"?"山札 あなた"+G.you.deck.length+"・CPU"+G.cpu.deck.length
+                 :"Decks You "+G.you.deck.length+" · CPU "+G.cpu.deck.length);
+  $("btnSurrender").textContent=t("surrender");
+  $("btnSurrender").disabled=G.over;
+  $("btnDetail").textContent=t("detail");
+  var log=$("log");
+  log.innerHTML=G.logCards.map(function(e){
+    return '<div class="logcard '+e.kind+'"><div class="head"><span class="chip">'+t("turn")(e.turn)+"</span>"+
+      (e.who?'<span class="who">'+esc(e.who)+"</span>":"")+"<span>"+e.head+"</span></div>"+
+      (e.chips?'<div class="totals">'+e.chips+"</div>":"")+
+      (e.hpchange?'<div class="hpchange">'+esc(e.hpchange)+"</div>":"")+"</div>";
+  }).join("")+(G.over?endPanelHTML():"");
+  log.scrollTop=log.scrollHeight;
+  if(G.over){
+    $("btnRematchShuffle").onclick=function(){startBattle(true)};
+    $("btnRematchSame").onclick=function(){startBattle(false)};
+    $("btnBackSetup").onclick=backToSetup;
+    $("btnSaveThis").onclick=function(){saveDeck();renderBattle()};
+  }
+  renderPreview();
+  renderHand();
+  var sel=selectedCards();
+  var playBtn=$("btnPlay");
+  playBtn.textContent=sel.length?t("play")(sel.length):t("pass");
+  playBtn.disabled=G.over||G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
+}
+function endPanelHTML(){
+  var msg=G.surrendered?t("surrendered")+"　"+t("lose"):
+    G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
+  return '<div class="endpanel"><div class="big">'+msg+'</div><div class="btnrow" style="justify-content:center">'+
+    '<button class="btn primary" id="btnRematchShuffle">'+t("rematchShuffle")+"</button>"+
+    '<button class="btn" id="btnRematchSame">'+t("rematchSame")+"</button>"+
+    '<button class="btn" id="btnSaveThis">'+t("saveThis")+"</button>"+
+    '<button class="btn" id="btnBackSetup">'+t("backSetup")+"</button></div></div>";
+}
+function backToSetup(){
+  G=null;
+  $("battle").style.display="none";
+  $("setup").style.display="block";
+  renderSetup();
+}
+function renderPreview(){
+  var pv=$("preview");
+  if(G.over){pv.innerHTML="";return}
+  if(G.current!==G.you){pv.innerHTML='<span style="color:var(--sub)">'+t("cpuTurn")+"</span>";return}
+  var sel=selectedCards();
+  if(!sel.length){pv.innerHTML='<span style="color:var(--sub)">'+t("pickCards")+"</span>";return}
+  if(!validPlay(sel,G.you.hand.length)){
+    pv.innerHTML='<span class="selcount">'+t("selCount")(sel.length)+'</span><span class="combo">'+esc(comboName(combo(sel).name))+'</span><span style="color:#ffab9e">'+t("invalid")+"</span>";
+    return;
+  }
+  var resolved=resolveEntries(sel,G.you.buff);
+  var tot=totalsOf(resolved.entries);
+  var S=cloneForPreview();
+  sel.forEach(function(c){S.you.hand.splice(S.you.hand.indexOf(c),1)});
+  var before={you:{hp:G.you.hp,shield:G.you.shield,poison:G.you.poison,buff:G.you.buff,hand:G.you.hand.length},
+              cpu:{hp:G.cpu.hp,shield:G.cpu.shield,poison:G.cpu.poison,buff:G.cpu.buff,hand:G.cpu.hand.length}};
+  var sum=applyPlay(S,S.you,S.cpu,sel,resolved);
+  drawCardsPreview(S.you);
+  function line(name,b,a){
+    return name+" HP "+b.hp+"→"+a.hp+" 🛡️"+b.shield+"→"+a.shield+" ☠️"+b.poison+"→"+a.poison+
+      " ⬆️"+b.buff+"→"+a.buff+" "+t("hand")(b.hand)+"→"+a.hand.length;
+  }
+  pv.innerHTML='<span class="selcount">'+t("selCount")(sel.length)+'</span><span class="combo">'+esc(sel.length===1?t("noCombo"):comboName(resolved.combo.name))+"</span>"+
+    chipHTML(tot,resolved.jokerCoef)+
+    (sum.hp1Saved?' <span class="chip gold">'+(G.turn===1?t("hp1First"):t("hp1"))+"</span>":"")+
+    '<div class="result">'+line(t("resultYou"),before.you,S.you)+"<br>"+line(t("resultCpu"),before.cpu,S.cpu)+"</div>";
+}
+function drawCardsPreview(p){if(p.hand.length<8)p.hand.push(null)}
+function renderHand(){
+  var handEl=$("hand");handEl.innerHTML="";
+  var sel=selectedCards();
+  var resolved=sel.length&&validPlay(sel,G.you.hand.length)?resolveEntries(sel,G.you.buff):null;
+  var comboLabel=sel.length>=2&&resolved&&resolved.combo.cap>0?comboName(resolved.combo.name):"";
+  G.you.hand.forEach(function(card){
+    var b=document.createElement("button");
+    b.className="hcard"+(card.joker?" joker":"")+(G.selected[card.id]?" sel":"");
+    b.disabled=G.over||G.busy||G.current!==G.you;
+    var eff;
+    if(resolved&&G.selected[card.id]){
+      eff=effText(resolved.entries.filter(function(e){return e.card===card})
+        .map(function(e){return{type:e.type,amt:e.amt}}));
+    }else eff=cardEffText(card);
+    if(card.joker){
+      var jr=roleById(card.jokerRole);
+      b.innerHTML=(comboLabel&&G.selected[card.id]?'<span class="badge">'+esc(comboLabel)+"</span>":"")+
+        '<div class="jname">'+(lang==="ja"?"ジョーカー":"Joker")+'</div><div class="ricon">'+jr.icon+'</div><div class="rname">'+
+        roleName(jr)+'</div><div class="wild">'+t("jokerWild")+'</div><div class="eff">'+eff+"</div>";
+    }else{
+      var role=roleById(card.role);
+      b.innerHTML=(comboLabel&&G.selected[card.id]?'<span class="badge">'+esc(comboLabel)+"</span>":"")+
+        '<div class="rank"><span class="'+suitClass(card.suit)+'">'+card.suit+rankLabel(card.rank)+"</span></div>"+
+        '<div class="ricon">'+role.icon+'</div><div class="rname">'+roleName(role)+'</div><div class="eff">'+eff+"</div>";
+    }
+    b.onclick=function(){
+      if(card.joker&&G.selected[card.id]){openJokerPicker(false,card);return}
+      if(G.selected[card.id])delete G.selected[card.id];
+      else{
+        if(selectedCards().length>=5)return;
+        G.selected[card.id]=true;
+      }
+      renderBattle();
+    };
+    handEl.appendChild(b);
+  });
+}
+function openDetail(){
+  openModal("<h2>"+t("detailTitle")+'</h2><div id="detailText">'+esc(G.detail.join("\n"))+"</div>"+
+    '<div class="btnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
+    '<button class="btn" onclick="closeModal()">'+t("close")+"</button></div>");
+  $("btnDownload").onclick=downloadLog;
+}
+function placementText(p){
+  var suits=suitsFor(p.color),lines=[];
+  for(var f=0;f<13;f++){
+    var r=roleById(p.order[f]);
+    lines.push(suits[0]+(f+1)+"・"+suits[1]+(13-f)+"："+r.icon+roleName(r));
+  }
+  var jr=roleById(p.jokerRole);
+  lines.push("🃏 "+(lang==="ja"?"ジョーカー初期役割：":"Joker starting role: ")+jr.icon+roleName(jr));
+  return lines.join("\n");
+}
+function downloadLog(){
+  var now=new Date();
+  var result=G.over?(G.surrendered?t("surrendered")+" / "+t("lose"):
+    G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame")):"-";
+  var text=(lang==="ja"?"ミラクデク 対戦ログ":"mir x deck battle log")+"\n"+
+    (lang==="ja"?"ダウンロード日時：":"Downloaded: ")+now.toLocaleString(lang==="ja"?"ja-JP":"en-US")+"\n"+
+    (lang==="ja"?"山札ルール：":"Deck rule: ")+(G.mode==="mix"?t("mix"):t("sep"))+"\n"+
+    (lang==="ja"?"自分の色：":"Your color: ")+(setup.color==="red"?t("red"):t("black"))+"\n"+
+    (lang==="ja"?"結果：":"Result: ")+result+"\n"+
+    (lang==="ja"?"最終ターン：":"Final turn: ")+G.turn+"\n\n"+
+    (lang==="ja"?"あなたの配置：":"Your placement:")+"\n"+placementText(G.you)+"\n"+
+    (G.over?"\n"+(lang==="ja"?"CPUの配置：":"CPU placement:")+"\n"+placementText(G.cpu)+"\n":"")+
+    "\n"+(lang==="ja"?"ログ：":"Log:")+"\n"+G.detail.join("\n")+"\n";
+  var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  var pad=function(n){return (n<10?"0":"")+n};
+  a.download="mirakudeku-log-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
+    pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+".txt";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function saveDeck(){
+  var id="d"+Date.now();
+  var name=t("deckName")(setup.decks.length+1);
+  setup.decks.push({id:id,name:name,order:setup.order.slice(),jokerRole:setup.jokerRole,
+    color:setup.color,mode:setup.mode});
+  setup.deckSel=id;
+  try{saveLocal()}catch(e){}
+  if(!$("setup")||$("setup").style.display==="none")return id;
+  renderSetup();
+  return id;
+}
+
+/* ================= init ================= */
+function init(){
+  loadLocal();
+  if(setup.deckSel&&setup.decks.some(function(d){return d.id===setup.deckSel})){
+    var d=setup.decks.filter(function(x){return x.id===setup.deckSel})[0];
+    setup.order=d.order.slice();setup.jokerRole=d.jokerRole;
+    if(d.color)setup.color=d.color;if(d.mode)setup.mode=d.mode;
+  }
+  $("btnLang").onclick=function(){lang=lang==="ja"?"en":"ja";saveLocal();renderSetup()};
+  Array.prototype.forEach.call($("segMode").children,function(b){
+    b.onclick=function(){setup.mode=b.getAttribute("data-mode");saveLocal();renderSetup()};
+  });
+  Array.prototype.forEach.call($("segColor").children,function(b){
+    b.onclick=function(){setup.color=b.getAttribute("data-color");saveLocal();renderSetup()};
+  });
+  $("btnShuffle").onclick=function(){
+    setup.order=shuffleArr(setup.order.slice());
+    setup.jokerRole=1+Math.floor(Math.random()*13);
+    setup.selFrame=-1;setup.deckSel="";saveLocal();renderSetup();
+  };
+  $("btnQuick").onclick=function(){startBattle(true)};
+  $("btnStart").onclick=function(){
+    if(setup.deckSel)saveLocal();
+    startBattle(false);
+  };
+  $("btnSaveDeck").onclick=function(){
+    var before=setup.decks.length;
+    saveDeck();
+    if(setup.decks.length===before)alert2(t("storageFull"));
+  };
+  $("deckSelect").onchange=function(){
+    setup.deckSel=this.value;saveLocal();renderDeckSelect();
+  };
+  $("btnApplyDeck").onclick=function(){
+    var d=setup.decks.filter(function(x){return x.id===setup.deckSel})[0];
+    if(!d)return;
+    setup.order=d.order.slice();setup.jokerRole=d.jokerRole;
+    if(d.color)setup.color=d.color;if(d.mode)setup.mode=d.mode;
+    setup.selFrame=-1;saveLocal();renderSetup();
+  };
+  $("btnRenameDeck").onclick=function(){
+    var d=setup.decks.filter(function(x){return x.id===setup.deckSel})[0];
+    if(!d)return;
+    openModal("<h2>"+t("renameQ")+'</h2><input type="text" id="renameInput" style="width:100%" value="'+esc(d.name)+'">'+
+      '<div class="btnrow"><button class="btn" id="renameCancel">'+t("cancel")+'</button>'+
+      '<button class="btn primary" id="renameSave">'+t("save")+"</button></div>");
+    $("renameCancel").onclick=closeModal;
+    $("renameSave").onclick=function(){
+      var v=$("renameInput").value.trim();if(v)d.name=v;
+      saveLocal();closeModal();renderSetup();
+    };
+  };
+  $("btnDeleteDeck").onclick=function(){
+    var d=setup.decks.filter(function(x){return x.id===setup.deckSel})[0];
+    if(!d)return;
+    openModal("<h2>"+t("deleteQ")+"</h2><p>"+esc(d.name)+"</p>"+
+      '<div class="btnrow"><button class="btn" id="delCancel">'+t("cancel")+'</button>'+
+      '<button class="btn danger" id="delYes">'+t("del")+"</button></div>");
+    $("delCancel").onclick=closeModal;
+    $("delYes").onclick=function(){
+      setup.decks=setup.decks.filter(function(x){return x.id!==d.id});
+      setup.deckSel="";saveLocal();closeModal();renderSetup();
+    };
+  };
+  $("btnPlay").onclick=function(){
+    if(!G||G.over||G.busy||G.current!==G.you)return;
+    var sel=selectedCards();
+    if(!validPlay(sel,G.you.hand.length))return;
+    doPlay(G.you,sel);
+  };
+  $("btnSurrender").onclick=function(){
+    if(!G||G.over)return;
+    openModal("<h2>"+t("surrenderQ")+"</h2>"+
+      '<div class="btnrow"><button class="btn" id="surCancel">'+t("cancel")+'</button>'+
+      '<button class="btn danger" id="surYes">'+t("surrenderYes")+"</button></div>");
+    $("surCancel").onclick=closeModal;
+    $("surYes").onclick=function(){
+      closeModal();
+      G.surrendered=true;G.over=true;G.busy=false;G.result="lose";
+      addDetail(G.turn,t("surrendered"));
+      addLogCard("sys",G.turn,"",t("surrendered"),"","");
+      renderBattle();
+    };
+  };
+  $("btnDetail").onclick=function(){if(G)openDetail()};
+  $("modalBg").addEventListener("click",function(e){if(e.target===this)closeModal()});
+  document.addEventListener("gesturestart",function(e){e.preventDefault()});
+  document.addEventListener("gesturechange",function(e){e.preventDefault()});
+  renderSetup();
+}
+function alert2(msg){
+  openModal("<p>"+esc(msg)+'</p><div class="btnrow"><button class="btn" onclick="closeModal()">'+t("close")+"</button></div>");
+}
+if(typeof document!=="undefined"&&document.getElementById("setup"))init();
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={components:components,jokerComponents:jokerComponents,combo:combo,validPlay:validPlay,
+    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES};
+}
+</script>
+</body>
+</html>
