@@ -20,7 +20,7 @@ body{background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--i
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100dvh}
 button{font:inherit;cursor:pointer;min-height:32px}
 .wrap{max-width:720px;margin:0 auto;padding:10px 10px 20px}
-h1{font-size:19px;margin:1px 0;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+h1{font-size:19px;margin:1px 0;letter-spacing:.04em;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}
 h1 .titleicon{font-size:15px;line-height:1}
 .subtitle{color:var(--sub);font-size:11px;margin:0 0 8px}
 .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
@@ -29,7 +29,7 @@ h1 .titleicon{font-size:15px;line-height:1}
 .avatarrow{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .avatarbtn{font-size:24px;line-height:1;background:rgba(18,60,45,.75);border:2px solid var(--line);border-radius:10px;width:46px;height:46px;padding:0}
 .avatarbtn.on{border-color:var(--gold);background:#1a4d38;box-shadow:0 0 0 1px #7a5a12}
-.avatarbtn.current{width:56px;height:56px;font-size:32px;border-radius:14px;flex:none}
+.avatarbtn.current{width:56px;height:56px;font-size:32px;border-radius:14px;flex:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* Skin-tone choices sit to the right of the current emoji on the
    setup screen (only for skin-tone-capable emoji); the picker
    modal itself has no tone row. They shrink to stay on one line
@@ -42,6 +42,9 @@ h1 .titleicon{font-size:15px;line-height:1}
 .settingrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0}
 .settingrow+.settingrow{border-top:1px solid rgba(42,92,70,.55)}
 .settinglabel{flex:none;width:3.25em;font-size:13.5px;font-weight:700;white-space:nowrap}
+/* English labels (Situation / Instrument / Volume) overflow the
+   Japanese-width column and spill into the controls. */
+:root[lang="en"] .settinglabel{width:5.9em}
 .settingrow .avatarrow{flex:1;min-width:0}
 .soundseg{display:flex;flex:1;min-width:0;max-width:480px;gap:6px;align-items:center}
 .soundseg button{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;min-width:70px;min-height:44px;flex:none}
@@ -54,6 +57,18 @@ h1 .titleicon{font-size:15px;line-height:1}
 .volstack .volseg{max-width:none}
 .volstack input[type=range]{height:38px}
 .volseg .volkind{flex:none;width:3em;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+/* 状況・音楽・音色/テンポ form one block with no divider lines
+   between them: .noline drops the border, .tight closes the gap. */
+.settingrow.noline{border-top:none;padding-top:3px}
+.settingrow.tight{padding-bottom:3px}
+.soundseg select:disabled{opacity:.45}
+/* 🔄 reset sits right of the 状況 pulldown: a square icon button,
+   narrower than the オン/オフ buttons beside it. */
+.soundseg button.resetbtn{min-width:44px;width:44px;padding:0;font-size:17px}
+.soundseg button.resetbtn:disabled{opacity:.4;cursor:default}
+.duoseg{display:flex;flex:1;min-width:0;max-width:480px;gap:6px;align-items:center}
+.duoseg select{flex:1;min-width:0;min-height:44px;padding:8px;font-size:13.5px;font-weight:700}
+.duoseg .duolabel{flex:none;font-size:13.5px;font-weight:700;white-space:nowrap;padding-left:4px}
 .cpuseg button{flex:1;min-width:0}
 .avatargroup h3{font-size:12.5px;color:var(--gold);margin:12px 0 6px}
 .avatargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
@@ -70,7 +85,6 @@ h1 .titleicon{font-size:15px;line-height:1}
 .dbgsfx p{margin:6px 0 0;font-size:11px;color:var(--sub);line-height:1.5}
 .quickrow{display:flex;gap:6px}
 .quickbtn{flex:1 1 0;min-width:0;background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border:1px solid #c79a2e;border-radius:9px;padding:10px 6px;font-size:14.5px;font-weight:900;line-height:1.3}
-.quickbtn.saved{background:linear-gradient(180deg,#1d5240,#174534);color:var(--ink);border-color:#4a7d63}
 .quickbtn:disabled{opacity:.42;cursor:default;filter:grayscale(.45)}
 .quickhint{color:var(--sub);font-size:10.5px;line-height:1.45;margin:4px 2px 2px}
 section.plain{margin:11px 0 0}
@@ -89,8 +103,13 @@ section.box h2{font-size:13.5px;margin:1px 0 5px}
 .seg button .suits{margin-left:5px;letter-spacing:.06em}
 .seg button .suits .sr{color:#f08a7d}.seg button .suits .sb{color:#050505;text-shadow:0 0 2px #f3ecd9,0 0 5px rgba(243,236,217,.9)}
 .seg button small{display:block;color:var(--sub);font-size:10.5px;font-weight:400;line-height:1.4;margin-top:1px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.slot{display:flex;flex-direction:column;background:var(--card);color:var(--cardink);border:2px solid transparent;border-radius:9px;padding:5px 6px 3px;text-align:left;width:100%;min-height:70px;position:relative}
+/* minmax(0,1fr), not plain 1fr: a plain 1fr track's automatic
+   minimum is its content's min-content width, so on Android (wider
+   emoji) the column holding the longest effect line grew and the
+   split sat off-center. With a 0 minimum both columns are exactly
+   half and long lines wrap instead (taller row, accepted). */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.slot{display:flex;flex-direction:column;min-width:0;background:var(--card);color:var(--cardink);border:2px solid transparent;border-radius:9px;padding:5px 6px 3px;text-align:left;width:100%;min-height:70px;position:relative}
 .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px #7a5a12}
 .slot .eff{font-size:12px;line-height:1.42;color:#3c4a40;margin-bottom:3px}
 .slot .effrow{display:flex;align-items:baseline}
@@ -107,7 +126,10 @@ section.box h2{font-size:13.5px;margin:1px 0 5px}
 .slot.joker .eff{color:#3c4a40}
 .slot.joker .effnum{color:inherit}
 .slot.joker .effword{color:#26312a}
-.slot.joker .jokertap{font-size:9.8px;letter-spacing:-.02em;color:#5a6b5e;margin-top:1px;white-space:nowrap}
+/* no nowrap: on narrow screens (Android emoji/text metrics) the hint
+   is wider than the frame, so let it wrap onto a second line instead
+   of spilling past the frame edge */
+.slot.joker .jokertap{font-size:9.8px;letter-spacing:-.02em;color:#5a6b5e;margin-top:1px;overflow-wrap:anywhere}
 .slot.joker .role{border-top-color:#a9bede}
 #selInfo:empty{display:none}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -123,6 +145,8 @@ select,input[type=text],input[type=number]{font:inherit;background:var(--chip);c
 .deckrow select{flex:1;min-width:0;min-height:44px;padding:8px;font-size:15px}
 .iconbtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;width:44px;min-height:44px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .iconbtn:disabled{opacity:.4}
+.deckstartbtn{flex:none;background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border:1px solid #c79a2e;border-radius:9px;padding:0 12px;min-height:44px;font-size:14.5px;font-weight:900;line-height:1.3;white-space:nowrap}
+.deckstartbtn:disabled{opacity:.42;cursor:default;filter:grayscale(.45)}
 details.rules{background:rgba(10,33,25,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 details.rules summary{font-weight:700;cursor:pointer;padding:4px 0;font-size:13px}
 .rules h3{font-size:12.5px;margin:10px 0 4px;color:var(--gold)}
@@ -131,6 +155,7 @@ details.rules summary{font-weight:700;cursor:pointer;padding:4px 0;font-size:13p
 .rules table{border-collapse:collapse;width:100%;font-size:11.5px}
 .rules td,.rules th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 .rules th{background:var(--panel)}
+.rules .comboformula{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;text-align:center;font-weight:700;color:var(--gold)}
 /* battle */
 #battle{display:none;flex-direction:column;height:100%;min-height:0;overflow:hidden;max-width:640px;margin:0 auto;padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overscroll-behavior:none}
 /* Battle fits one screen: the body is pinned to the viewport so the
@@ -141,6 +166,10 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .status{flex:none;background:rgba(18,57,43,.88);border:1px solid #2c5f4a;border-radius:13px;padding:6px 10px;transition:background .4s,border-color .4s}
 .status .row1{display:flex;align-items:center;gap:6px}
 .status .avatar{font-size:17px;line-height:1}
+/* Your own emoji in battle: same look, but a bigger invisible hit
+   area (negative margins cancel the padding) so it can be
+   long-pressed reliably; no callout / text selection while held. */
+.status .avatar.ownavatar{display:inline-block;padding:9px 7px;margin:-9px -3px -9px -7px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .status .name{font-weight:800;font-size:16.5px;white-space:nowrap}
 .status .suits{font-size:14px;white-space:nowrap}
 .status .suits .r{color:#f08a7d}.status .suits .b{color:#050505;text-shadow:0 0 2px #f3ecd9,0 0 5px rgba(243,236,217,.9)}
@@ -182,12 +211,15 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .cardbacks i{width:13px;height:20px;background:repeating-linear-gradient(45deg,#2b3a67,#2b3a67 3px,#1c2949 3px,#1c2949 6px);border:1.5px solid #d8d2bd;border-radius:3px}
 .cardbacks i.red{background:repeating-linear-gradient(45deg,#8a3038,#8a3038 3px,#5f1f26 3px,#5f1f26 6px)}
 .centerpanel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#071e16;border:1px solid #224c3a;border-radius:16px;padding:7px 9px;margin:6px 0}
-.turnrow{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px}
+/* The button side gets the wider track: in English the two buttons
+   (🏳️ Give up / 📜 Log) are wider than the deck counts, and with
+   equal 1fr tracks they overflowed left over the turn label. */
+.turnrow{flex:none;display:grid;grid-template-columns:minmax(0,.85fr) auto minmax(0,1.15fr);align-items:center;gap:5px}
 .deckpill{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:11.5px;font-weight:800;white-space:nowrap}
 .decknum{color:#fff;font-size:15px;font-weight:900}
 .chip.deckchip{font-weight:800}.chip .decknum{font-size:13px}
 .turnstack{text-align:center}
-.turnpill{color:var(--gold);font-weight:900;font-size:14px;white-space:nowrap}
+.turnpill{color:var(--gold);font-weight:900;font-size:14px;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .turnpill.endtitle{font-size:16.5px}
 .turnbtns{justify-self:end;display:flex;gap:4px}
 .turnbtns button{display:inline-flex;align-items:center;justify-content:center;min-height:26px;background:#1d5240;color:var(--ink);border:1px solid #3a6a57;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:800;white-space:nowrap}
@@ -196,8 +228,9 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 /* 役・合計・結果 rows: the label column is a fixed width so the
    pills on the right all start at the same x. */
 .previewcard .pvrow{display:flex;align-items:flex-start}
-.previewcard .pvlabel{flex:none;width:2.5em;font-weight:700}
-:root[lang="en"] .previewcard .pvlabel{width:3.7em}
+.previewcard .pvlabel{flex:none;width:2.5em;font-weight:700;white-space:nowrap}
+/* "Combo" at 3.7em wrapped ("Comb/o") in the wider iOS font. */
+:root[lang="en"] .previewcard .pvlabel{width:4.4em}
 .previewcard .pvbody{flex:1;min-width:0}
 .pill{display:inline-block;border-radius:999px;padding:0 9px;line-height:1.55;margin:0 4px 3px 0;white-space:nowrap;vertical-align:middle}
 .pill.combo{background:var(--gold);color:#3a2c05;font-weight:900}
@@ -246,6 +279,18 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .logcard .cardpill{background:var(--card);color:var(--cardink);font-weight:800;border-radius:7px;white-space:nowrap}
 .logcard .cardpill .r{color:#c0392b}
 .logcard .totals{margin-top:3px;line-height:1.6;font-size:11px}
+/* Hand reveal (only after the battle ends): under each turn's head
+   row, both players' hands as that turn began — outlined pills so
+   they read apart from the solid played-card pills in the head. */
+.logcard .handinfo{margin:4px 0 2px;padding-top:4px;border-top:1px dashed #2a5c46}
+.logcard .handrow{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:3px}
+.logcard .handrow:first-child{margin-top:0}
+.logcard .handlabel{flex:none;min-width:5.4em;font-size:10.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+.logcard .handpill{display:inline-flex;align-items:center;min-height:19px;font-size:11px;
+  font-weight:800;line-height:1.35;padding:0 7px;border:1px solid #3a6a57;border-radius:7px;
+  background:rgba(6,24,18,.45);color:var(--ink);white-space:nowrap}
+.logcard .handpill .r{color:#f08a7d}
+.logcard .handnone{font-size:11px;color:var(--sub)}
 /* One bold, effect-colored line per effect category in the simple
    log: per-entry breakdown pills first, then the total, then target
    and change, e.g. [💥(3)][🏹9]💥12：あなた HP 32→20 ([ ] = pill).
@@ -278,7 +323,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
    height instead. flex:none on the hand/status/play rows keeps
    the log the only part that shrinks. */
 #hand{flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;gap:6px;align-items:stretch}
-.hcard{min-width:0;min-height:clamp(94px,13dvh,102px);margin:0;align-self:stretch;background:var(--card);color:var(--cardink);border:2px solid transparent;border-radius:13px;
+.hcard{--rname:13.5px;container-type:inline-size;min-width:0;min-height:clamp(94px,13dvh,102px);margin:0;align-self:stretch;background:var(--card);color:var(--cardink);border:2px solid transparent;border-radius:13px;
   padding:5px 3px 4px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;
   transition:transform .15s ease}
 .hcard:disabled{opacity:.85}
@@ -307,13 +352,21 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .hcard .rank .r{color:#c0392b}
 #hand.ended .hcard{opacity:.55;filter:saturate(.55)}
 .hcard .ricon{font-size:23px;line-height:1.15;margin-top:0}
-.hcard .rname{font-size:13.5px;font-weight:800;line-height:1.2;word-break:keep-all}
+/* Long English names (Necromancer, Shieldbreaker, Vampire Knight,
+   Executioner…) stay in full — matching the placement screen and
+   logs — and shrink to fit the card instead of truncating: the
+   cqw cap scales with the card width, --rname caps the size on
+   wide screens. The calc() line is the fallback where container
+   units are unavailable. */
+.hcard .rname{font-size:var(--rname);font-size:min(var(--rname),15cqw);font-weight:800;line-height:1.2;white-space:nowrap}
+.hcard .rname.rname-long{font-size:calc(var(--rname)*.88);font-size:min(var(--rname),13cqw);letter-spacing:-.02em}
+.hcard .rname.rname-xlong{font-size:calc(var(--rname)*.78);font-size:min(var(--rname),11.5cqw);letter-spacing:-.03em}
 .hcard .eff{font-size:12.5px;font-weight:800;line-height:1.3;color:#3c4a40;margin-top:2px;white-space:pre-line}
 /* The face-card bonus "(✨+3)" is one unbreakable unit, so the "("
    never dangles at the end of a line. */
 .facebonus{white-space:nowrap}
 .slot .face,.roletable .face{white-space:nowrap}
-.hcard .wild{font-size:9.5px;font-weight:700;color:#6b5a8a;line-height:1.25;white-space:nowrap}
+.hcard .wild{font-size:9.5px;font-weight:700;color:#6b5a8a;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}
 .hcard .jname{align-self:flex-start;padding-left:4px;font-size:12.5px;font-weight:900;color:#c0392b;line-height:1.05;margin-top:0;white-space:nowrap}
 .hcard.joker .ricon{font-size:18px;line-height:1.1;margin-top:0}
 .hcard.joker .eff{font-size:11.5px}
@@ -375,6 +428,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .rules table.effecttable td:first-child{white-space:nowrap;width:1%;text-align:center;font-size:14px}
 .rules table.effecttable td:nth-child(2){font-weight:700;white-space:nowrap;width:1%}
 .rules table.effecttable th:first-child{text-align:center}
+.rules table.effecttable td.fx{line-height:1.65;min-width:118px;word-break:keep-all}
 .dsep-turn{display:flex;align-items:center;gap:9px;margin:11px 0 4px;color:var(--gold);
   font-weight:900;font-size:12.5px;letter-spacing:.1em;text-align:center}
 .dsep-turn::before,.dsep-turn::after{content:"";flex:1;border-top:2.5px solid var(--gold)}
@@ -420,6 +474,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .modal .btnrow .btn{flex:1 1 0;font-size:14.5px;font-weight:700;padding:10px 12px;min-height:44px;border-radius:10px;line-height:1.3}
 .modal .btnrow .btn.primary{font-weight:900}
 #renameInput{width:100%;font-size:16px;padding:10px;min-height:44px;border-radius:10px}
+#btnDownload,#btnCopyLog,#detailClose{white-space:nowrap;padding-left:4px;padding-right:4px}
+#copyText{width:100%;font-size:12px;line-height:1.5;padding:8px;border-radius:9px;background:var(--chip);color:var(--ink);border:1px solid var(--line);height:50dvh;resize:none}
 .modal p.deckdelname{font-size:17px;font-weight:800;line-height:1.4;color:var(--ink);margin:6px 0 0;word-break:break-all}
 .deckpreview{margin-top:10px}
 .deckmeta{color:var(--sub);font-size:12.5px;margin:0 0 6px}
@@ -435,6 +491,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .dline .dturn{display:inline-block;border:1px solid #6b5a2a;color:#d8b45a;border-radius:999px;
   padding:0 7px;margin-right:6px;font-size:10.5px;font-weight:900;line-height:1.5;vertical-align:1px}
 .dline.sys{color:#9fc3ae}
+.dline.handinfo{color:#cfe3d6;background:rgba(46,125,91,.12)}
 .dline.combo{color:var(--gold);font-weight:700;background:rgba(242,193,78,.09)}
 .dline.sf{color:#6ee7a0;font-weight:700;background:rgba(46,160,90,.13)}
 .dline.total{color:#f3ecd9;font-weight:700;background:rgba(255,255,255,.07)}
@@ -497,7 +554,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   section.plain{margin-top:9px}
   .grid{gap:5px}
   .slot{min-height:66px;padding:5px 6px 3px}
-  .hcard .ricon{font-size:21px}.hcard .rank{font-size:15.5px}.hcard .rname{font-size:12.5px}
+  .hcard .ricon{font-size:21px}.hcard .rank{font-size:15.5px}.hcard{--rname:12.5px}
   .hcard .eff{font-size:11.5px;letter-spacing:-.03em}.hcard .jname{font-size:12px}
   .hcard.joker .ricon{font-size:17px}.hcard.joker .eff{font-size:11px}
   .status .name{font-size:15px}.status .hpnum{font-size:14.5px}.status .suits{font-size:12.5px}
@@ -527,7 +584,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .seg button.on:hover{border-color:var(--gold)}
   .btn:hover:not(:disabled),.iconbtn:hover:not(:disabled),.langbtn:hover,.soundseg button:hover,
   .turnbtns button:hover:not(:disabled){filter:brightness(1.12)}
-  .quickbtn:hover,.playrow .btn:hover:not(:disabled){filter:brightness(1.05)}
+  .quickbtn:hover,.deckstartbtn:hover:not(:disabled),.playrow .btn:hover:not(:disabled){filter:brightness(1.05)}
   .hcard:hover:not(:disabled):not(.sel){border-color:#c9b98a}
   .rolebtn:hover{border-color:#5b8a72}
   .rolebtn.on:hover{border-color:var(--gold)}
@@ -545,7 +602,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   section.plain h2,section.box h2{font-size:15px;margin-bottom:7px}
   .placehintrow .hint{font-size:12px}
   .placehintrow .facenote{font-size:11.5px}
-  .grid{grid-template-columns:1fr 1fr;gap:8px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .slot{min-height:78px;padding:7px 9px 5px;border-radius:11px}
   .slot .eff{font-size:12.5px}
   .slot .role{font-size:15px;padding-top:5px}
@@ -576,7 +633,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   /* card text scales with the window so eight cards fit from 760px up */
   .hcard .rank{font-size:clamp(16px,2vw,18px);padding-left:5px}
   .hcard .ricon{font-size:clamp(21px,2.8vw,25px)}
-  .hcard .rname{font-size:clamp(12px,1.55vw,14px);word-break:normal;overflow-wrap:anywhere}
+  .hcard{--rname:clamp(12px,1.55vw,14px)}
   .hcard .eff{font-size:clamp(11.5px,1.45vw,12.5px)}
   .hcard .jname{font-size:clamp(11.5px,1.45vw,13px)}
   .hcard.joker .ricon{font-size:clamp(17px,2.2vw,20px)}
@@ -604,7 +661,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .setup-color,.setup-mode{margin-top:18px}
   .setup-settings{grid-column:1/-1}
   .setup-place{grid-column:1/-1}
-  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   section.box.setup-decks{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;
     column-gap:18px;align-items:start}
   .setup-decks h2{grid-column:1/-1}
@@ -620,7 +677,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .hcard{min-height:clamp(108px,15dvh,122px)}
   .hcard .rank{font-size:18px;padding-left:5px}
   .hcard .ricon{font-size:25px}
-  .hcard .rname{font-size:14px}
+  .hcard{--rname:14px}
   .hcard .eff{font-size:12.5px}
   .hcard .jname{font-size:13px}
   .playrow{justify-content:center}
@@ -633,7 +690,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
    side by side (♥1 effect　♦K effect), role name below the divider */
 @media (min-width:1024px){
   .slot{min-height:68px;padding:8px 12px 6px}
-  .slot:not(.joker) .eff{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;
+  .slot:not(.joker) .eff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;
     align-items:baseline;margin-bottom:4px}
   .slot .effrow{min-width:0}
   .slot.joker .jokertap{display:inline-block;margin:0 0 0 18px;font-size:11px}
@@ -644,7 +701,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 <div class="wrap" id="setup">
   <div class="toprow">
     <div>
-      <h1><span class="titleicon">🃏</span><span id="title">ミラクデク</span></h1>
+      <h1 id="appTitle"><span class="titleicon">🃏</span><span id="title">ミラクデク</span></h1>
       <p class="subtitle" id="subtitle">ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム</p>
     </div>
     <div class="topbtns">
@@ -654,7 +711,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   </div>
 
   <div class="quickrow">
-    <button class="quickbtn saved" id="btnSavedStart" disabled></button>
+    <button class="quickbtn" id="btnPlaceStart"></button>
     <button class="quickbtn" id="btnQuick"></button>
   </div>
   <p class="quickhint" id="quickHint"></p>
@@ -702,6 +759,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
       <select id="deckSelect" aria-label="deck"></select>
       <button class="iconbtn" id="btnRenameDeck" title="✏️">✏️</button>
       <button class="iconbtn" id="btnDeleteDeck" title="🗑️">🗑️</button>
+      <button class="deckstartbtn" id="btnSelectedStart"></button>
     </div>
     <div id="deckPreviewArea"></div>
     <p class="hint" id="deckHint"></p>
@@ -729,12 +787,29 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
         <select id="soundStyle" aria-label="効果音の種類"></select>
       </div>
     </div>
-    <div class="settingrow">
+    <div class="settingrow tight">
+      <span class="settinglabel" id="labelSituation">状況</span>
+      <div class="soundseg" role="group" aria-labelledby="labelSituation">
+        <button id="btnSituationOff" aria-pressed="true">オフ</button>
+        <button id="btnSituationOn" aria-pressed="false">オン</button>
+        <select id="situationPreview" aria-label="状況" disabled></select>
+        <button class="resetbtn" id="btnSituationReset" disabled title="リセット" aria-label="状況の音楽設定をリセット">🔄</button>
+      </div>
+    </div>
+    <div class="settingrow noline tight">
       <span class="settinglabel" id="labelMusic">音楽</span>
       <div class="soundseg" role="group" aria-labelledby="labelMusic">
         <button id="btnMusicOff" aria-pressed="true">🔇 無し</button>
         <button id="btnMusicOn" aria-pressed="false">🎵 有り</button>
-        <select id="musicStyle" aria-label="音楽の種類"></select>
+        <select id="musicSong" aria-label="曲名"></select>
+      </div>
+    </div>
+    <div class="settingrow noline">
+      <span class="settinglabel" id="labelInst">音色</span>
+      <div class="duoseg">
+        <select id="musicInst" aria-label="音色"></select>
+        <span class="duolabel" id="labelTempo">テンポ</span>
+        <select id="musicTempo" aria-label="テンポ"></select>
       </div>
     </div>
     <div class="settingrow">
@@ -791,55 +866,96 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 <script>
 "use strict";
 /* ================= data ================= */
+/* fxJa/fxEn: effect lines for the キャラ一覧 table only, for the
+   boundary roles, the Thief's tiers, and the Shieldbreaker's
+   parenthetical. There each effect gets
+   its own line and the low/high alternatives keep または/or so
+   they do not read as both happening; the exact ranges and the 7
+   handling stay in descJa/descEn and in formulaJa/formulaEn
+   (the role-detail header). Roles without fxJa/fxEn split their
+   formula on the effect-joining ＋ / " + " instead. */
 var ROLES=[
  {id:1,icon:"⚔️",ja:"剣士",en:"Swordsman",formulaJa:"💥n+1",formulaEn:"💥n+1",
   descJa:"数字に比例したダメージ。安定した攻撃役。",descEn:"Damage scaling with the number. A steady attacker."},
- {id:2,icon:"🛡️",ja:"守護者",en:"Guardian",formulaJa:"🛡️ceil(1.3n)＋1〜6は✊耐える／8〜13は🧱完全防御（7は♥・♠側が🧱）",
-  formulaEn:"🛡️ceil(1.3n) + ✊Endure on 1-6 / 🧱Full guard on 8-13 (♥/♠ 7 is 🧱)",
-  descJa:"大きなシールドに加え、1〜6は次の相手ターンの間ダメージでHPが1未満にならない✊耐える、8〜13は通常ダメージと貫通を全て無効化する🧱完全防御（毒は通過、破盾はシールドがある時だけ有効）。7はマークの強い方（♥／♠側）が🧱完全防御で、もう片方が✊耐える。",
-  descEn:"Big shield plus, on 1-6, ✊Endure (HP cannot drop below 1 during the next enemy turn), or on 8-13, 🧱Full guard (negates normal damage and pierce; poison passes, shield-break works only while shield remains). Of the 7s, the stronger suit (♥/♠) is 🧱Full guard and the other is ✊Endure."},
- {id:3,icon:"✨",ja:"僧侶",en:"Priest",formulaJa:"✨ceil(1.3n)＋☠️-ceil(0.4n)",formulaEn:"✨ceil(1.3n) + ☠️-ceil(0.4n)",
+ {id:2,icon:"🛡️",ja:"守護者",en:"Guardian",formulaJa:"🛡️n+3＋4〜10は✊耐える／11〜13は🧱完全防御（1〜3は追加なし）",
+  formulaEn:"🛡️n+3 + ✊Endure on 4-10 / 🧱Full guard on 11-13 (nothing extra on 1-3)",
+  fxJa:["🛡️n+3","1〜3は追加なし","4〜10 ✊耐える","11〜13 🧱完全防御"],
+  fxEn:["🛡️n+3","1-3 nothing extra","4-10 ✊Endure","11-13 🧱Full guard"],
+  descJa:"n+3のシールドに加え、4〜10は次の相手ターンの間ダメージでHPが1未満にならない✊耐える、11〜13は通常ダメージと貫通を全て無効化する🧱完全防御（毒は通過、破盾はシールドがある時だけ有効）。1〜3はシールドのみ。",
+  descEn:"Shield of n+3 plus, on 4-10, ✊Endure (HP cannot drop below 1 during the next enemy turn), or on 11-13, 🧱Full guard (negates normal damage and pierce; poison passes, shield-break works only while shield remains). On 1-3, shield only."},
+ {id:3,icon:"✨",ja:"僧侶",en:"Priest",formulaJa:"✨n+3＋☠️-ceil(0.4(n+3))",formulaEn:"✨n+3 + ☠️-ceil(0.4(n+3))",
   descJa:"大きく回復し、自分の毒も消す。",descEn:"Heals a lot and cures your poison."},
  {id:4,icon:"🏹",ja:"弓兵",en:"Archer",formulaJa:"🏹貫通ceil(0.9n)",formulaEn:"🏹Pierce ceil(0.9n)",
   descJa:"シールドを無視してHPへ直接ダメージ。ただし完全防御中は無効。",descEn:"Damage straight to HP, ignoring shield, but negated by full guard."},
- {id:5,icon:"🧛",ja:"吸血鬼",en:"Vampire",formulaJa:"💥ceil(0.7n)＋🦇1+ceil(HPダメージ/2)",formulaEn:"💥ceil(0.7n) + 🦇1+ceil(HP damage/2)",
-  descJa:"ダメージを与え、その吸血鬼自身がHPに入れたダメージ（絵札ボーナス分を含む）の半分（切り上げ）＋1を🦇吸血回復する。シールドや完全防御で全て防がれ、HPダメージが0なら回復しない。役・強化・ジョーカー係数はダメージ側に掛かり、回復量はその結果から決まる。",
-  descEn:"Deals damage and heals 🦇 by 1 + ceil(half the HP damage that Vampire itself dealt, including its face bonus). No heal if fully blocked by shield or full guard (0 HP damage). Combos, buffs and the Joker factor apply to the damage; the heal follows from the result."},
- {id:6,icon:"☠️",ja:"毒術師",en:"Poisoner",formulaJa:"☠️+ceil(n/3)",formulaEn:"☠️+ceil(n/3)",
-  descJa:"相手に毒を付ける。毒は相手ターン開始時にシールド貫通でHPへ入り、その後ceil(毒/3)減る。毒ではHPが0にならない。",
-  descEn:"Poisons the foe. At their turn start it hits HP through shield, then drops by ceil(poison/3). Poison cannot reduce HP below 1."},
- {id:7,icon:"⚗️",ja:"錬金術師",en:"Alchemist",formulaJa:"🛡️ceil(n/4)＋8〜13は1枚ドロー／他は⬆️強化ceil(n/4)（7は♥・♠側がドロー）",
-  formulaEn:"🛡️ceil(n/4) + draw on 8-13 / ⬆️buff ceil(n/4) otherwise (♥/♠ 7 draws)",
-  descJa:"小さいシールドと、手札効果。大きい数字はドロー、小さい数字は次のプレイへの強化。7はマークの強い方（♥／♠側）がドローで、もう片方が強化。",
-  descEn:"Small shield plus a hand effect: draw on high numbers, buff for your next play on low ones. Of the 7s, the stronger suit (♥/♠) draws and the other buffs."},
- {id:8,icon:"🗡️",ja:"盗賊",en:"Thief",formulaJa:"💥ceil(n/5)（1〜3干渉なし／4〜10破棄／11〜13は盗むのみ）",
-  formulaEn:"💥ceil(n/5) (1-3 no interference / 4-10 discard / 11-13 steal only)",
-  descJa:"相手の手札をランダムに1枚破棄する。11〜13は通常ダメージなしで代わりに1枚盗む（自分の手札が上限なら破棄）。",
-  descEn:"Discards a random card from the foe's hand. On 11-13, no normal damage; instead steal a card (discard if your hand is full)."},
- {id:9,icon:"🪄",ja:"祝福術師",en:"Blesser",formulaJa:"⬆️強化ceil(0.9n)",formulaEn:"⬆️Buff ceil(0.9n)",
-  descJa:"次の自分のプレイの最も大きい基礎効果に強化分が上乗せされる。対象が無いプレイでは強化が残る。",
-  descEn:"Adds to the largest base effect of your next play. If a play has no valid target, the buff stays."},
- {id:10,icon:"🔨",ja:"破盾士",en:"Shieldbreaker",formulaJa:"🔨ceil(0.7n)（シールドには2倍）",
-  formulaEn:"🔨ceil(0.7n) (double vs shield)",
-  descJa:"シールドを2倍の効率で割り、余りはHPへ。完全防御中はシールドがある時だけ有効。",
-  descEn:"Breaks shield at double efficiency; the rest hits HP. Against full guard it works only while shield remains."},
- {id:11,icon:"🪞",ja:"鏡騎士",en:"Mirror Knight",formulaJa:"🛡️ceil(0.4n)＋💥ceil(0.6n)",formulaEn:"🛡️ceil(0.4n) + 💥ceil(0.6n)",
+ {id:5,icon:"🧛",ja:"吸血騎士",en:"Vampire Knight",formulaJa:"💥ceil(0.8n)＋🦇1+ceil(HPダメージ/2)",formulaEn:"💥ceil(0.8n) + 🦇1+ceil(HP damage/2)",
+  descJa:"ダメージを与え、その吸血騎士自身がHPに入れたダメージ（絵札ボーナス分を含む）の半分（切り上げ）＋1を🦇吸血回復する。シールドや完全防御で全て防がれ、HPダメージが0なら回復しない。役・強化・ジョーカー係数はダメージ側に掛かり、回復量はその結果から決まる。",
+  descEn:"Deals damage and heals 🦇 by 1 + ceil(half the HP damage that Vampire Knight itself dealt, including its face bonus). No heal if fully blocked by shield or full guard (0 HP damage). Combos, buffs and the Joker factor apply to the damage; the heal follows from the result."},
+ {id:6,icon:"☠️",ja:"毒術師",en:"Poisoner",formulaJa:"☠️+ceil(0.5n)",formulaEn:"☠️+ceil(0.5n)",
+  descJa:"相手に☠️ceil(0.5n)の毒を付ける。毒は相手ターン開始時にシールド貫通でHPへ入り、その後ceil(毒/3)減る。毒ではHPが0にならない。",
+  descEn:"Poisons the foe for ☠️ceil(0.5n). At their turn start it hits HP through shield, then drops by ceil(poison/3). Poison cannot reduce HP below 1."},
+ {id:7,icon:"⚗️",ja:"錬金術師",en:"Alchemist",formulaJa:"🛡️ceil(0.25n)＋8〜13は1枚ドロー／他は⬆️強化ceil(0.25n)（7は♥・♠側がドロー）",
+  formulaEn:"🛡️ceil(0.25n) + draw on 8-13 / ⬆️buff ceil(0.25n) otherwise (♥/♠ 7 draws)",
+  fxJa:["🛡️ceil(0.25n)","低 ⬆️ceil(0.25n) または","高 🃏ドロー1"],
+  fxEn:["🛡️ceil(0.25n)","Low ⬆️ceil(0.25n) or","High 🃏draw 1"],
+  descJa:"小さいシールドと、手札効果。8〜13はドロー、1〜6は次のプレイへの強化。7はマークの強い方（♥／♠側）がドローで、もう片方が強化。",
+  descEn:"Small shield plus a hand effect: draw on 8-13, buff for your next play on 1-6. Of the 7s, the stronger suit (♥/♠) draws and the other buffs."},
+ {id:8,icon:"🗡️",ja:"盗賊",en:"Thief",formulaJa:"💥ceil(0.2n)（1〜3干渉なし／4〜10破棄／11〜13は盗むのみ）",
+  formulaEn:"💥ceil(0.2n) (1-3 no interference / 4-10 discard / 11-13 steal only)",
+  fxJa:["💥ceil(0.2n)","1〜3は干渉なし","4〜10は破棄","11〜13は盗むのみ"],
+  fxEn:["💥ceil(0.2n)","1-3 no interference","4-10 discard","11-13 steal only"],
+  descJa:"4〜10は相手の手札をランダムに1枚破棄する（1〜3は干渉なし）。11〜13は通常ダメージなしで代わりに1枚盗む（自分の手札が上限なら破棄）。",
+  descEn:"On 4-10, discards a random card from the foe's hand (no interference on 1-3). On 11-13, no normal damage; instead steal a card (discard if your hand is full)."},
+ {id:9,icon:"📖",ja:"賢者",en:"Sage",formulaJa:"✨ceil(0.4n)＋⬆️強化ceil(0.6n)",formulaEn:"✨ceil(0.4n) + ⬆️Buff ceil(0.6n)",
+  descJa:"回復しながら、次の自分のプレイへの強化を貯める。保持している強化は先に書かれた回復側に乗るので、強化に強化が乗ることはない。",
+  descEn:"Heals while banking a buff for your next play. A held buff lands on the heal listed first, so a buff never stacks onto a buff."},
+ {id:10,icon:"🔨",ja:"破盾士",en:"Shieldbreaker",formulaJa:"🔨ceil(0.5n+2)（シールドには2倍）",
+  formulaEn:"🔨ceil(0.5n+2) (double vs shield)",
+  fxJa:["🔨ceil(0.5n+2)","（シールドには2倍）"],
+  fxEn:["🔨ceil(0.5n+2)","(double vs shield)"],
+  descJa:"ダメージより先に処理し、シールドを2倍の効率で割り、余りはHPへ。完全防御中はシールドがある時だけ有効。",
+  descEn:"Resolved before damage: breaks shield at double efficiency; the rest hits HP. Against full guard it works only while shield remains."},
+ {id:11,icon:"🪞",ja:"鏡騎士",en:"Mirror Knight",formulaJa:"🛡️ceil(0.4n)＋💥ceil(0.75n)",formulaEn:"🛡️ceil(0.4n) + 💥ceil(0.75n)",
   descJa:"守りながら攻撃するバランス型。",descEn:"Attacks while defending."},
- {id:12,icon:"📖",ja:"賢者",en:"Sage",formulaJa:"✨ceil(n/4)＋8〜13は🪽復活／他は⬆️強化ceil(n/4)（7は♥・♠側が🪽）",
-  formulaEn:"✨ceil(n/4) + 🪽Revive on 8-13 / ⬆️buff ceil(n/4) otherwise (♥/♠ 7 revives)",
-  descJa:"小さい回復と、手札効果。大きい数字は🪽復活：1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻す（ジョーカーは対象外。対象が無い時は山札から1枚引く）。小さい数字は次のプレイへの強化。7はマークの強い方（♥／♠側）が🪽復活で、もう片方が強化。",
-  descEn:"Small heal plus a hand effect. On high numbers, 🪽Revive: choose 1 card discarded from your previous turn up to now and return it to your hand (Jokers are not eligible; draw 1 from the deck if there is none). On low numbers, buff for your next play. Of the 7s, the stronger suit (♥/♠) revives and the other buffs."},
- {id:13,icon:"🪓",ja:"狂戦士",en:"Berserker",formulaJa:"💥n+ceil(n/4)＋🩸自傷ceil(0.4n)",
-  formulaEn:"💥n+ceil(n/4) + 🩸self ceil(0.4n)",
+ {id:12,icon:"🪦",ja:"死霊術師",en:"Necromancer",formulaJa:"💥ceil(0.25n)＋8〜13は⚰️復活／他は☠️毒ceil(0.25n)（7は♥・♠側が⚰️）",
+  formulaEn:"💥ceil(0.25n) + ⚰️Revive on 8-13 / ☠️poison ceil(0.25n) otherwise (♥/♠ 7 revives)",
+  fxJa:["💥ceil(0.25n)","低 ☠️ceil(0.25n) または","高 ⚰️復活"],
+  fxEn:["💥ceil(0.25n)","Low ☠️ceil(0.25n) or","High ⚰️Revive"],
+  descJa:"小さいダメージに加え、8〜13は⚰️復活：1つ前の自分のターンから現在までに捨てられたカード（別山札でも相手の捨札を含む）から1枚選んで手札に戻す（ジョーカーと、復活持ちの死霊術師は対象外。対象が無い時は山札から1枚引く）。1〜6は相手に毒を付ける。7はマークの強い方（♥／♠側）が⚰️復活で、もう片方が毒。",
+  descEn:"Small damage plus, on 8-13, ⚰️Revive: choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand (Jokers and Necromancers with Revive are not eligible; draw 1 from the deck if there is none). On 1-6, poison the foe. Of the 7s, the stronger suit (♥/♠) revives and the other poisons."},
+ {id:13,icon:"🪓",ja:"狂戦士",en:"Berserker",formulaJa:"💥(n+1)+ceil(0.4n)＋🩸自傷ceil(0.3n)+1",
+  formulaEn:"💥(n+1)+ceil(0.4n) + 🩸self ceil(0.3n)+1",
   descJa:"最大級のダメージと引き換えに、シールド無視の自傷を受ける。役が成立すると自傷は軽減される。自傷ではHPが1残る。",
   descEn:"Huge damage at the cost of self-damage that ignores shield. Combos reduce the self-damage. Self-damage cannot reduce HP below 1."}
 ];
 function roleById(id){for(var i=0;i<ROLES.length;i++)if(ROLES[i].id===id)return ROLES[i];return null}
+/* The Joker has its own 13 dedicated roles (not the placement
+   characters). Every role also draws 1 card (added in
+   jokerComponents), bringing each to roughly a 13's value.
+   Effect order matters: the first-listed effect is the main
+   effect and the one a held ⬆️buff can land on — Assassin's main
+   effect is poison, Saint's is the buff itself, and Gambler /
+   Barrier Mage lead with their damage. */
+var JOKER_ROLES=[
+ {id:1,icon:"🪓",ja:"処刑人",en:"Executioner"},
+ {id:2,icon:"🎯",ja:"狙撃手",en:"Sniper"},
+ {id:3,icon:"🧨",ja:"粉砕者",en:"Crusher"},
+ {id:4,icon:"🛡️",ja:"護衛",en:"Guard"},
+ {id:5,icon:"👼",ja:"聖女",en:"Saint"},
+ {id:6,icon:"💊",ja:"薬師",en:"Apothecary"},
+ {id:7,icon:"🥷",ja:"暗殺者",en:"Assassin"},
+ {id:8,icon:"♟️",ja:"軍師",en:"Strategist"},
+ {id:9,icon:"🌀",ja:"攪乱者",en:"Disruptor"},
+ {id:10,icon:"🎲",ja:"博徒",en:"Gambler"},
+ {id:11,icon:"🔮",ja:"結界師",en:"Barrier Mage"},
+ {id:12,icon:"🦇",ja:"夜魔",en:"Night Fiend"},
+ {id:13,icon:"👑",ja:"暴君",en:"Tyrant"}
+];
+function jokerRoleById(id){for(var i=0;i<JOKER_ROLES.length;i++)if(JOKER_ROLES[i].id===id)return JOKER_ROLES[i];return JOKER_ROLES[0]}
 var COMBO_JA={"":"なし","ワンペア":"ワンペア","ツーペア":"ツーペア","スリーカード":"スリーカード",
  "フルハウス":"フルハウス","フォーカード":"フォーカード","ファイブカード":"ファイブカード","ストレート":"ストレート",
  "フラッシュ":"フラッシュ","ストレートフラッシュ":"ストレートフラッシュ","ロイヤルストレートフラッシュ":"ロイヤルストレートフラッシュ",
  "役なし":"役なし","ハイカード":"ハイカード"};
-var COMBO_EN={"":"None","ワンペア":"One Pair","ツーペア":"Two Pair","スリーカード":"Three of a Kind",
+var COMBO_EN={"":"None","ワンペア":"1 Pair","ツーペア":"2 Pair","スリーカード":"Three of a Kind",
  "フルハウス":"Full House","フォーカード":"Four of a Kind","ファイブカード":"Five of a Kind","ストレート":"Straight",
  "フラッシュ":"Flush","ストレートフラッシュ":"Straight Flush","ロイヤルストレートフラッシュ":"Royal Straight Flush",
  "役なし":"No Combo","ハイカード":"High Card"};
@@ -847,18 +963,18 @@ function comboName(name){
   return lang==="ja"?(COMBO_JA[name]||name):(COMBO_EN[name]||name);
 }
 var T={
- ja:{subtitle:"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム",color:"1. 自分の色",mode:"2. 山札ルール",settings:"4. 設定変更",avatarLabel:"あなた",sound:"効果音",soundStyleLabel:"効果音の種類",soundOn:"🔊 有り",soundOff:"🔇 無し",music:"音楽",musicStyleLabel:"音楽の種類",musicOn:"🎵 有り",musicOff:"🔇 無し",volume:"音量",cpuEasy:"弱い",cpuNormal:"普通",cpuHard:"強い",sfxVolume:"効果音の音量",musicVolume:"音楽の音量",place:"3. キャラ配置",avatarTitle:"自分の絵文字を選ぶ",
+ ja:{subtitle:"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム",color:"1. 自分の色",mode:"2. 山札ルール",settings:"4. 設定変更",avatarLabel:"あなた",sound:"効果音",soundStyleLabel:"効果音の種類",soundOn:"🔊 有り",soundOff:"🔇 無し",music:"音楽",musicStyleLabel:"曲名",musicOn:"🎵 有り",musicOff:"🔇 無し",situation:"状況",sitOn:"オン",sitOff:"オフ",situationLabel:"状況",situationReset:"状況の音楽設定をリセット",situationResetQ:"各状況の音楽設定を初期値に戻し、状況をオフにしますか？",situationResetYes:"リセットする",inst:"音色",instLabel:"音色",tempo:"テンポ",tempoLabel:"テンポ",volume:"音量",cpuEasy:"弱い",cpuNormal:"普通",cpuHard:"強い",sfxVolume:"効果音の音量",musicVolume:"音楽の音量",place:"3. キャラ配置",avatarTitle:"自分の絵文字を選ぶ",
   decks:"保存デッキ",
   quick:"🔀 シャッフルで開始",
-  savedStart:"💾 保存デッキで開始",
+  placeStart:"⚔️ 配置デッキで開始",selectedStart:"開始",
   quickHint:"シャッフルは、自分の配置とジョーカーの初期役割をランダムに決めて、そのまま対戦を始めます。色と山札ルールは下の選択を使います。",
   mix:"混合山札",mixSub:"全54枚を混ぜる",
   sep:"別山札",sepSub:"赤27・黒27で別々",random:"ランダム",randomSub:"開始時に決定",
   red:"赤",black:"黒",redSuits:'<span class="sr">♥♦</span>',blackSuits:'<span class="sb">♠♣</span>',
   faceNote:"( )内は絵札ボーナス",
   placeHint:"枠を2つタップで交換できます（長押しでキャラの説明）",selected:function(n){return n+"を選択中"},
-  shuffle:"配置シャッフル",start:"対戦開始▶︎",saveDeck:"新規保存",overwriteDeck:"上書き保存",applyDeck:"選択を適用",
-  noDeck:"（保存なし）",deckHint:"保存デッキを選んで適用・上書き保存できます。次回は最後に使ったデッキ（なければ1番目）が初期選択です。",
+  shuffle:"配置シャッフル",start:"対戦開始▶︎",saveDeck:"新規保存",overwriteDeck:"上書き保存",applyDeck:"選択を読込",
+  noDeck:"（保存なし）",deckHint:"保存デッキを選んで読込・上書き保存・開始できます。次回は最後に使ったデッキ（なければ1番目）が初期選択です。",
   rules:"・各種説明",skinTone:"肌色を選ぶ",jokerTap:"プレイ中は、ダブルタップで役割変更",jokerWild:"数値マーク万能",
   you:"あなた",cpu:"CPU",turn:function(n){return "ターン"+n},surrender:"🏳️ 降参",detail:"📜 詳細",
   play:function(n){return n+"枚を出す"},pass:"パス（1枚引く）",invalid:"役が不成立です",pickCards:"カードを選んでください（未選択＝パス）",
@@ -869,31 +985,33 @@ var T={
   surrenderQ:"降参しますか？",surrenderYes:"降参する",cancel:"キャンセル",
   surrendered:"降参",renameQ:"デッキの名前",save:"保存",deleteQ:"このデッキを削除しますか？",del:"削除",
   jokerTitle:"ジョーカーの役割を選ぶ",jokerTitleSetup:"ジョーカーの初期役割を選ぶ",
-  jokerShort:"数値・マーク万能。ジョーカーで役が成立すると、プレイ全体の数値効果に係数0.9が掛かります。",
+  jokerShort:"数値・マーク万能。ジョーカー専用の13役割から選びます。ジョーカーで役が成立すると、プレイ全体の数値効果に係数0.9が掛かります。",
   jokerDetailBtn:"詳細",deselect:"選択解除",
-  jokerDetail:"選んだ役割の効果を使い、＋1枚ドローします。各ボタンの表示が実際の効果です。選んだ役割は効果だけで、キャラ成分には数えません（数値・マークの万能札として数値成分を補います）。係数0.9は種類ごとの合計に掛かり切り捨て・最低1です（例：ダメージ合計10・回復合計5なら9と4。ドロー・破棄・盗む・自傷はそのまま）。配置画面で選んだ初期役割が、対戦でジョーカーを引いた時の初期役割になります。プレイ中は、ダブルタップで役割変更できます（選択後に再タップ）。",
-  detailTitle:"詳細ログ",download:"📥 ログ保存",close:"閉じる",
+  jokerDetail:"ジョーカー専用の13役割から選んだ役割の効果を使います。全役割に共通で1枚ドローが付き、各ボタンの表示が実際の効果です（博徒は合計2枚ドロー）。選んだ役割は効果だけで、キャラ成分には数えません（数値・マークの万能札として数値成分を補います）。効果の先頭がメイン効果で、保持強化は先頭効果に乗ります（聖女は⬆️強化自体がメイン効果です）。係数0.9は種類ごとの合計に掛かり切り捨て・最低1です（例：ダメージ合計10・回復合計5なら9と4。ドロー・破棄・盗む・自傷はそのまま）。配置画面で選んだ初期役割が、対戦でジョーカーを引いた時の初期役割になります。プレイ中は、ダブルタップで役割変更できます（選択後に再タップ）。",
+  detailTitle:"詳細ログ",download:"📥 ログ保存",copyLog:"📋 ログコピー",copiedLog:"コピー済み ✓",
+  yourHandLabel:"あなた手札",cpuHandLabel:"CPU手札",finalHands:"試合終了時の手札",noHandCards:"なし",
+  copyFail:"自動コピーできませんでした。下のテキストを長押し（または全選択）してコピーしてください。",back:"戻る",close:"閉じる",
   passLog:"パス",noCombo:"なし",resultYou:"あなた",resultCpu:"CPU",
   saved:function(n){return "「"+n+"」を保存しました"},applied:function(n){return "「"+n+"」を適用しました"},
   storageFull:"保存できませんでした（保存領域が満杯かもしれません）",
   endure:"✊耐える",fullGuard:"🧱完全防御",endTitle:"対戦終了",totalLabel:"合計",resultLabel:"結果",canDefeat:"倒せます！",
   faceWord:"絵札",stealWord:"盗む",drawWord:"ドロー",discardWord:"破棄",startPill:"対戦開始",buff:function(n){return "⬆️強化+"+n},poisonChip:function(n){return "☠️毒"+n},
   shieldChip:function(n){return "🛡️"+n},hp1:"✊耐えるでHP1残り",hp1First:"✊耐える（ターン1）でHP1残り",hp1Self:"🩸自傷ではHP1残り",
-  reviveTitle:"🪽 復活させるカードを選ぶ",reviveSub:"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します。ジョーカーは対象外です。"},
- en:{subtitle:"A card battler combining poker with character effects",color:"1. Your color",mode:"2. Deck rule",settings:"4. Settings",avatarLabel:"You",sound:"Sound",soundStyleLabel:"Sound type",soundOn:"🔊 On",soundOff:"🔇 Off",music:"Music",musicStyleLabel:"Music type",musicOn:"🎵 On",musicOff:"🔇 Off",volume:"Volume",cpuEasy:"Easy",cpuNormal:"Normal",cpuHard:"Hard",sfxVolume:"Sound volume",musicVolume:"Music volume",place:"3. Character placement",avatarTitle:"Choose your emoji",
+  reviveTitle:"⚰️ 復活させるカードを選ぶ",reviveSub:"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。"},
+ en:{subtitle:"A card battler combining poker with character effects",color:"1. Your color",mode:"2. Deck rule",settings:"4. Settings",avatarLabel:"You",sound:"Sound",soundStyleLabel:"Sound type",soundOn:"🔊 On",soundOff:"🔇 Off",music:"Music",musicStyleLabel:"Song",musicOn:"🎵 On",musicOff:"🔇 Off",situation:"Situation",sitOn:"On",sitOff:"Off",situationLabel:"Situation",situationReset:"Reset situation music settings",situationResetQ:"Reset every situation's music settings to the defaults and turn Situation off?",situationResetYes:"Reset",inst:"Instrument",instLabel:"Instrument",tempo:"Tempo",tempoLabel:"Tempo",volume:"Volume",cpuEasy:"Easy",cpuNormal:"Normal",cpuHard:"Hard",sfxVolume:"Sound volume",musicVolume:"Music volume",place:"3. Character placement",avatarTitle:"Choose your emoji",
   decks:"Saved decks",
   quick:"🔀 Shuffle & start",
-  savedStart:"💾 Start with saved deck",
+  placeStart:"⚔️ Start with placement",selectedStart:"Start",
   quickHint:"Shuffle randomizes your placement and the Joker's starting role, then starts the battle. Your color and deck rule selections below are used.",
   mix:"Mixed deck",mixSub:"All 54 cards mixed",
   sep:"Separate decks",sepSub:"27 red / 27 black, separate",random:"Random",randomSub:"Decided at start",
   red:"Red",black:"Black",redSuits:'<span class="sr">♥♦</span>',blackSuits:'<span class="sb">♠♣</span>',
   faceNote:"( ) = face-card bonus",
   placeHint:"Tap two frames to swap them (long-press for the character description)",selected:function(n){return n+" selected"},
-  shuffle:"Shuffle placement",start:"Start battle ▶︎",saveDeck:"Save new",overwriteDeck:"Overwrite",applyDeck:"Apply selected",
-  noDeck:"(none saved)",deckHint:"Pick a saved deck to apply it or overwrite it with the current placement. Next time, the last deck used (or the first) is preselected.",
-  rules:"・Explanations",skinTone:"Choose skin tone",jokerTap:"In battle, double-tap to change role",jokerWild:"Wild number/suit",
-  you:"You",cpu:"CPU",turn:function(n){return "Turn "+n},surrender:"🏳️ Surrender",detail:"📜 Details",
+  shuffle:"Shuffle placement",start:"Start battle ▶︎",saveDeck:"Save new",overwriteDeck:"Overwrite",applyDeck:"Load selected",
+  noDeck:"(none saved)",deckHint:"Pick a saved deck to load it, overwrite it with the current placement, or start with it. Next time, the last deck used (or the first) is preselected.",
+  rules:"・Explanations",skinTone:"Choose skin tone",jokerTap:"In battle, double-tap to change role",jokerWild:"Wild num/suit",
+  you:"You",cpu:"CPU",turn:function(n){return "Turn "+n},surrender:"🏳️ Give up",detail:"📜 Log",
   play:function(n){return "Play "+n},pass:"Pass (draw 1)",invalid:"No combo formed",pickCards:"Pick cards (none = pass)",
   cpuTurn:"CPU's turn",yourTurn:"Your turn",comboLabel:"Combo",hand:function(n){return "Hand "+n},deck:function(n){return "Deck "+n},discardPile:function(n){return "Discard "+n},
   sharedDeck:function(n){return "Shared deck "+n},win:"🎉 You win!",lose:"CPU wins…",drawGame:"Draw",
@@ -902,24 +1020,56 @@ var T={
   surrenderQ:"Surrender?",surrenderYes:"Surrender",cancel:"Cancel",
   surrendered:"Surrendered",renameQ:"Deck name",save:"Save",deleteQ:"Delete this deck?",del:"Delete",
   jokerTitle:"Choose the Joker's role",jokerTitleSetup:"Choose the Joker's starting role",
-  jokerShort:"Wild number and suit. If a combo is made with the Joker, all numeric effects of the play are multiplied by 0.9.",
+  jokerShort:"Wild number and suit. Choose from 13 dedicated Joker roles. If a combo is made with the Joker, all numeric effects of the play are multiplied by 0.9.",
   jokerDetailBtn:"Details",deselect:"Deselect",
-  jokerDetail:"Uses the chosen role's effect and draws +1 card. Each button shows the actual effect. The chosen role is effect-only and does not count for the character component (the Joker completes the number component as a wild number/suit). The 0.9 factor applies to each effect-type total, rounded down, minimum 1 (e.g. damage total 10 and heal total 5 become 9 and 4; draw/discard/steal/self-damage are unchanged). The starting role chosen on the placement screen is the role when drawn. In battle, double-tap the Joker to change its role (re-tap it after selecting).",
-  detailTitle:"Detailed log",download:"📥 Save log",close:"Close",
+  jokerDetail:"Uses the effect of the chosen one of 13 dedicated Joker roles. Every role draws 1 card in common, and each button shows the actual effect (Gambler draws 2 in total). The chosen role is effect-only and does not count for the character component (the Joker completes the number component as a wild number/suit). The first-listed effect is the main effect, and a held buff lands on it (for the Saint, the ⬆️buff itself is the main effect). The 0.9 factor applies to each effect-type total, rounded down, minimum 1 (e.g. damage total 10 and heal total 5 become 9 and 4; draw/discard/steal/self-damage are unchanged). The starting role chosen on the placement screen is the role when drawn. In battle, double-tap the Joker to change its role (re-tap it after selecting).",
+  detailTitle:"Detailed log",download:"📥 Save log",copyLog:"📋 Copy log",copiedLog:"Copied ✓",
+  yourHandLabel:"Your hand",cpuHandLabel:"CPU hand",finalHands:"Final hands",noHandCards:"none",
+  copyFail:"Automatic copy failed. Long-press (or select all) the text below to copy it.",back:"Back",close:"Close",
   passLog:"Pass",noCombo:"None",resultYou:"You",resultCpu:"CPU",
   saved:function(n){return "Saved \""+n+"\""},applied:function(n){return "Applied \""+n+"\""},
   storageFull:"Could not save (storage may be full)",
   endure:"✊Endure",fullGuard:"🧱Full guard",endTitle:"Battle over",totalLabel:"Total",resultLabel:"Result",canDefeat:"Lethal!",
   faceWord:"Face ",stealWord:"Steal ",drawWord:"Draw",discardWord:"Discard",startPill:"Battle start",buff:function(n){return "⬆️Buff +"+n},poisonChip:function(n){return "☠️Poison "+n},
   shieldChip:function(n){return "🛡️"+n},hp1:"✊Endure: HP left at 1",hp1First:"✊Endure (turn 1): HP left at 1",hp1Self:"🩸Self-damage leaves HP at 1",
-  reviveTitle:"🪽 Choose a card to revive",reviveSub:"Pick 1 card discarded from your previous turn up to now and return it to your hand. Jokers are not eligible."}
+  reviveTitle:"⚰️ Choose a card to revive",reviveSub:"Pick 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand. Jokers and Necromancers with Revive are not eligible."}
 };
-var lang="ja";
+/* Supported UI languages, in no priority order: the initial one is
+   picked from the browser's language list (first match wins), with
+   English as the fallback for unsupported languages. Adding a
+   language later means adding its code here and its strings to T. */
+var SUPPORTED_LANGS=["ja","en"];
+function detectLang(){
+  var prefs=[];
+  try{
+    if(typeof navigator!=="undefined"){
+      if(navigator.languages&&navigator.languages.length)
+        prefs=navigator.languages;
+      else if(navigator.language)prefs=[navigator.language];
+    }
+  }catch(e){}
+  for(var i=0;i<prefs.length;i++){
+    var code=String(prefs[i]).toLowerCase().split("-")[0];
+    if(SUPPORTED_LANGS.indexOf(code)>=0)return code;
+  }
+  return "en";
+}
+var lang=detectLang();
+/* True once the user picks a language with the toggle button; only
+   then is the saved language preferred over browser detection. */
+var langChosen=false;
 function t(k){return T[lang][k]}
 /* G.turn counts turns: first player = 1, second = 2, and so on;
    every displayed number is that turn number. */
 function turnLabelText(turn){return t("turn")(turn)}
 function roleName(r){return lang==="ja"?r.ja:r.en}
+/* Hand-card name class by length: long English names get the
+   shrink-to-fit sizes in CSS (rname-long / rname-xlong) so they
+   show in full instead of truncating. Japanese names are short
+   enough to never trigger either class. */
+function rnameClass(name){
+  return "rname"+(name.length>=12?" rname-xlong":name.length>=10?" rname-long":"");
+}
 function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var RANK_LABEL={1:"A",11:"J",12:"Q",13:"K"};
@@ -934,22 +1084,22 @@ function components(card){
   function add(type,amt){a.push({type:type,amt:amt,base:amt})}
   switch(card.role){
     case 1:add("dmg",ceil(1.1*n));break;
-    case 2:add("shield",ceil(1.3*n));
-      add(card.rank>=8||(card.rank===7&&card.sevenMain)?"full":"endure",0);break;
-    case 3:add("heal",ceil(1.3*n));add("cure",ceil(0.4*n));break;
+    case 2:add("shield",n+3); /* 1-3 shield only, 4-10 endure, 11-13 full guard */
+      if(card.rank>=11)add("full",0);else if(card.rank>=4)add("endure",0);break;
+    case 3:add("heal",n+3);add("cure",ceil(0.4*(n+3)));break;
     case 4:add("pierce",ceil(0.9*n));break;
-    case 5:add("dmg",ceil(0.7*n));add("vheal",0);break; /* heal = 1+ceil(own HP damage/2), set in applyPlay */
-    case 6:add("poison",ceil(n/3));break;
+    case 5:add("dmg",ceil(0.8*n));add("vheal",0);break; /* heal = 1+ceil(own HP damage/2), set in applyPlay */
+    case 6:add("poison",ceil(0.5*n));break;
     case 7:add("shield",ceil(n/4));
       if(card.rank>=8||(card.rank===7&&card.sevenMain))add("draw",1);else add("buff",ceil(n/4));break;
     case 8:if(card.rank>=11)add("steal",1);
       else{add("dmg",ceil(n/5));if(card.rank>=4)add("discard",1)}break;
-    case 9:add("buff",ceil(0.9*n));break;
-    case 10:add("break",ceil(0.7*n));break;
-    case 11:add("shield",ceil(0.4*n));add("dmg",ceil(0.6*n));break;
-    case 12:add("heal",ceil(n/4));
-      if(card.rank>=8||(card.rank===7&&card.sevenMain))add("revive",1);else add("buff",ceil(n/4));break;
-    case 13:add("dmg",n+ceil(n/4));add("self",ceil(0.4*n));break;
+    case 9:add("heal",ceil(0.4*n));add("buff",ceil(0.6*n));break;
+    case 10:add("break",ceil(0.5*n+2));break;
+    case 11:add("shield",ceil(0.4*n));add("dmg",ceil(0.75*n));break;
+    case 12:add("dmg",ceil(n/4));
+      if(card.rank>=8||(card.rank===7&&card.sevenMain))add("revive",1);else add("poison",ceil(n/4));break;
+    case 13:add("dmg",(n+1)+ceil(0.4*n));add("self",ceil(0.3*n)+1);break;
   }
   if(card.rank===11)add("fshield",3);
   if(card.rank===12)add("fheal",3);
@@ -958,27 +1108,35 @@ function components(card){
 }
 function jokerComponents(roleId){
   var a=[];function add(type,amt){a.push({type:type,amt:amt,base:amt})}
+  /* Dedicated Joker roles; the first effect listed is the main
+     effect (see JOKER_ROLES). Night Fiend's 🦇2 is a fixed drain
+     heal, unlike the Vampire Knight's derived one. */
   switch(roleId){
-    case 1:add("dmg",7);break;
-    case 2:add("shield",5);add("dmg",3);break;
-    case 3:add("heal",4);add("cure",3);break;
-    case 4:add("pierce",6);break;
-    case 5:add("dmg",5);add("vheal",0);break;
-    case 6:add("dmg",3);add("poison",2);break;
-    case 7:add("shield",4);add("dmg",4);break;
-    case 8:add("dmg",1);add("discard",1);break;
-    case 9:add("buff",4);add("dmg",3);break;
-    case 10:add("break",5);break;
-    case 11:add("shield",3);add("dmg",5);break;
-    case 12:add("heal",2);add("buff",2);add("dmg",4);break;
-    case 13:add("dmg",8);add("self",3);break;
+    case 1:add("dmg",7);break;                       /* 処刑人 */
+    case 2:add("pierce",6);break;                    /* 狙撃手 */
+    case 3:add("break",5);break;                     /* 粉砕者 */
+    case 4:add("shield",6);add("buff",3);break;      /* 護衛 */
+    case 5:add("buff",3);add("heal",5);break;        /* 聖女: main = buff */
+    case 6:add("heal",7);add("cure",3);break;        /* 薬師 */
+    case 7:add("poison",2);add("dmg",3);break;       /* 暗殺者: main = poison */
+    case 8:add("dmg",1);add("buff",8);break;         /* 軍師 */
+    case 9:add("dmg",1);add("discard",1);break;      /* 攪乱者 */
+    case 10:add("dmg",1);add("draw",1);break;        /* 博徒: main = damage, +extra draw */
+    case 11:add("dmg",1);add("full",0);break;        /* 結界師: main = damage */
+    case 12:add("dmg",5);add("vheal",2);break;       /* 夜魔 */
+    case 13:add("dmg",9);add("self",2);break;        /* 暴君 */
     default:add("dmg",7);
   }
-  add("draw",1);
+  add("draw",1); /* common to every Joker role */
   return a;
 }
+/* The Vampire Knight (role 5, never a Joker): its 💥 damage
+   (face bonus included) resolves last among damage, so the other
+   damage eats the shield first and its 🦇 drain heal follows the
+   HP damage it actually dealt. */
+function isVampireKnightCard(card){return !!card&&!card.joker&&card.role===5}
 var EFF_ICON={dmg:"💥",fdmg:"💥",pierce:"🏹",break:"🔨",shield:"🛡️",fshield:"🛡️",heal:"✨",fheal:"✨",
-  vheal:"🦇",poison:"☠️",cure:"☠️",buff:"⬆️",draw:"🃏",discard:"🗑️",steal:"🤏",self:"🩸",endure:"✊",full:"🧱",revive:"🪽"};
+  vheal:"🦇",poison:"☠️",cure:"☠️",buff:"⬆️",draw:"🃏",discard:"🗑️",steal:"🤏",self:"🩸",endure:"✊",full:"🧱",revive:"⚰️"};
 function repeatStr(str,n){var out="";for(var i=0;i<Math.max(1,n);i++)out+=str;return out}
 function effPart(type,amt,base,kind){
   if(type==="endure")return lang==="ja"?'✊<b class="effword c-endure">耐える</b>':'✊<b class="effword c-endure">Endure</b>';
@@ -1025,18 +1183,22 @@ function handEffText(entries){
   return main.concat(face).join(" ");
 }
 function cardEffText(card){return effText(components(card))}
-/* Total number colored by effect type (detail-log palette). */
-function effPartTotal(type,total){
+/* Total number colored by effect type (detail-log palette).
+   With plain=true, the same total without markup, for the
+   detail log's 合計 line. */
+function effPartTotal(type,total,plain){
   var cls="totnum c-"+type;
-  if(type==="endure")return lang==="ja"?'✊<b class="effword c-endure">耐える</b>':'✊<b class="effword c-endure">Endure</b>';
-  if(type==="full")return lang==="ja"?'🧱<b class="effword c-full">完全防御</b>':'🧱<b class="effword c-full">Full guard</b>';
+  if(type==="endure")return plain?(lang==="ja"?"✊耐える":"✊Endure")
+    :lang==="ja"?'✊<b class="effword c-endure">耐える</b>':'✊<b class="effword c-endure">Endure</b>';
+  if(type==="full")return plain?(lang==="ja"?"🧱完全防御":"🧱Full guard")
+    :lang==="ja"?'🧱<b class="effword c-full">完全防御</b>':'🧱<b class="effword c-full">Full guard</b>';
   var icon=EFF_ICON[type];
-  if(type==="cure"||type==="self")return icon+'<span class="'+cls+'">-'+total+"</span>";
-  if(type==="steal")return repeatStr(icon+'<b class="effword c-steal">'+t("stealWord")+"</b>",total);
+  if(type==="cure"||type==="self")return plain?icon+"-"+total:icon+'<span class="'+cls+'">-'+total+"</span>";
+  if(type==="steal")return repeatStr(icon+(plain?t("stealWord"):'<b class="effword c-steal">'+t("stealWord")+"</b>"),total);
   if(type==="draw"||type==="discard"||type==="revive")return repeatStr(icon,total);
   if(type==="dmg"||type==="pierce"||type==="break")
-    return icon+'<span class="'+cls+'">'+total+"</span>";
-  return icon+'<span class="'+cls+'">+'+total+"</span>";
+    return plain?icon+total:icon+'<span class="'+cls+'">'+total+"</span>";
+  return plain?icon+"+"+total:icon+'<span class="'+cls+'">+'+total+"</span>";
 }
 /* ================= combo =================
    The number component and the character component are judged
@@ -1313,42 +1475,60 @@ function canJoinSelection(sel,card,hand){
 }
 
 /* ================= resolution ================= */
-var BUFFABLE={dmg:1,pierce:1,break:1,shield:1,heal:1,poison:1,cure:1,buff:1}; /* vheal is derived from HP damage, never buffed directly */
+/* A held buff lands only on a card's first-listed effect (the one
+   written first in its effect description), never on a later one.
+   It is added after the combo calculation, by exactly its number:
+   the combo formula runs on the card's own base amount only, so a
+   held ⬆️+4 always raises the effect by 4 (the Joker ×0.9 factor
+   below still applies to the total including it). A newly
+   generated buff amount, by contrast, goes through the same combo
+   formula and Joker factor as damage. ⬆️Buff is a valid target
+   when it is listed first (the Joker Saint, whose main effect is
+   the buff); buffs listed second (Sage ✨+⬆️, Alchemist 🛡️+⬆️,
+   Guard, Strategist) are never the target. Among the first-listed
+   effects of the cards played, the largest base amount wins; ties
+   go to the card listed first, as before. The Vampire Knight's
+   derived vheal (base 0) is never buffed directly. */
+var BUFFABLE={dmg:1,pierce:1,break:1,shield:1,heal:1,poison:1,cure:1,buff:1};
 function resolveEntries(cards,actorBuff){
   var cb=cards.length>=2?combo(cards):{name:"",cap:0};
   var entries=[];
   cards.forEach(function(card,ci){
-    components(card).forEach(function(c){
-      entries.push({type:c.type,base:c.base,amt:c.amt,card:card,cardIndex:ci,buffed:0});
+    components(card).forEach(function(c,ei){
+      entries.push({type:c.type,base:c.base,amt:c.amt,card:card,cardIndex:ci,buffed:0,primary:ei===0});
     });
   });
-  var buffUsed=0;
+  var buffUsed=0,buffTarget=null;
   if(actorBuff>0){
-    var target=null;
     entries.forEach(function(e){
-      if(BUFFABLE[e.type]&&(!target||e.base>target.base))target=e;
+      if(e.primary&&BUFFABLE[e.type]&&(!buffTarget||e.base>buffTarget.base))buffTarget=e;
     });
-    if(target){target.base+=actorBuff;target.buffed=actorBuff;buffUsed=actorBuff}
+    if(buffTarget){buffTarget.buffed=actorBuff;buffUsed=actorBuff}
   }
   /* Each card's cap comes from the combo analysis: the number
      component's cap plus the character component's cap for the
      components the card belongs to. */
   entries.forEach(function(e){
     if(e.type==="draw"||e.type==="discard"||e.type==="steal"||e.type==="revive"||e.type==="endure"||e.type==="full"||
-       e.type==="vheal"||e.type==="fdmg"||e.type==="fshield"||e.type==="fheal"){e.amt=e.base;return}
+       (e.type==="vheal"&&!e.base)||e.type==="fdmg"||e.type==="fshield"||e.type==="fheal"){e.amt=e.base;return}
     var cap=cb.cardCaps?cb.cardCaps[e.cardIndex]:0;
     if(!cap){e.amt=e.base;return}
     var boosted=Math.round(e.base+cap*(e.base+4)/(e.base+12));
     if(e.type==="self")e.amt=Math.max(1,e.base-ceil((boosted-e.base)/2));
     else e.amt=boosted;
   });
+  /* The held buff lands only now, after the combo calculation, so
+     it raises the effect by exactly its number. */
+  if(buffTarget)buffTarget.amt+=buffUsed;
   entries.forEach(function(e){e.preJoker=e.amt});
   /* Split each entry's combo boost by origin (number pair /
      straight-flush / character component, in proportion to their
      caps) so the totals breakdown can color the parenthesized +N
      by where it came from: gold, mint, and blue respectively. */
   entries.forEach(function(e){
-    var add=e.preJoker-e.base;
+    /* Combo boost only: the held buff added after it is not
+       attributed to any combo component. */
+    var add=e.preJoker-e.base-(e.buffed||0);
     var cp=cb.cardCapParts?cb.cardCapParts[e.cardIndex]:null;
     var tot=cp?cp.num+(cp.sf||0)+cp.role:0;
     if(!add||!tot){e.boostNum=0;e.boostSf=0;e.boostRole=0;return}
@@ -1365,14 +1545,14 @@ function resolveEntries(cards,actorBuff){
     var keyOf=function(type){
       if(["dmg","fdmg","pierce","break"].indexOf(type)>=0)return "damage";
       if(type==="fshield")return "shield";
-      if(type==="fheal")return "heal";
+      if(type==="fheal"||type==="vheal")return "heal";
       return type;
     };
     var groups={};
     entries.forEach(function(e,i){
       /* self-damage is a cost already reduced by the combo; the
          Joker factor does not reduce it further (minimum 1 stays) */
-      if(e.type==="draw"||e.type==="discard"||e.type==="steal"||e.type==="revive"||e.type==="endure"||e.type==="full"||e.type==="self"||e.type==="vheal")return;
+      if(e.type==="draw"||e.type==="discard"||e.type==="steal"||e.type==="revive"||e.type==="endure"||e.type==="full"||e.type==="self"||(e.type==="vheal"&&!e.base))return;
       var k=keyOf(e.type);(groups[k]=groups[k]||[]).push(i);
     });
     Object.keys(groups).forEach(function(k){
@@ -1406,15 +1586,18 @@ function totalsOf(entries){
   return tot;
 }
 var DISPLAY_TYPE={fdmg:"dmg",fshield:"shield",fheal:"heal"};
-function breakdownHTML(group){
+/* Breakdown parenthetical contents, e.g. 5+3+6 or 9+絵札3+4+⬆️2🃏-2.
+   With plain=true the same text comes out without the color spans,
+   for the detail log's 合計 line (also the saved / copied text). */
+function breakdownInner(group,plain){
   var parts=[],faceSum=0,buffSum=0,comboAdd=0,jokerCut=0;
   var numAdd=0,sfAdd=0,roleAdd=0;
   group.forEach(function(e){
     var isFace=e.type==="fdmg"||e.type==="fshield"||e.type==="fheal";
     if(isFace)faceSum+=e.base;
-    else if(e.type!=="endure"&&e.type!=="full")parts.push(String(e.base-(e.buffed||0)));
+    else if(e.type!=="endure"&&e.type!=="full")parts.push(String(e.base));
     buffSum+=e.buffed||0;
-    comboAdd+=(e.preJoker!==undefined?e.preJoker:e.amt)-e.base;
+    comboAdd+=(e.preJoker!==undefined?e.preJoker:e.amt)-e.base-(e.buffed||0);
     numAdd+=e.boostNum||0;sfAdd+=e.boostSf||0;roleAdd+=e.boostRole||0;
     jokerCut+=e.amt-(e.preJoker!==undefined?e.preJoker:e.amt);
   });
@@ -1422,20 +1605,29 @@ function breakdownHTML(group){
   var show=parts.length>1||comboAdd!==0||jokerCut!==0||buffSum>0;
   if(!show)return "";
   var out=parts.join("+");
-  if(buffSum)out+=(out?"+":"")+'<span class="c-buff">⬆️'+buffSum+"</span>";
   /* The combo +N is colored by the component it came from:
      number gold, straight/flush mint, character blue (split when
-     several contribute). */
-  if(numAdd)out+='<span class="plus">'+(numAdd>0?"+":"")+numAdd+"</span>";
-  if(sfAdd)out+='<span class="plus-sf">'+(sfAdd>0?"+":"")+sfAdd+"</span>";
-  if(roleAdd)out+='<span class="plus-role">'+(roleAdd>0?"+":"")+roleAdd+"</span>";
-  if(jokerCut)out+='<span class="jk">🃏'+jokerCut+"</span>";
-  return ' <span class="bd"><span class="paren">(</span>'+out+'<span class="paren">)</span></span>';
+     several contribute). It comes before the held buff, matching
+     the calculation order: base, combo, then ⬆️buff as-is. */
+  if(numAdd)out+=plain?(numAdd>0?"+":"")+numAdd:'<span class="plus">'+(numAdd>0?"+":"")+numAdd+"</span>";
+  if(sfAdd)out+=plain?(sfAdd>0?"+":"")+sfAdd:'<span class="plus-sf">'+(sfAdd>0?"+":"")+sfAdd+"</span>";
+  if(roleAdd)out+=plain?(roleAdd>0?"+":"")+roleAdd:'<span class="plus-role">'+(roleAdd>0?"+":"")+roleAdd+"</span>";
+  if(buffSum)out+=(out?"+":"")+(plain?"⬆️"+buffSum:'<span class="c-buff">⬆️'+buffSum+"</span>");
+  if(jokerCut)out+=plain?"🃏"+jokerCut:'<span class="jk">🃏'+jokerCut+"</span>";
+  return out;
+}
+function breakdownHTML(group){
+  var inner=breakdownInner(group,false);
+  return inner?' <span class="bd"><span class="paren">(</span>'+inner+'<span class="paren">)</span></span>':"";
+}
+function breakdownText(group){
+  var inner=breakdownInner(group,true);
+  return inner?" ("+inner+")":"";
 }
 /* Totals pills for the selection preview. For the simple log
    (ctx.forLog), effects merge into one bold, effect-colored line
    per category: per-entry breakdown pills, total, target, change,
-   e.g. [💥(3)][🏹9]💥12：あなた HP 32→20, [✨(+3)][🦇+5]✨8：
+   e.g. [💥(3)][🏹9]💥12：あなた HP 32→20, [🦇+5][✨(+3)]✨8：
    CPU HP 37→45 (face entries in parentheses; [ ] = pill). A category
    whose actual change is zero (heal at full HP, damage fully
    blocked, shield at cap, cure with no poison, ...) is not shown.
@@ -1448,25 +1640,52 @@ function breakdownHTML(group){
    actorHpAfter, shieldBefore, shieldAfter, poisonBefore,
    poisonAfter, buffBefore, buffAfter, buffUsed, cureBefore,
    cureAfter, healed, selfDealt} */
-function totalsDisplay(resolved,ctx){
-  ctx=ctx||{};
-  if(ctx.forLog)return logTotalsDisplay(resolved,ctx);
+/* Effect groups behind the selection preview's 合計 pills, in pill
+   order. Shared with totalsText so the detail log's 合計 line
+   always shows exactly what selecting the cards showed. */
+function totalGroups(resolved){
   var groups={},order=[];
   resolved.entries.forEach(function(e){
     var dt=DISPLAY_TYPE[e.type]||e.type;
     if(!groups[dt]){groups[dt]=[];order.push(dt)}
     groups[dt].push(e);
   });
-  var sortOrder=["dmg","pierce","break","shield","heal","vheal","poison","cure","buff","draw","revive","discard","steal","self","endure","full"];
+  /* Pill order follows resolution order (damage group first, as in
+     the log): self-damage, then drain, then heal/cure. */
+  var sortOrder=["break","dmg","pierce","shield","poison","buff","self","vheal","heal","cure","draw","revive","discard","steal","endure","full"];
   order.sort(function(a,b){return sortOrder.indexOf(a)-sortOrder.indexOf(b)});
-  var pills="";
+  var out=[];
   order.forEach(function(dt){
     var group=groups[dt];
+    if(dt==="dmg"){
+      /* Breakdown numbers follow resolution order, with the
+         Vampire Knight's damage last. */
+      group=group.map(function(e,i){return{e:e,i:i}}).sort(function(a,b){
+        return (isVampireKnightCard(a.e.card)?1:0)-(isVampireKnightCard(b.e.card)?1:0)||a.i-b.i;
+      }).map(function(x){return x.e});
+    }
     var total=group.reduce(function(sum,e){return sum+e.amt},0);
     if(dt!=="endure"&&dt!=="full"&&!total)return;
-    pills+='<span class="pill tot">'+effPartTotal(dt,total)+breakdownHTML(group)+"</span>";
+    out.push({dt:dt,group:group,total:total});
   });
+  return out;
+}
+function totalsDisplay(resolved,ctx){
+  ctx=ctx||{};
+  if(ctx.forLog)return logTotalsDisplay(resolved,ctx);
+  var pills=totalGroups(resolved).map(function(g){
+    return '<span class="pill tot">'+effPartTotal(g.dt,g.total)+breakdownHTML(g.group)+"</span>";
+  }).join("");
   return{big:"",pills:pills,headPills:"",hpLine:""};
+}
+/* The selection preview's 合計 as plain text, e.g.
+   💥18 (9+4+5) 🛡️+14 (5+3+6) 🃏 — breakdown parentheses
+   included, just without the pill colors. */
+function totalsText(resolved){
+  return totalGroups(resolved).map(function(g){
+    /* trim: the English steal word carries a trailing space */
+    return (effPartTotal(g.dt,g.total,true)+breakdownText(g.group)).trim();
+  }).join(" ");
 }
 function logTotalsDisplay(resolved,ctx){
   function signed(type,amt){
@@ -1491,8 +1710,10 @@ function logTotalsDisplay(resolved,ctx){
       /* A buffed entry splits into the effect pill and the buff
          pill, both in the line's effect color (the bdpill inherits
          it): heal 2 + buff 2 reads [✨+2][⬆️+2] before ✨4. The
-         first pill is the final amount minus the buff portion, so
-         combo/joker adjustments stay folded into it. */
+         held buff is added after the combo calculation, so the
+         ⬆️ pill is exactly the held amount; the first pill is the
+         final amount minus that portion, with combo/joker
+         adjustments folded into it. */
       if(e.buffed>0&&e.amt-e.buffed>0){
         parts.push('<span class="bdpill">'+EFF_ICON[e.type]+
           signed(e.type,e.amt-e.buffed)+"</span>");
@@ -1512,7 +1733,7 @@ function logTotalsDisplay(resolved,ctx){
     return esc(name)+" "+icon+before+"→"+after;
   }
   var cats=[
-    {types:["dmg","fdmg","pierce","break"],icon:"💥",cls:"dmg",sign:"",change:function(){
+    {types:["break","dmg","fdmg","pierce"],icon:"💥",cls:"dmg",sign:"",change:function(){
       var segs=[];
       if(ctx.foeHpBefore!==Math.max(0,ctx.foeHpAfter))
         segs.push(hpSeg(ctx.foeName,ctx.foeHpBefore,ctx.foeHpAfter));
@@ -1525,24 +1746,28 @@ function logTotalsDisplay(resolved,ctx){
       return ctx.shieldBefore!==ctx.shieldAfter
         ?statSeg(ctx.actorName,"🛡️",ctx.shieldBefore,ctx.shieldAfter):"";
     }},
-    {types:["heal","fheal","vheal"],icon:"✨",cls:"heal",sign:"",change:function(){
-      return ctx.healed>0?hpSeg(ctx.actorName,ctx.actorHpBefore,ctx.actorHpBefore+ctx.healed):"";
-    }},
     {types:["poison"],icon:"☠️",cls:"poison",sign:"",change:function(){
       return ctx.poisonBefore!==ctx.poisonAfter
         ?statSeg(ctx.foeName,"☠️",ctx.poisonBefore,ctx.poisonAfter):"";
-    }},
-    {types:["cure"],icon:"☠️",cls:"cure",sign:"-",change:function(){
-      return ctx.cureBefore!==ctx.cureAfter
-        ?statSeg(ctx.actorName,"☠️",ctx.cureBefore,ctx.cureAfter):"";
     }},
     {types:["buff"],icon:"⬆️",cls:"buff",sign:"",change:function(){
       var start=ctx.buffBefore-(ctx.buffUsed||0);
       return start!==ctx.buffAfter?statSeg(ctx.actorName,"⬆️",start,ctx.buffAfter):"";
     }},
+    /* Self-damage resolves before drain/heal/cure, so its HP
+       segment starts from the pre-play HP and the heal segment
+       continues from there to the final HP. */
     {types:["self"],icon:"🩸",cls:"self",sign:"-",change:function(){
       return ctx.selfDealt>0
-        ?hpSeg(ctx.actorName,ctx.actorHpBefore+(ctx.healed||0),ctx.actorHpAfter):"";
+        ?hpSeg(ctx.actorName,ctx.actorHpBefore,ctx.actorHpBefore-ctx.selfDealt):"";
+    }},
+    {types:["vheal","heal","fheal"],icon:"✨",cls:"heal",sign:"",change:function(){
+      return ctx.healed>0?hpSeg(ctx.actorName,ctx.actorHpBefore-(ctx.selfDealt||0),
+        ctx.actorHpBefore-(ctx.selfDealt||0)+ctx.healed):"";
+    }},
+    {types:["cure"],icon:"☠️",cls:"cure",sign:"-",change:function(){
+      return ctx.cureBefore!==ctx.cureAfter
+        ?statSeg(ctx.actorName,"☠️",ctx.cureBefore,ctx.cureAfter):"";
     }}
   ];
   var lines="",pills="";
@@ -1551,6 +1776,21 @@ function logTotalsDisplay(resolved,ctx){
     cat.types.forEach(function(type){
       resolved.entries.forEach(function(e){if(e.type===type)entries.push(e)});
     });
+    if(cat.cls==="dmg"){
+      /* Breakdown pills follow resolution order: break, the other
+         damage (face bonuses after main damage), pierce, then the
+         Vampire Knight's damage last. */
+      var rank=function(e){
+        if(e.type==="break")return 0;
+        if(isVampireKnightCard(e.card))return e.type==="fdmg"?5:4;
+        if(e.type==="dmg")return 1;
+        if(e.type==="fdmg")return 2;
+        return 3; /* pierce */
+      };
+      entries=entries.map(function(e,i){return{e:e,i:i}}).sort(function(a,b){
+        return rank(a.e)-rank(b.e)||a.i-b.i;
+      }).map(function(x){return x.e});
+    }
     var total=entries.reduce(function(sum,e){return sum+e.amt},0);
     if(!total)return;
     var change=cat.change();
@@ -1580,7 +1820,11 @@ function partLabel(part){
   var label=comboName(part.name);
   if(part.suffixKinds&&part.suffixKinds.length){
     var words=part.suffixKinds.map(function(k){
-      return lang==="ja"?(k==="num"?"数値":"キャラ"):(k==="num"?"Number":"Character");
+      /* Num/Char, not Number/Character: the full words made the
+         combo pills wrap, and "chara" is not an English
+         abbreviation — Char is the gaming-standard short form,
+         matching the card badges. */
+      return lang==="ja"?(k==="num"?"数値":"キャラ"):(k==="num"?"Num":"Char");
     });
     label+=lang==="ja"?"（"+words.join("＋")+"）":" ("+words.join("+")+")";
   }
@@ -1613,8 +1857,8 @@ var SF_BADGE_JA={"ストレート":["ストレート","スト＋キャラ"],
   "フラッシュ":["フラッシュ","フラ＋キャラ"],
   "ストレートフラッシュ":["ストフラ","ストフ＋キャラ"],
   "ロイヤルストレートフラッシュ":["ロイヤル","ロイヤル＋キャラ"]};
-var SF_BADGE_EN={"ストレート":["Straight","Str+Char"],
-  "フラッシュ":["Flush","Flu+Char"],
+var SF_BADGE_EN={"ストレート":["Str","Str+Char"],
+  "フラッシュ":["Flu","Flu+Char"],
   "ストレートフラッシュ":["S-Flush","SF+Char"],
   "ロイヤルストレートフラッシュ":["Royal","Royal+Char"]};
 function cardBadge(kind,cb){
@@ -1624,12 +1868,28 @@ function cardBadge(kind,cb){
   if(sf)return{text:sf[kind==="both"?1:0],kind:kind};
   if(kind==="both")return{text:lang==="ja"?"数値・キャラ":"Num+Char",kind:kind};
   if(kind==="role")return{text:lang==="ja"?"キャラ":"Char",kind:kind};
-  return{text:lang==="ja"?"数値":"Number",kind:kind};
+  /* Num, not Number: the full word covered the rank (and the
+     Joker's name) on narrow cards. */
+  return{text:lang==="ja"?"数値":"Num",kind:kind};
 }
 
 /* ================= game state ================= */
 var setup={mode:"mix",color:"red",placeColor:"red",modeRandom:false,colorRandom:false,order:shuffleArr([1,2,3,4,5,6,7,8,9,10,11,12,13]),
-  jokerRole:1+Math.floor(Math.random()*13),selFrame:-1,decks:[],deckSel:"",avatar:"👱",avatarTone:"",sound:false,soundStyle:"card1",music:false,musicStyle:"calm-piano",sfxVolume:70,musicVolume:70,cpuLevel:"normal"};
+  jokerRole:1+Math.floor(Math.random()*13),selFrame:-1,decks:[],deckSel:"",avatar:"👱",avatarTone:"",sound:false,soundStyle:"card1",music:false,musicSong:"calm",musicInst:"piano",musicTempo:"normal",musicSituation:false,musicSituationPreview:"normal",
+  /* Per-状況 music settings (正常/注意/ピンチ/勝利/敗北), each
+     starting at the plain defaults: 音楽 無し・静か・ピアノ・通常.
+     A setting's `set` flag marks a situation the player edited
+     directly; without it the situation is still 空 (unset) and
+     turning 状況 on fills it from 正常 (fillEmptySituationSettings).
+     setup.music/musicSong/musicInst/musicTempo mirror whichever
+     setting is currently applied (the one being edited on the
+     setup screen, or the battle's current situation). */
+  musicSettings:{normal:{music:false,song:"calm",inst:"piano",tempo:"normal"},
+    caution:{music:false,song:"calm",inst:"piano",tempo:"normal"},
+    pinch:{music:false,song:"calm",inst:"piano",tempo:"normal"},
+    win:{music:false,song:"calm",inst:"piano",tempo:"normal"},
+    lose:{music:false,song:"calm",inst:"piano",tempo:"normal"}},
+  sfxVolume:70,musicVolume:70,cpuLevel:"normal"};
 /* Avatar choices for the picker modal: [emoji, skinToneCapable].
    Only the current emoji shows on the setup screen; tapping it
    opens the picker. When it is skin-tone-capable, the tone
@@ -2153,19 +2413,47 @@ function playEndSfx(){
 }
 
 /* ================= music ================= */
-/* Synthesized loops, same pulldown pattern as the sound effects:
-   off by default. The pulldown lists each song (曲) in each of
-   the three instruments (音色), so both the tune and the timbre
-   can change. A lookahead scheduler queues notes a little ahead
-   of time; changing the instrument applies from the next notes,
-   changing the song restarts the loop. Notes route to musicGain
-   (its own 音量) via audioDest. */
+/* Synthesized loops, off by default. Song (曲名), instrument
+   (音色) and tempo (テンポ) are separate pulldowns. With 状況 on,
+   each situation (正常・注意・ピンチ・勝利・敗北) keeps its own
+   music setting (on/off, song, instrument, tempo) in
+   setup.musicSettings: the setup screen shows and edits the
+   chosen situation's setting and previews it, and in battle the
+   music follows the player's HP (注意 at 27 or less, ピンチ at
+   13 or less) and the result (勝利/敗北; a draw is 正常). With
+   状況 off, the 正常 setting always applies and is the one shown
+   and edited, while the chosen situation is kept for when it is
+   turned back on; turning it on fills every still-空 situation
+   (never edited directly) with 正常's current values. A
+   lookahead scheduler queues notes a little
+   ahead of time, so changes apply within a beat or so; changing
+   the song restarts the loop, while instrument/tempo changes
+   keep the playing position. Notes route to musicGain (its own
+   音量) via audioDest. */
 var MUSIC_INSTRUMENTS=[
  {id:"piano",ja:"ピアノ",en:"Piano"},
  {id:"marimba",ja:"木琴",en:"Marimba"},
- {id:"box",ja:"オルゴール",en:"Music box"}];
-/* chords: [bassRoot, bassFifth, melody tones...]; pattern/bass
-   hold chord indexes per step (null = rest). */
+ {id:"box",ja:"オルゴール",en:"Music box"},
+ {id:"guitar",ja:"ギター",en:"Guitar"},
+ {id:"strings",ja:"弦楽器",en:"Strings"},
+ {id:"synth",ja:"電子音",en:"Synth"}];
+/* mul scales the song's step length (smaller = faster). */
+var MUSIC_TEMPOS=[
+ {id:"slow",ja:"ゆっくり",en:"Slow",mul:1.35},
+ {id:"normal",ja:"通常",en:"Normal",mul:1},
+ {id:"up",ja:"アップテンポ",en:"Up-tempo",mul:0.78},
+ {id:"fast",ja:"速い",en:"Fast",mul:0.62}];
+var MUSIC_SITUATIONS=[
+ {id:"normal",ja:"正常",en:"Normal"},
+ {id:"caution",ja:"注意",en:"Caution"},
+ {id:"pinch",ja:"ピンチ",en:"Pinch"},
+ {id:"win",ja:"勝利",en:"Win"},
+ {id:"lose",ja:"敗北",en:"Lose"}];
+/* chords: [bassRoot, bassFifth, root, third, fifth, octave...];
+   pattern/bass hold chord indexes per step (null = rest), perc
+   holds 1 = low thump (null = none). No high tick/hat sound:
+   the short チッ stood out from the melody in every song that
+   had it, so it was removed from all of them. */
 var MUSIC_SONGS=[
  {id:"calm",ja:"静か",en:"Calm",step:0.42,
   chords:[[110,164.81,220,261.63,329.63],[87.31,130.81,174.61,220,261.63],
@@ -2178,33 +2466,150 @@ var MUSIC_SONGS=[
  {id:"march",ja:"行進",en:"March",step:0.3,
   chords:[[130.81,196,261.63,329.63,392],[98,146.83,196,246.94,293.66],
           [87.31,130.81,174.61,220,261.63],[98,146.83,196,246.94,293.66]],
-  pattern:[2,3,4,4,3,4,3,2],bass:[0,null,1,null,0,null,1,null]},
+  pattern:[2,3,4,4,3,4,3,2],bass:[0,null,1,null,0,null,1,null],
+  perc:[1,null,null,null,1,null,null,null]},
  {id:"night",ja:"夜",en:"Night",step:0.55,
   chords:[[110,164.81,220,261.63,329.63],[82.41,123.47,164.81,196,246.94],
           [87.31,130.81,174.61,220,261.63],[82.41,123.47,164.81,207.65,246.94]],
-  pattern:[2,null,null,3,null,4,null,3],bass:[0,null,null,null,null,null,1,null]}];
-function musicChoice(){
-  /* Returns {song,inst}; saves from before songs existed hold
-     just the instrument ("piano" etc.), which was the calm song. */
-  var v=String(setup.musicStyle||"");
-  for(var i=0;i<MUSIC_SONGS.length;i++)
-    for(var j=0;j<MUSIC_INSTRUMENTS.length;j++)
-      if(v===MUSIC_SONGS[i].id+"-"+MUSIC_INSTRUMENTS[j].id||
-         (MUSIC_SONGS[i].id==="calm"&&v===MUSIC_INSTRUMENTS[j].id))
-        return{song:MUSIC_SONGS[i],inst:MUSIC_INSTRUMENTS[j].id};
-  return{song:MUSIC_SONGS[0],inst:"piano"};
+  pattern:[2,null,null,3,null,4,null,3],bass:[0,null,null,null,null,null,1,null]},
+ {id:"adventure",ja:"冒険",en:"Adventure",step:0.27,
+  chords:[[130.81,196,261.63,329.63,392,523.25],[98,146.83,196,246.94,293.66,392],
+          [110,164.81,220,261.63,329.63,440],[87.31,130.81,174.61,220,261.63,349.23]],
+  pattern:[4,5,5,4,3,4,5,4],bass:[0,null,1,null,0,null,1,null],
+  perc:[1,null,null,null,1,null,null,null]},
+ {id:"festival",ja:"祭り",en:"Festival",step:0.24,
+  chords:[[130.81,196,261.63,329.63,392,523.25],[87.31,130.81,174.61,220,261.63,349.23],
+          [130.81,196,261.63,329.63,392,523.25],[98,146.83,196,246.94,293.66,392]],
+  pattern:[3,null,4,null,5,null,4,3],bass:[0,1,0,1,0,1,0,1],
+  perc:[1,null,1,null,1,null,1,null]},
+ {id:"showdown",ja:"決戦",en:"Showdown",step:0.25,
+  chords:[[110,164.81,220,261.63,329.63,440],[110,164.81,220,261.63,329.63,440],
+          [87.31,130.81,174.61,220,261.63,349.23],[82.41,123.47,164.81,207.65,246.94,329.63]],
+  pattern:[5,null,5,4,null,3,4,null],bass:[0,null,0,null,0,null,1,null],
+  perc:[1,null,1,null,1,null,1,null]}];
+function validId(list,id,fallback){
+  for(var i=0;i<list.length;i++)if(list[i].id===id)return id;
+  return fallback;
 }
-function musicStyleId(){
-  var c=musicChoice();return c.song.id+"-"+c.inst;
+function musicSong(){
+  var id=validId(MUSIC_SONGS,setup.musicSong,"calm");
+  return MUSIC_SONGS.filter(function(s){return s.id===id})[0];
+}
+function musicInst(){return validId(MUSIC_INSTRUMENTS,setup.musicInst,"piano")}
+function tempoMul(){
+  var id=validId(MUSIC_TEMPOS,setup.musicTempo,"normal");
+  return MUSIC_TEMPOS.filter(function(x){return x.id===id})[0].mul;
+}
+/* The defaults every situation starts from (and the 🔄 reset
+   returns to): the same values a fresh page shows. `set:false`
+   means 空 — the player has not edited that situation directly,
+   so turning 状況 on fills it from 正常. */
+function defaultMusicSetting(){
+  return{music:false,song:"calm",inst:"piano",tempo:"normal",set:false};
+}
+function defaultMusicSettings(){
+  var o={};
+  MUSIC_SITUATIONS.forEach(function(s){o[s.id]=defaultMusicSetting()});
+  return o;
+}
+function normalizeMusicSetting(v){
+  if(!v||typeof v!=="object")return defaultMusicSetting();
+  var s={music:v.music===true,
+    song:validId(MUSIC_SONGS,v.song,"calm"),
+    inst:validId(MUSIC_INSTRUMENTS,v.inst,"piano"),
+    tempo:validId(MUSIC_TEMPOS,v.tempo,"normal")};
+  /* Saves from before the `set` flag: a non-default setting must
+     have been edited directly, while a default one counts as 空. */
+  s.set=typeof v.set==="boolean"?v.set:
+    (s.music||s.song!=="calm"||s.inst!=="piano"||s.tempo!=="normal");
+  return s;
+}
+function musicSettingFor(sit){
+  if(!setup.musicSettings||typeof setup.musicSettings!=="object")
+    setup.musicSettings=defaultMusicSettings();
+  var id=validId(MUSIC_SITUATIONS,sit,"normal");
+  if(!setup.musicSettings[id]||typeof setup.musicSettings[id]!=="object")
+    setup.musicSettings[id]=defaultMusicSetting();
+  return setup.musicSettings[id];
+}
+/* Turning 状況 off→on fills every still-空 situation (never
+   edited directly) with 正常's current values: setting 音楽有り・
+   決戦・ゆっくり while off, then turning 状況 on, makes 注意・
+   ピンチ・勝利・敗北 決戦・ゆっくり too instead of leaving them
+   at the silent defaults. A filled situation stays 空 (`set`
+   stays false), so a later off→on re-fills it from the
+   then-current 正常; editing one directly marks it `set` and
+   from then on it keeps its own values. */
+function fillEmptySituationSettings(){
+  var normal=musicSettingFor("normal");
+  MUSIC_SITUATIONS.forEach(function(sit){
+    if(sit.id==="normal")return;
+    var cur=musicSettingFor(sit.id);
+    if(cur.set)return;
+    cur.music=normal.music;cur.song=normal.song;
+    cur.inst=normal.inst;cur.tempo=normal.tempo;
+  });
+}
+/* Which situation the setup screen is showing/editing: the chosen
+   one while 状況 is on, 正常 while it is off (the choice itself is
+   kept in setup.musicSituationPreview). */
+function editingSituation(){
+  return setup.musicSituation?
+    validId(MUSIC_SITUATIONS,setup.musicSituationPreview,"normal"):
+    "normal";
+}
+/* Which situation applies in battle. 状況 off is always 正常. */
+function battleMusicSituation(){
+  if(!G||!setup.musicSituation)return "normal";
+  if(G.over)
+    return G.result==="win"?"win":G.result==="lose"?"lose":"normal";
+  if(G.you.hp<=13)return "pinch";
+  if(G.you.hp<=27)return "caution";
+  return "normal";
+}
+/* Mirror a situation's setting into setup.music/musicSong/
+   musicInst/musicTempo, which the scheduler and the setup screen
+   read. A different song restarts the loop from its head; the
+   same song keeps its position, so instrument/tempo-only changes
+   flow on. play=false only mirrors (used when loading, before
+   any user gesture may start audio). */
+function applyMusicSetting(setting,play){
+  if(setup.musicSong!==setting.song){musicStep=0;musicNextTime=0}
+  setup.music=setting.music===true;
+  setup.musicSong=setting.song;
+  setup.musicInst=setting.inst;
+  setup.musicTempo=setting.tempo;
+  if(!play)return;
+  if(setup.music)startMusic();else stopMusic();
 }
 var musicTimer=null,musicNextTime=0,musicStep=0;
 function musicNote(freq,delay,vol,inst){
   if(inst==="marimba")woodNote(freq,delay,vol,0.5);
   else if(inst==="box")bellNote(freq*2,delay,vol*0.8,1.1);
+  else if(inst==="guitar"){
+    tone(freq,0.55,"triangle",vol*1.05,delay,null,0.004);
+    tone(freq*2,0.22,"sine",vol*0.35,delay,null,0.003);
+    tone(freq*3,0.1,"sine",vol*0.12,delay,null,0.003);
+    noiseHit(0.02,vol*0.25,delay,3000,"bandpass",1800,1.2);
+  }
+  else if(inst==="strings"){
+    tone(freq,1.15,"sawtooth",vol*0.32,delay,null,0.09);
+    tone(freq*1.004,1.15,"sawtooth",vol*0.22,delay,null,0.11);
+    tone(freq*2,0.9,"sine",vol*0.18,delay,null,0.08);
+  }
+  else if(inst==="synth"){
+    tone(freq,0.32,"square",vol*0.4,delay,null,0.005);
+    tone(freq/2,0.32,"triangle",vol*0.35,delay,null,0.005);
+  }
   else{
     tone(freq,0.9,"triangle",vol,delay,null,0.01);
     tone(freq*2,0.45,"sine",vol*0.28,delay,null,0.008);
   }
+}
+function musicPerc(delay,vol){
+  /* Low thump only — no high tick (チッ) in any song. */
+  tone(72,0.16,"sine",vol,delay,44,0.003);
+  noiseHit(0.05,vol*0.5,delay,500,"lowpass",200);
 }
 function scheduleMusic(){
   if(!setup.music){stopMusic();return}
@@ -2212,7 +2617,8 @@ function scheduleMusic(){
   /* After a hidden/throttled tab, restart from now instead of
      queueing a pile of past notes at once. */
   if(musicNextTime<ctx.currentTime-0.1)musicNextTime=ctx.currentTime+0.05;
-  var choice=musicChoice(),song=choice.song,per=song.pattern.length;
+  var song=musicSong(),inst=musicInst(),per=song.pattern.length;
+  var stepDur=song.step*tempoMul();
   audioDest=musicGain;
   try{
     while(musicNextTime<ctx.currentTime+0.7){
@@ -2221,11 +2627,13 @@ function scheduleMusic(){
       var chord=song.chords[bar];
       var bassIdx=song.bass[step];
       if(bassIdx!=null)
-        tone(chord[bassIdx],song.step*3.8,"sine",bassIdx===0?0.055:0.038,delay,null,0.02);
+        tone(chord[bassIdx],stepDur*3.8,"sine",
+             bassIdx===0?0.055:0.038,delay,null,0.02);
+      var perc=song.perc?song.perc[step]:null;
+      if(perc!=null)musicPerc(delay,0.05);
       var idx=song.pattern[step];
-      if(idx!=null)
-        musicNote(chord[idx],delay,step%2?0.042:0.052,choice.inst);
-      musicNextTime+=song.step;musicStep++;
+      if(idx!=null)musicNote(chord[idx],delay,step%2?0.042:0.052,inst);
+      musicNextTime+=stepDur;musicStep++;
     }
   }finally{audioDest=null}
 }
@@ -2241,17 +2649,71 @@ function stopMusic(){
   if(musicTimer){clearInterval(musicTimer);musicTimer=null}
 }
 
-/* Debug mode: only while playing inside Muse (the page runs in an
-   iframe there; a shared or externally published page is top-level
-   and gets no debug UI), or when explicitly requested with
-   ?debug=1 / #debug in the URL. Lets the author build any hand or
-   deck top instead of waiting for the cards to show up. */
+/* Debug mode: hidden by default everywhere. The shared page also
+   runs in an iframe (like Muse itself), so being framed cannot
+   tell the author's own view from a visitor's — auto-showing the
+   🛠 button in an iframe leaked it onto the shared page. Instead
+   the author turns it on with gestures a visitor has no reason to
+   try: a long press on their own emoji (the 設定変更「あなた」
+   emoji on the setup screen, their emoji in the battle status),
+   five quick taps on the title (setup) / turn label (battle), or
+   ?debug=1 / #debug in the URL. Toggling lasts for this session
+   only. Lets the author build any hand or deck top instead of
+   waiting for the cards. */
 var debugEnabled=(function(){
   try{
-    if(/[?&#]debug(=1)?(&|$)/.test(location.search+location.hash))return true;
-    return window.self!==window.top;
+    return /[?&#]debug(=1)?(&|$)/.test(location.search+location.hash);
   }catch(e){return false}
 })();
+function syncDebugButtons(){
+  $("btnDebugSetup").style.display=debugEnabled?"":"none";
+  $("btnDebugBattle").style.display=debugEnabled?"":"none";
+}
+function toggleDebug(){
+  debugEnabled=!debugEnabled;
+  syncDebugButtons();
+}
+var debugTapCount=0,debugTapAt=0;
+function debugTap(){
+  var now=Date.now();
+  debugTapCount=(now-debugTapAt<1500)?debugTapCount+1:1;
+  debugTapAt=now;
+  if(debugTapCount>=5){
+    debugTapCount=0;
+    toggleDebug();
+  }
+}
+/* Long press (600ms, staying put) on your own emoji toggles the
+   🛠 debug buttons. Movement cancels it, so scrolling the setup
+   page from the emoji does not trigger it. Once it fires,
+   suppressClick stays on until just after release, so the click
+   that follows does not also open the emoji picker on the setup
+   screen — however long the press is held. */
+function attachDebugLongPress(el){
+  if(!el)return;
+  var timer=null,startX=0,startY=0,fired=false;
+  function clearTimer(){if(timer){clearTimeout(timer);timer=null}}
+  el.addEventListener("pointerdown",function(e){
+    if(e.button!==undefined&&e.button!==0)return;
+    fired=false;startX=e.clientX;startY=e.clientY;clearTimer();
+    timer=setTimeout(function(){
+      timer=null;fired=true;suppressClick=true;toggleDebug();
+    },600);
+  });
+  el.addEventListener("pointermove",function(e){
+    if(timer&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)clearTimer();
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    el.addEventListener(ev,function(){
+      clearTimer();
+      if(fired){
+        fired=false;
+        setTimeout(function(){suppressClick=false},350);
+      }
+    });
+  });
+  el.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
 var debugQueue=[]; /* card specs used as your starting hand */
 var dbgSpec={target:"queue",rank:13,suit:"♥",role:1,sevenMain:false};
 var G=null;
@@ -2289,21 +2751,38 @@ function drawCards(p,count){
   }
   return drawn;
 }
-/* Cards the Sage's 🪽Revive can take: discarded from the actor's
+/* Cards the Necromancer's ⚰️Revive can take: discarded from the actor's
    previous turn up to now, i.e. on the actor's previous turn
    (turn-2) or the foe's intervening turn (turn-1) — a narrow
    window counted back from the current turn, not everything
    discarded since the battle began. Cards played or discarded
-   this turn (discardTurn === turn) are not eligible, so the Sage
-   cannot revive itself or another card from the same play; this
+   this turn (discardTurn === turn) are not eligible, so the
+   Necromancer cannot revive itself or another card from the same
+   play; this
    also keeps the player's pre-play picker, the CPU's automatic
    pick and the preview estimate on the same candidate set.
-   Source pile is the shared discard in mixed mode, the actor's own
-   discard pile in separate mode. The Joker is never eligible
-   (reviving it would be the automatic pick every time); the
-   picker still shows it, disabled, so the rule is visible. */
+   Source piles are the shared discard in mixed mode, and both
+   players' discard piles in separate mode — the foe's discards
+   are eligible there too, so a card the foe just played can be
+   revived into the actor's hand (it keeps its original placement
+   effect, like a stolen card). The Joker is never eligible
+   (reviving it would be the automatic pick every time), and
+   neither is a Necromancer that itself carries ⚰️Revive (8-13,
+   or the ♥/♠ 7 — mirroring components() case 12): reviving one
+   Necromancer with another, then that one again, would loop. A low
+   Necromancer (☠️poison side) stays eligible. The picker still shows the
+   ineligible cards, disabled, so the rule is visible. */
+function isReviveNecromancer(c){
+  return !c.joker&&c.role===12&&
+    (c.rank>=8||(c.rank===7&&c.sevenMain));
+}
+function revivePiles(S,actor){
+  if(S.mode==="mix")return [S.sharedDiscard];
+  var foe=actor===S.you?S.cpu:S.you;
+  return [actor.discard,foe.discard];
+}
 function reviveWindowCards(S,actor,exclude){
-  var pile=S.mode==="mix"?S.sharedDiscard:actor.discard;
+  var pile=[].concat.apply([],revivePiles(S,actor));
   return pile.filter(function(c){
     return c.discardTurn!==undefined&&
       c.discardTurn>=S.turn-2&&c.discardTurn<S.turn&&
@@ -2312,7 +2791,7 @@ function reviveWindowCards(S,actor,exclude){
 }
 function eligibleReviveCards(S,actor,exclude){
   return reviveWindowCards(S,actor,exclude).filter(function(c){
-    return !c.joker;
+    return !c.joker&&!isReviveNecromancer(c);
   });
 }
 function bestReviveChoice(cards){
@@ -2385,22 +2864,49 @@ function applyPlay(S,actor,foe,cards,resolved){
     if(actual===amt)return "";
     return lang==="ja"?"（"+ja+actual+"）":" ("+en+" "+actual+")";
   }
-  /* HP damage dealt by each Vampire card itself (its 💥 plus its
+  /* HP damage dealt by each Vampire Knight card itself (its 💥 plus its
      face bonus), keyed by card id: the 🦇 drain heal is
      1+ceil(that/2), and 0 HP damage means no heal at all. */
   var vampHpDmg={};
-  function isVampireCard(card){
-    return card.joker?card.jokerRole===5:card.role===5;
-  }
-  var order=["shield","fshield","heal","fheal","cure","poison","buff","endure","full",
-             "dmg","fdmg","pierce","break","self","vheal","discard","steal","revive","draw"];
+  /* Shield-break resolves before damage (and pierce): its double
+     efficiency must hit the shield while the shield is still there,
+     not after normal damage has already eaten through it. E.g.
+     shield 9 vs 💥18 + 🔨6: break first (🛡️-9, HP-1), then the
+     damage lands on HP in full.
+     The Vampire Knight's damage ("vdmg": its 💥 plus its K face
+     bonus) resolves last among damage, after the other normal
+     damage and pierce, so the shield is eaten by the others first
+     and the 🦇 drain follows the HP damage it actually dealt. E.g.
+     shield 3 vs 🧛💥10 + 🪓💥16: the Berserker takes the shield
+     (HP-13), then the Vampire Knight lands HP-10 and drains 6.
+     Heal/cure resolve after self-damage (and after drain heal, so
+     drain is not wasted against the HP cap): a Berserker's
+     self-damage can be healed back the same turn. The full order
+     is listed for players in the rules (処理の順番). */
+  var order=["shield","fshield","poison","buff","endure","full",
+             "break","dmg","pierce","vdmg","self","vheal","heal","fheal","cure",
+             "discard","steal","revive","draw"];
   order.forEach(function(type){
-    resolved.entries.filter(function(e){return e.type===type}).forEach(function(e){
+    var list;
+    if(type==="dmg"||type==="vdmg"){
+      /* Normal damage in one phase: main 💥 entries in hand order,
+         then K face bonuses in hand order — split by whether the
+         card is a Vampire Knight, whose damage goes last. */
+      var wantVamp=type==="vdmg";
+      list=resolved.entries.filter(function(e){
+        return e.type==="dmg"&&isVampireKnightCard(e.card)===wantVamp;
+      }).concat(resolved.entries.filter(function(e){
+        return e.type==="fdmg"&&isVampireKnightCard(e.card)===wantVamp;
+      }));
+    }else{
+      list=resolved.entries.filter(function(e){return e.type===type});
+    }
+    list.forEach(function(e){
       var amt=e.amt,label=cardLabel(e.card);
       /* Face bonus is a prefix on the effect word itself:
          Q♦「🔨破盾士」絵札回復3（実回復0）, 絵札ダメージ3,
          絵札シールド+3. */
-      var faceWord=(type==="fshield"||type==="fheal"||type==="fdmg")
+      var faceWord=(e.type==="fshield"||e.type==="fheal"||e.type==="fdmg")
         ?(lang==="ja"?"絵札":"face "):"";
       switch(type){
         case "shield":case "fshield":{
@@ -2435,10 +2941,10 @@ function applyPlay(S,actor,foe,cards,resolved){
           if(!actor.fullGuard)sum.detail.push(label+" 🧱"+(lang==="ja"?"完全防御（次の相手ターン）":"Full guard (next enemy turn)"));
           actor.fullGuard=true;
           break;
-        case "dmg":case "fdmg":{
+        case "dmg":case "vdmg":{
           var shieldBeforeDmg=foe.shield;
           var dealt=normalDamage(foe,amt);sum.hpDealt+=dealt;
-          if(isVampireCard(e.card))
+          if(isVampireKnightCard(e.card))
             vampHpDmg[e.card.id]=(vampHpDmg[e.card.id]||0)+dealt;
           var absorbed=shieldBeforeDmg-foe.shield;
           if(dealt>0||absorbed>0)sum.detail.push(label+" 💥"+faceWord+(lang==="ja"?"ダメージ":"Damage ")+amt+
@@ -2469,16 +2975,22 @@ function applyPlay(S,actor,foe,cards,resolved){
                      :(lang==="ja"?"（🛡️無視、HP-":" (ignores shield, HP-")+sd+(lang==="ja"?"）":")")));
           break}
         case "vheal":{
+          /* Fixed drain (Night Fiend 🦇2, base > 0) heals its stated
+             amount; the Vampire Knight's (base 0) is derived from
+             the HP damage that card itself dealt. */
+          var fixedDrain=e.base>0;
           var ownHpDmg=vampHpDmg[e.card.id]||0;
-          var drain=ownHpDmg>0?1+ceil(ownHpDmg/2):0;
-          /* Write the derived amount back so the preview totals
-             and the simple log show the actual heal. */
-          e.amt=drain;e.base=drain;e.preJoker=drain;
+          var drain=fixedDrain?amt:(ownHpDmg>0?1+ceil(ownHpDmg/2):0);
+          if(!fixedDrain){
+            /* Write the derived amount back so the preview totals
+               and the simple log show the actual heal. */
+            e.amt=drain;e.base=drain;e.preJoker=drain;
+          }
           if(drain>0){
             var vb=actor.hp;actor.hp=Math.min(54,actor.hp+drain);sum.healed+=actor.hp-vb;
             sum.detail.push(label+" 🦇"+(lang==="ja"?"吸血回復":"Drain heal ")+drain+
-              (lang==="ja"?"（HPダメージ"+ownHpDmg+"の半分＋1）"
-                         :" (1 + half of "+ownHpDmg+" HP damage)")+
+              (fixedDrain?"":(lang==="ja"?"（HPダメージ"+ownHpDmg+"の半分＋1）"
+                         :" (1 + half of "+ownHpDmg+" HP damage)"))+
               actualSuffix("実回復","actual heal",drain,actor.hp-vb));
           }
           break}
@@ -2505,11 +3017,14 @@ function applyPlay(S,actor,foe,cards,resolved){
           }
           break}
         case "revive":{
-          var pile=S.mode==="mix"?S.sharedDiscard:actor.discard;
+          var piles=revivePiles(S,actor);
           var pick=null;
           if(reviveQueue.length){
             var cand=reviveQueue.shift();
-            if(pile.indexOf(cand)>=0)pick=cand;
+            if(piles.some(function(pl){return pl.indexOf(cand)>=0})&&
+               cand.discardTurn!==undefined&&
+               cand.discardTurn>=S.turn-2&&cand.discardTurn<S.turn&&
+               !cand.joker&&!isReviveNecromancer(cand))pick=cand;
           }
           if(!pick){
             var elig=eligibleReviveCards(S,actor,reviveTaken);
@@ -2518,17 +3033,24 @@ function applyPlay(S,actor,foe,cards,resolved){
           if(pick&&actor.hand.length<8){
             reviveTaken.push(pick);
             if(S.preview)actor.hand.push(null);
-            else{pile.splice(pile.indexOf(pick),1);actor.hand.push(pick)}
+            else{
+              /* Remove from whichever pile held it (in separate
+                 mode that may be the foe's discard pile). */
+              piles.forEach(function(pl){
+                var pi=pl.indexOf(pick);if(pi>=0)pl.splice(pi,1);
+              });
+              actor.hand.push(pick);
+            }
             sum.revived++;
-            if(!S.preview)sum.detail.push(label+" 🪽"+(lang==="ja"?"捨札から":"Revived ")+cardLabel(pick)+(lang==="ja"?"を復活":" from the discard pile"));
+            if(!S.preview)sum.detail.push(label+" ⚰️"+(lang==="ja"?"捨札から":"Revived ")+cardLabel(pick)+(lang==="ja"?"を復活":" from the discard pile"));
           }else if(!pick){
             /* No eligible discard (e.g. the first player's turn 1):
-               draw from the deck instead; the mark stays 🪽. */
+               draw from the deck instead; the mark stays ⚰️. */
             var rd=0;
             if(S.preview){rd=Math.min(1,8-actor.hand.length);if(rd)actor.hand.push(null)}
             else{var saveG2=G;G=S;rd=drawCards(actor,1);G=saveG2}
             sum.drawn+=rd;
-            if(rd>0&&!S.preview)sum.detail.push(label+" 🪽"+(lang==="ja"?"復活できる捨札が無いため山札から1枚引いた":"No card to revive; drew 1 from the deck"));
+            if(rd>0&&!S.preview)sum.detail.push(label+" ⚰️"+(lang==="ja"?"復活できる捨札が無いため山札から1枚引いた":"No card to revive; drew 1 from the deck"));
           }
           break}
         case "draw":{
@@ -2548,23 +3070,76 @@ function applyPlay(S,actor,foe,cards,resolved){
 }
 function cardLabel(card){
   if(card.joker){
-    var r=roleById(card.jokerRole);
+    var r=jokerRoleById(card.jokerRole);
     return "🃏"+(r?r.icon+roleName(r):(lang==="ja"?"ジョーカー":"Joker"));
   }
   var role=roleById(card.role);
   return rankLabel(card.rank)+card.suit+"「"+role.icon+roleName(role)+"」";
 }
 function cardShort(card){
-  if(card.joker)return "🃏"+roleById(card.jokerRole).icon;
+  if(card.joker)return "🃏"+jokerRoleById(card.jokerRole).icon;
   return rankLabel(card.rank)+card.suit+roleById(card.role).icon;
+}
+/* Hand reveal after the battle ends: each turn's hands (both
+   players, as they stood just before that turn's play — so a
+   Joker shows the role actually chosen) are snapshotted as plain
+   data in doPlay, because the card objects keep moving and a
+   Joker's role keeps changing. The snapshots are only ever
+   rendered once G.over, so the CPU hand stays hidden mid-battle
+   in both logs and in the downloaded / copied text. */
+function snapshotHand(hand){
+  return hand.map(function(c){
+    return{joker:!!c.joker,rank:c.rank,suit:c.suit,role:c.role,jokerRole:c.jokerRole};
+  });
+}
+function snapshotHands(){
+  return{you:snapshotHand(G.you.hand),cpu:snapshotHand(G.cpu.hand)};
+}
+function handCardText(c){
+  if(c.joker){
+    var jr=jokerRoleById(c.jokerRole);
+    return "🃏"+jr.icon+roleName(jr);
+  }
+  var role=roleById(c.role);
+  return rankLabel(c.rank)+c.suit+role.icon+roleName(role);
+}
+function handText(cards){
+  return cards.length?cards.map(handCardText).join("　"):t("noHandCards");
+}
+/* Two plain-text lines, e.g. for the detail log under the
+   "▶ 〇〇のターン" separator and for the saved / copied log. */
+function handInfoLines(snap){
+  var colon=lang==="ja"?"：":": ";
+  return[setup.avatar+" "+t("yourHandLabel")+colon+handText(snap.you),
+         "🤖 "+t("cpuHandLabel")+colon+handText(snap.cpu)];
+}
+function handPillsHTML(cards){
+  if(!cards.length)return '<span class="handnone">'+esc(t("noHandCards"))+"</span>";
+  return cards.map(function(c){
+    var inner=c.joker?"🃏"+jokerRoleById(c.jokerRole).icon
+      :'<span class="'+suitClass(c.suit)+'">'+rankLabel(c.rank)+c.suit+"</span>"+
+        roleById(c.role).icon;
+    return '<span class="handpill" title="'+esc(handCardText(c))+'">'+inner+"</span>";
+  }).join("");
+}
+/* The two hand rows shown in the simple log under a turn's head. */
+function handInfoHTML(snap){
+  return '<div class="handinfo">'+
+    '<div class="handrow"><span class="handlabel">'+setup.avatar+" "+
+      esc(t("yourHandLabel"))+"</span>"+handPillsHTML(snap.you)+"</div>"+
+    '<div class="handrow"><span class="handlabel">🤖 '+
+      esc(t("cpuHandLabel"))+"</span>"+handPillsHTML(snap.cpu)+"</div></div>";
 }
 
 /* ================= persistence ================= */
 var LS_KEY="mirakudeku-v1";
 function saveLocal(){
   try{
+    /* The flat music fields mirror the 正常 setting, so a page
+       from before per-状況 settings still loads that one. */
+    var normal=musicSettingFor("normal");
     localStorage.setItem(LS_KEY,JSON.stringify({mode:setup.mode,color:setup.color,modeRandom:setup.modeRandom,colorRandom:setup.colorRandom,order:setup.order,
-      jokerRole:setup.jokerRole,decks:setup.decks,deckSel:setup.deckSel,lang:lang,avatar:setup.avatar,avatarTone:setup.avatarTone,sound:setup.sound,soundStyle:setup.soundStyle,music:setup.music,musicStyle:setup.musicStyle,sfxVolume:setup.sfxVolume,musicVolume:setup.musicVolume,cpuLevel:setup.cpuLevel}));
+      jokerRole:setup.jokerRole,decks:setup.decks,deckSel:setup.deckSel,lang:lang,langChosen:langChosen,avatar:setup.avatar,avatarTone:setup.avatarTone,sound:setup.sound,soundStyle:setup.soundStyle,music:normal.music,musicSong:normal.song,musicInst:normal.inst,musicTempo:normal.tempo,musicSettings:setup.musicSettings,musicSituation:setup.musicSituation,musicSituationPreview:setup.musicSituationPreview,musicStyle:normal.song+"-"+normal.inst,sfxVolume:setup.sfxVolume,musicVolume:setup.musicVolume,cpuLevel:setup.cpuLevel}));
   }catch(e){}
 }
 function loadLocal(){
@@ -2578,13 +3153,61 @@ function loadLocal(){
     if(d.jokerRole)setup.jokerRole=d.jokerRole;
     if(Array.isArray(d.decks))setup.decks=d.decks;
     if(d.deckSel)setup.deckSel=d.deckSel;
-    if(d.lang)lang=d.lang;
+    /* A language the user picked with the toggle wins over browser
+       detection. Saves from before detection existed have no
+       langChosen flag, and their lang was written on any settings
+       change; only "en" there proves an explicit pick (the old
+       default was Japanese), so a legacy "ja" still auto-detects. */
+    if(SUPPORTED_LANGS.indexOf(d.lang)>=0&&
+       (d.langChosen===true||
+        (d.langChosen===undefined&&d.lang!=="ja"))){
+      lang=d.lang;langChosen=true;
+    }
     if(d.avatar)setup.avatar=d.avatar;
     /* The old "card" set is now カード3; keep that selection. */
     setup.soundStyle=d.soundStyle==="card"?"card3":
       typeof d.soundStyle==="string"?d.soundStyle:"card1";
     setup.music=d.music===true;
-    setup.musicStyle=typeof d.musicStyle==="string"?d.musicStyle:"calm-piano";
+    /* Song and instrument used to be one combined pulldown
+       ("calm-piano", or just "piano" before songs existed, which
+       was the calm song); split it when the separate fields are
+       absent. musicStyle is still written for older pages. */
+    var legacySong="calm",legacyInst="piano";
+    if(typeof d.musicStyle==="string")
+      MUSIC_SONGS.forEach(function(song){
+        MUSIC_INSTRUMENTS.forEach(function(inst){
+          if(d.musicStyle===song.id+"-"+inst.id||
+             (song.id==="calm"&&d.musicStyle===inst.id)){
+            legacySong=song.id;legacyInst=inst.id;
+          }
+        });
+      });
+    setup.musicSong=validId(MUSIC_SONGS,
+      typeof d.musicSong==="string"?d.musicSong:legacySong,"calm");
+    setup.musicInst=validId(MUSIC_INSTRUMENTS,
+      typeof d.musicInst==="string"?d.musicInst:legacyInst,"piano");
+    setup.musicTempo=validId(MUSIC_TEMPOS,d.musicTempo,"normal");
+    setup.musicSituation=d.musicSituation===true;
+    setup.musicSituationPreview=validId(MUSIC_SITUATIONS,
+      d.musicSituationPreview,"normal");
+    /* Per-状況 settings. Saves from before they existed keep
+       their single music setting as 正常, and the other
+       situations start at the defaults. */
+    var legacySetting={music:setup.music,song:setup.musicSong,
+      inst:setup.musicInst,tempo:setup.musicTempo};
+    setup.musicSettings=defaultMusicSettings();
+    if(d.musicSettings&&typeof d.musicSettings==="object"){
+      MUSIC_SITUATIONS.forEach(function(s){
+        setup.musicSettings[s.id]=
+          normalizeMusicSetting(d.musicSettings[s.id]);
+      });
+      if(!d.musicSettings.normal||typeof d.musicSettings.normal!=="object")
+        setup.musicSettings.normal=legacySetting;
+    }else{
+      setup.musicSettings.normal=legacySetting;
+    }
+    /* Show (but do not yet play) the editing situation's setting. */
+    applyMusicSetting(musicSettingFor(editingSituation()),false);
     /* Separate 効果音/音楽 volumes; saves with the old single 音量
        start both at that value. */
     var oldVol=typeof d.volume==="number"?d.volume:70;
@@ -2609,7 +3232,7 @@ function $(id){return document.getElementById(id)}
 function placementColor(){return setup.placeColor==="black"?"black":"red"}
 function frameCards(frame){
   var suits=suitsFor(placementColor());
-  /* The 7 with the high-side effect (draw/revive/full guard) is
+  /* The 7 with the high-side effect (draw/revive) is
      fixed to the stronger suit (♥ for red, ♠ for black). */
   return[{suit:suits[0],rank:frame+1,sevenMain:frame===6},
          {suit:suits[1],rank:13-frame,sevenMain:false}];
@@ -2640,7 +3263,8 @@ function slotHTML(frame){
 }
 function renderSetup(){
   document.documentElement.lang=lang;
-  $("title").textContent=lang==="ja"?"ミラクデク":"mir x deck";
+  document.title=lang==="ja"?"ミラクデク":"MirrorXDeck";
+  $("title").textContent=lang==="ja"?"ミラクデク":"MirrorXDeck";
   $("subtitle").textContent=t("subtitle");
   $("btnLang").textContent=lang==="ja"?"English":"日本語";
   $("hMode").textContent=t("mode");$("hColor").textContent=t("color");
@@ -2665,24 +3289,61 @@ function renderSetup(){
   }).join("");
   sndSel.value=soundStyleId();
   sndSel.setAttribute("aria-label",t("soundStyleLabel"));
+  $("labelSituation").textContent=t("situation");
+  var sitOn=$("btnSituationOn"),sitOff=$("btnSituationOff");
+  sitOn.textContent=t("sitOn");sitOff.textContent=t("sitOff");
+  sitOn.className=setup.musicSituation?"on":"";
+  sitOff.className=setup.musicSituation?"":"on";
+  sitOn.setAttribute("aria-pressed",setup.musicSituation?"true":"false");
+  sitOff.setAttribute("aria-pressed",setup.musicSituation?"false":"true");
+  var sitSel=$("situationPreview");
+  sitSel.innerHTML=MUSIC_SITUATIONS.map(function(s){
+    return '<option value="'+s.id+'">'+esc(lang==="ja"?s.ja:s.en)+"</option>";
+  }).join("");
+  /* While 状況 is off the pulldown shows 正常 and is inactive,
+     and the music controls below show the 正常 setting; the
+     chosen situation is kept in setup.musicSituationPreview and
+     shown again (with its own setting) when 状況 is turned back
+     on. setup.music/musicSong/musicInst/musicTempo already
+     mirror the editing situation's setting. */
+  sitSel.value=setup.musicSituation?
+    validId(MUSIC_SITUATIONS,setup.musicSituationPreview,"normal"):
+    "normal";
+  sitSel.disabled=!setup.musicSituation;
+  sitSel.setAttribute("aria-label",t("situationLabel"));
+  var sitReset=$("btnSituationReset");
+  sitReset.disabled=!setup.musicSituation;
+  sitReset.title=t("situationReset");
+  sitReset.setAttribute("aria-label",t("situationReset"));
   $("labelMusic").textContent=t("music");
   var musOn=$("btnMusicOn"),musOff=$("btnMusicOff");
   musOn.textContent=t("musicOn");musOff.textContent=t("musicOff");
   musOn.className=setup.music?"on":"";musOff.className=setup.music?"":"on";
   musOn.setAttribute("aria-pressed",setup.music?"true":"false");
   musOff.setAttribute("aria-pressed",setup.music?"false":"true");
-  var musSel=$("musicStyle");
-  /* Flat "曲・音色" labels: the closed pulldown then shows the
-     song too, not just the instrument. */
+  var musSel=$("musicSong");
   musSel.innerHTML=MUSIC_SONGS.map(function(song){
-    return MUSIC_INSTRUMENTS.map(function(inst){
-      return '<option value="'+song.id+"-"+inst.id+'">'+
-        esc((lang==="ja"?song.ja:song.en)+"・"+(lang==="ja"?inst.ja:inst.en))+
-        "</option>";
-    }).join("");
+    return '<option value="'+song.id+'">'+
+      esc(lang==="ja"?song.ja:song.en)+"</option>";
   }).join("");
-  musSel.value=musicStyleId();
+  musSel.value=musicSong().id;
   musSel.setAttribute("aria-label",t("musicStyleLabel"));
+  $("labelInst").textContent=t("inst");
+  var instSel=$("musicInst");
+  instSel.innerHTML=MUSIC_INSTRUMENTS.map(function(inst){
+    return '<option value="'+inst.id+'">'+
+      esc(lang==="ja"?inst.ja:inst.en)+"</option>";
+  }).join("");
+  instSel.value=musicInst();
+  instSel.setAttribute("aria-label",t("instLabel"));
+  $("labelTempo").textContent=t("tempo");
+  var tempoSel=$("musicTempo");
+  tempoSel.innerHTML=MUSIC_TEMPOS.map(function(tp){
+    return '<option value="'+tp.id+'">'+
+      esc(lang==="ja"?tp.ja:tp.en)+"</option>";
+  }).join("");
+  tempoSel.value=validId(MUSIC_TEMPOS,setup.musicTempo,"normal");
+  tempoSel.setAttribute("aria-label",t("tempoLabel"));
   $("labelVolume").textContent=t("volume");
   $("labelSfxVol").textContent=t("sound");
   $("labelMusicVol").textContent=t("music");
@@ -2694,7 +3355,7 @@ function renderSetup(){
   musRange.value=setup.musicVolume;
   musRange.setAttribute("aria-label",t("musicVolume"));
   $("musicVolumeVal").textContent=setup.musicVolume+"%";
-  $("btnDebugSetup").style.display=debugEnabled?"":"none";
+  syncDebugButtons();
   var avRow=$("avatarRow");
   var avEntry=avatarEntry(setup.avatar);
   var avCapable=avEntry?!!avEntry[1]:!!toneOf(setup.avatar);
@@ -2713,7 +3374,13 @@ function renderSetup(){
   avRow.innerHTML='<button class="avatarbtn current" id="avatarCurrent" '+
     'aria-haspopup="dialog" title="'+esc(t("avatarTitle"))+'" aria-label="'+
     esc(t("avatarTitle"))+'">'+setup.avatar+"</button>"+toneHTML;
-  $("avatarCurrent").onclick=openAvatarPicker;
+  /* Tap opens the emoji picker; a long press instead toggles the
+     hidden debug buttons (see attachDebugLongPress). */
+  $("avatarCurrent").onclick=function(){
+    if(suppressClick)return;
+    openAvatarPicker();
+  };
+  attachDebugLongPress($("avatarCurrent"));
   Array.prototype.forEach.call(avRow.querySelectorAll(".tonebtn"),function(b){
     b.onclick=function(){
       setup.avatarTone=b.getAttribute("data-tone")||"";
@@ -2725,7 +3392,8 @@ function renderSetup(){
   $("placeHint").textContent=t("placeHint");
   $("faceNote").textContent=t("faceNote");
   $("btnQuick").textContent=t("quick");
-  $("btnSavedStart").textContent=t("savedStart");
+  $("btnPlaceStart").textContent=t("placeStart");
+  $("btnSelectedStart").textContent=t("selectedStart");
   $("quickHint").textContent=t("quickHint");
   $("btnShuffle").textContent="🔀 "+t("shuffle");
   $("btnStart").textContent=t("start");
@@ -2756,11 +3424,11 @@ function renderSetup(){
   layout.forEach(function(frame){
     var b=document.createElement("button");
     if(frame===-1){
-      var jr=roleById(setup.jokerRole);
+      var jr=jokerRoleById(setup.jokerRole);
       b.className="slot joker";
       b.innerHTML='<div class="eff">'+boldNums(effText(jokerComponents(setup.jokerRole)))+
         '<div class="jokertap">'+t("jokerTap")+"</div></div>"+
-        '<div class="role">'+jr.icon+" "+(lang==="ja"?"ジョーカー":"Joker")+'</div>';
+        '<div class="role">🃏 '+jr.icon+" "+roleName(jr)+'</div>';
       b.onclick=function(){openJokerPicker(true,null)};
       attachLongPress(b,function(){openJokerPicker(true,null)});
     }else{
@@ -2801,7 +3469,7 @@ function renderDeckSelect(){
   var has=!!selected;
   $("btnOverwriteDeck").disabled=!has;
   $("btnApplyDeck").disabled=!has;
-  $("btnSavedStart").disabled=!has;
+  $("btnSelectedStart").disabled=!has;
   $("btnRenameDeck").disabled=!has;
   $("btnDeleteDeck").disabled=!has;
   var area=$("deckPreviewArea");
@@ -2820,7 +3488,7 @@ function deckPreviewHTML(d){
       pairLab(suits[1],13-frame)+'</span>　<span class="drole">'+role.icon+" "+
       esc(roleName(role))+"</span></div>";
   }).join("");
-  var jr=roleById(d.jokerRole);
+  var jr=jokerRoleById(d.jokerRole);
   if(jr)items+='<div class="deckitem joker"><span class="pair">🃏</span>　<span class="drole">'+
     (lang==="ja"?"ジョーカー："+esc(jr.ja):"Joker: "+esc(jr.en))+"</span></div>";
   var colorLab=d.colorRandom?esc(t("random")):
@@ -2830,33 +3498,52 @@ function deckPreviewHTML(d){
   return '<div class="deckpreview"><div class="deckmeta">'+colorLab+" ・ "+esc(modeLab)+
     '</div><div class="deckgrid">'+items+"</div></div>";
 }
+/* キャラ一覧 effect cell: one effect per line. Boundary roles use
+   their fxJa/fxEn lines (低/高 + または); the rest split the
+   formula on the effect-joining ＋ / " + " (arithmetic + inside an
+   effect, e.g. 💥n+1, is half-width and stays on its line). */
+function roleFxHTML(r,ja){
+  var lines=ja?r.fxJa:r.fxEn;
+  if(!lines)lines=(ja?r.formulaJa:r.formulaEn).split(ja?"＋":" + ");
+  return lines.map(esc).join("<br>");
+}
 function renderRules(){
   var ja=lang==="ja";
   var suits=suitsFor(placementColor());
   var suitSpan=function(x){return '<span class="suit-'+suitClass(x)+'">'+x+"</span>"};
   var frameEx=suitSpan(suits[0])+"1・"+suitSpan(suits[1])+"13、"+suitSpan(suits[0])+"2・"+suitSpan(suits[1])+"12、…、"+suitSpan(suits[0])+"13・"+suitSpan(suits[1])+"1";
   var roleRows=ROLES.map(function(r){
-    return "<tr><td>"+r.icon+"</td><td>"+roleName(r)+"</td><td>"+(ja?r.formulaJa:r.formulaEn)+"</td><td>"+(ja?r.descJa:r.descEn)+"</td></tr>";
+    return "<tr><td>"+r.icon+"</td><td>"+roleName(r)+"</td><td class=\"fx\">"+roleFxHTML(r,ja)+"</td><td>"+(ja?r.descJa:r.descEn)+"</td></tr>";
+  }).join("");
+  var jokerRows=JOKER_ROLES.map(function(r){
+    return "<tr><td>"+r.icon+"</td><td>"+roleName(r)+"</td><td>"+effText(jokerComponents(r.id))+"</td></tr>";
   }).join("");
   var comboRows=[
     ["ワンペア","3.5"],["ツーペア","5"],["スリーカード","6.5"],["フルハウス","8.5"],
     ["フォーカード","9.5"],["ファイブカード","14.5"],
     ["ストレート","6.5"],["フラッシュ","7"],["ストレートフラッシュ","11"],["ロイヤルストレートフラッシュ","13"]
   ].map(function(r){return "<tr><td>"+comboName(r[0])+"</td><td>+"+r[1]+"</td></tr>"}).join("");
+  var comboCalcRows=[
+    ["3",ja?"3.5（ワンペア）":"3.5 (1 Pair)","3 + 3.5×7÷15 = 4.63","5（+2）"],
+    ["10",ja?"3.5（ワンペア）":"3.5 (1 Pair)","10 + 3.5×14÷22 = 12.23","12（+2）"],
+    ["10",ja?"8.5（フルハウス）":"8.5 (Full House)","10 + 8.5×14÷22 = 15.41","15（+5）"],
+    ["6",ja?"7（ワンペア＋ワンペア）":"7 (1 Pair + 1 Pair)","6 + 7×10÷18 = 9.89","10（+4）"],
+    ["2",ja?"13（フォーカード＋ワンペア）":"13 (Four of a Kind + 1 Pair)","2 + 13×6÷14 = 7.57","8（+6）"]
+  ].map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td></tr>"}).join("");
   var effectRows=[
     ["💥",ja?"ダメージ":"Damage",ja?"シールドで受けられます。🧱完全防御中は無効。":"Absorbed by shield; negated by 🧱Full guard."],
     ["🏹",ja?"貫通":"Pierce",ja?"シールドを無視してHPへ。🧱完全防御中は無効。":"Straight to HP through shield; negated by 🧱Full guard."],
-    ["🔨",ja?"破盾":"Shield-break",ja?"シールドには2倍。割るのに必要な分は切り上げで、余りがHPへ。":"Double vs shield; excess hits HP."],
+    ["🔨",ja?"破盾":"Shield-break",ja?"ダメージより先に処理します。シールドには2倍。割るのに必要な分は切り上げで、余りがHPへ。":"Resolved before damage. Double vs shield; excess hits HP."],
     ["🛡️",ja?"シールド":"Shield",ja?"上限30。ターンが変わっても残ります。":"Cap 30, persists across turns."],
-    ["✨",ja?"回復":"Heal",ja?"自分のHPを回復します（上限54）。":"Restores your HP (cap 54)."],
-    ["🦇",ja?"吸血回復":"Drain heal",ja?"その吸血鬼自身がHPに入れたダメージの半分（切り上げ）＋1を回復。HPダメージが0なら回復しません。":"Heal 1 + ceil(half the HP damage that Vampire itself dealt). No heal on 0 HP damage."],
+    ["✨",ja?"回復":"Heal",ja?"自分のHPを回復します（上限54）。🩸自傷と🦇吸血回復の後に処理します。":"Restores your HP (cap 54). Resolves after 🩸self-damage and 🦇drain heal."],
+    ["🦇",ja?"吸血回復":"Drain heal",ja?"吸血騎士は、その吸血騎士自身がHPに入れたダメージの半分（切り上げ）＋1を回復し、HPダメージが0なら回復しません。ジョーカーの夜魔は固定で🦇+2を回復します。":"The Vampire Knight heals 1 + ceil(half the HP damage it itself dealt), with no heal on 0 HP damage. The Joker Night Fiend heals a fixed 🦇+2."],
     ["✊",ja?"耐える":"Endure",ja?"次の相手ターンの間、ダメージでHPが1未満になりません。":"HP cannot drop below 1 during the next enemy turn."],
     ["🧱",ja?"完全防御":"Full guard",ja?"次の相手ターンの間、通常ダメージと貫通を全て無効化。毒は通過し、破盾はシールドがある時だけ有効。":"Negates normal damage and pierce next enemy turn. Poison passes; shield-break works only while shield remains."],
     ["☠️",ja?"毒":"Poison",ja?"ターン開始時にシールド貫通でHPへ入り（HP1残り下限）、その後ceil(毒/3)減ります。":"At turn start hits HP through shield (floor 1), then drops by ceil(poison/3)."],
-    ["☠️-",ja?"毒消し":"Cure",ja?"自分の毒を減らします。":"Reduces your own poison."],
-    ["⬆️",ja?"強化":"Buff",ja?"次のプレイの最も大きい基礎効果に上乗せ。基礎効果量が同じ時は、先に並んだほうの効果に乗ります。対象が無いプレイでは残ります。":"Adds to the largest base effect of your next play; on a tie, it goes to the effect listed first. Stays if no valid target."],
+    ["☠️-",ja?"毒消し":"Cure",ja?"自分の毒を減らします。✨回復の後に処理します。":"Reduces your own poison. Resolves after ✨heal."],
+    ["⬆️",ja?"強化":"Buff",ja?"次のプレイで、各カードの効果説明の先頭にある効果のうち、基礎効果量が最も大きいものに上乗せします（同点は先に並んだカード）。上乗せは役の計算の後で、強化の数値分だけ増えます。新たに得る強化の量は役の計算でダメージと同じ式で増え、先頭が⬆️強化のカード（ジョーカーの聖女）にも保持強化が乗ります。2番目以降に書かれた⬆️強化（賢者・錬金術師・護衛・軍師）には乗りません。対象が無いプレイでは残ります。":"Adds to the largest of the first-listed effects of the cards in your next play (ties go to the card listed first). The held amount is added after the combo calculation, raising the effect by exactly that number. A newly generated buff amount grows by the same combo formula as damage, and a held buff can land on a card whose first-listed effect is ⬆️Buff (the Joker Saint). It never lands on a later-listed ⬆️Buff (Sage, Alchemist, Guard, Strategist). Stays if no valid target."],
     ["🩸",ja?"自傷":"Self-damage",ja?"シールド無視で自分のHPへ。役で軽減されます。自傷ではHPが1残ります。":"Ignores your shield; combos reduce it and it cannot reduce HP below 1."],
-    ["🪽",ja?"復活":"Revive",ja?"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します。ジョーカーは対象外です。対象が無い時（先行1ターン目など）は山札から1枚引きます。":"Choose 1 card discarded from your previous turn up to now and return it to your hand. Jokers are not eligible. If there is none (e.g. the first player's turn 1), draw 1 from the deck instead."],
+    ["⚰️",ja?"復活":"Revive",ja?"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。対象が無い時（先行1ターン目など）は山札から1枚引きます。":"Choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand. Jokers and Necromancers with Revive are not eligible. If there is none (e.g. the first player's turn 1), draw 1 from the deck instead."],
     ["🃏",ja?"ドロー":"Draw",ja?"山札から引きます（手札上限8枚）。":"Draw from the deck (hand limit 8)."],
     ["🗑️",ja?"破棄":"Discard",ja?"相手の手札をランダムに1枚捨てさせます。":"Discard a random card from the foe's hand."],
     ["🤏",ja?"盗む":"Steal",ja?"相手の手札をランダムに1枚自分の手札にします。自分の手札が上限なら破棄します。":"Take a random card from the foe's hand; discard it instead if your hand is full."]
@@ -2865,27 +3552,48 @@ function renderRules(){
   var sections=[
    [ja?"基本ルール":"Basic rules","<ul>"+
    "<li>"+(ja?"HP54。相手のHPを0にすれば勝ち（相打ちは引き分け）。":"HP 54. Reduce the foe's HP to 0 to win (mutual KO is a draw).")+"</li>"+
-   "<li>"+(ja?"先行はランダム。後攻は⬆️強化+3と✊耐えるを持って開始し、ターン1（先行）のダメージではHPが1未満になりません。":"First player is random. The second player starts with ⬆️Buff +3 and ✊Endure; the first player's turn-1 damage cannot reduce HP below 1.")+"</li>"+
+   "<li>"+(ja?"先行はランダム。後攻は⬆️強化+4と✊耐えるを持って開始し、ターン1（先行）のダメージではHPが1未満になりません。":"First player is random. The second player starts with ⬆️Buff +4 and ✊Endure; the first player's turn-1 damage cannot reduce HP below 1.")+"</li>"+
    "<li>"+(ja?"初期手札5枚、手札上限8枚。1ターンに0〜5枚出せます（0枚パスは手札上限未満の時だけ）。複数枚は役の構成カードのみで、キッカーは混ぜられません。プレイ後に1枚引きます。":"Start with 5 cards, hand limit 8. Play 0-5 cards per turn (passing only below the hand limit). Multi-card plays must be exactly the combo's cards, no kickers. Draw 1 after playing.")+"</li>"+
    "<li>"+(ja?"山札が尽きたら捨札を混ぜ直して補充します。混合山札では相手のカードも元の配置の効果のまま使えます。":"When a deck runs out, shuffle the discard pile back in. In the mixed deck, the foe's cards keep their original placement effects.")+"</li>"+
    "<li>"+(ja?"配置枠：配置枠は「"+frameEx+"」の対称13枠で、13人を1人ずつ置きます。各キャラは対の2枚だけ入ります。同じ数字の2枚は通常別キャラで、7だけ同じキャラになります（7の切り替わり効果は、マークの強い方＝赤なら♥、黒なら♠が効果持ちです）。配置画面のマークは選んだ色で表示され、色付きからランダムに変えた時はその色のまま、最初からランダムの時は赤です。":"Placement frames: 13 mirror frames ("+frameEx+"), one character each; each character enters as exactly those 2 cards. The two cards of a rank are usually different characters; only the 7s share one (for the 7s' switching effects, the stronger suit — ♥ for red, ♠ for black — carries the high-side effect). Placement suits are shown in your chosen color; switching from a color to random keeps that color, and starting on random shows red.")+"</li>"+
    "<li>"+(ja?"J/Q/Kは威力10として計算し、絵札ボーナス（J🛡️+3／Q✨+3／K💥3）が付きます。":"J/Q/K count as power 10 with a face bonus (J 🛡️+3 / Q ✨+3 / K 💥3).")+"</li>"+
-   "<li>"+(ja?"ジョーカーは各山札に1枚。数値・マーク万能で、選んだ役割の効果＋1枚ドローを使います。役が成立すると数値効果全体に係数0.9（種類ごとの合計・切り捨て・最低1）。":"One Joker per deck. Wild number/suit, uses the chosen role's effect + draw 1. If it completes a combo, all numeric effects are ×0.9 (per type total, rounded down, min 1).")+"</li>"+
+    "<li>"+(ja?"ジョーカーは各山札に1枚。数値・マーク万能で、ジョーカー専用の13役割から選んだ効果を使います。全役割に共通で1枚ドローが付きます（博徒は合計2枚）。役が成立すると数値効果全体に係数0.9（種類ごとの合計・切り捨て・最低1）。":"One Joker per deck. Wild number/suit, uses the effect of the chosen one of 13 dedicated Joker roles. Every role draws 1 card in common (Gambler draws 2 in total). If it completes a combo, all numeric effects are ×0.9 (per type total, rounded down, min 1).")+"</li>"+
    "</ul>"],
    [ja?"キャラ一覧（効果）":"Characters (effects)",
    '<p class="hint">'+(ja?"n＝数字、絵札は10":"n = rank, face cards = 10")+"</p>"+
    '<table class="effecttable"><tr><th>'+(ja?"印":"")+"</th><th>"+(ja?"キャラ":"Character")+"</th><th>"+(ja?"効果":"Effect")+"</th><th>"+(ja?"説明":"Notes")+"</th></tr>"+roleRows+"</table>"],
+   [ja?"ジョーカー専用役割":"Dedicated Joker roles",
+   '<p class="hint">'+(ja?"全役割に共通で1枚ドロー（🃏）が付きます。先頭の効果がメイン効果で、保持強化はそこに乗ります。":"Every role draws 1 card in common (🃏). The first-listed effect is the main effect, and a held buff lands on it.")+"</p>"+
+   '<table class="effecttable"><tr><th>'+(ja?"印":"")+"</th><th>"+(ja?"役割":"Role")+"</th><th>"+(ja?"効果":"Effect")+"</th></tr>"+jokerRows+"</table>"],
    [ja?"効果・状態":"Effects & status",
    '<table class="effecttable"><tr><th>'+(ja?"印":"")+"</th><th>"+(ja?"効果名":"Effect name")+"</th><th>"+(ja?"説明":"Notes")+"</th></tr>"+effectRows+"</table>"],
+   [ja?"処理の順番":"Resolution order",
+   "<p>"+(ja?"ターン開始時に、まず自分の☠️毒ダメージが入ります（シールド貫通、HP1残り）。その後、毒がceil(毒/3)減ります。":"At the start of your turn, your ☠️poison damage lands first (through shield, HP floor 1), then your poison drops by ceil(poison/3).")+"</p>"+
+   "<p>"+(ja?"出したカードの効果は、カード単位ではなく効果の種類単位でまとめられ、同じ種類の中では手札に並んでいる順に、次の順番で処理されます（🧛吸血騎士のダメージだけ、ダメージの中で最後に回ります）。":"The played cards' effects resolve grouped by effect type, not card by card; within one type they follow hand order, in this order (only the 🧛Vampire Knight's damage moves to last among damage):")+"</p>"+
+   "<p>"+(ja?"🛡️シールド（絵札含む）→ ☠️毒付与 → ⬆️強化獲得 → ✊耐える → 🧱完全防御 → 🔨破盾 → 💥ダメージ（絵札含む）→ 🏹貫通 → 🧛吸血騎士の💥ダメージ（絵札含む）→ 🩸自傷 → 🦇吸血回復 → ✨回復（絵札含む）→ ☠️-毒消し → 🗑️破棄 → 🤏盗む → ⚰️復活（対象が無ければドロー）→ 🃏ドロー":"🛡️Shield (incl. face) → ☠️Poison → ⬆️Buff gained → ✊Endure → 🧱Full guard → 🔨Shield-break → 💥Damage (incl. face) → 🏹Pierce → 🧛Vampire Knight's 💥damage (incl. face) → 🩸Self-damage → 🦇Drain heal → ✨Heal (incl. face) → ☠️-Cure → 🗑️Discard → 🤏Steal → ⚰️Revive (draw if no target) → 🃏Draw")+"</p>"+
+   "<ul>"+
+   "<li>"+(ja?"🔨破盾は💥ダメージより先なので、シールドを2倍効率で削ってからダメージが入ります。":"🔨Shield-break comes before 💥damage, so it eats the shield at double efficiency before damage lands.")+"</li>"+
+   "<li>"+(ja?"🧛吸血騎士の💥ダメージはダメージの中で最後なので、シールドは他のダメージが先に受け、HPに入った分から🦇吸血回復が決まります。":"The 🧛Vampire Knight's 💥damage comes last among damage, so the other damage takes the shield first and the 🦇drain heal follows the HP damage it dealt.")+"</li>"+
+   "<li>"+(ja?"✨回復と☠️-毒消しは🩸自傷と🦇吸血回復の後なので、自傷で減った分も同じターンの回復で戻せます。":"✨Heal and ☠️-Cure come after 🩸self-damage and 🦇drain heal, so HP lost to self-damage can be healed back the same turn.")+"</li>"+
+   "<li>"+(ja?"全効果の後にターン終了の1枚ドロー、相手の✊耐える／🧱完全防御の解除、最後に勝敗判定です。相手を倒したターンでも、自傷や回復まで全て処理されます。":"After all effects: the end-of-turn draw of 1, the foe's ✊Endure / 🧱Full guard expire, and finally the win check. Even on a turn that defeats the foe, every effect including self-damage and heal still resolves.")+"</li>"+
+   "</ul>"],
    [ja?"役の一覧":"Combos",
    '<p class="hint">'+(ja?"上限＝効果量の増え方の上限":"Cap = max effect boost")+"</p>"+
    "<p>"+(ja?"役は数値成分とキャラ成分を別々に判定します。同じ数字で数値成分、同じキャラでキャラ成分が成立し、両方が同時に成立することもあります（例：数値のストレート＋キャラのフルハウス）。全カードがどちらかの成分に属すれば出せます。ストレート／フラッシュ系は数値成分ですが、表示色だけ緑に分けます（ペア系の数値成分は金）。":"The number component and the character component are judged separately. Matching numbers form the number component, matching characters the character component, and both can stand at once (e.g. a number straight plus a character full house). A play is valid when every card belongs to at least one component. The straight/flush family is a number component, but shown in mint green (number pairs are gold).")+"</p>"+
-   "<p>"+(ja?"上限は成分ごとに、その成分に属するカードへ加算されます。両方の成分に属するカードは両方の上限が合算されます。例：弓兵4枚に2のペアが重なるとフォーカード（キャラ）＋ワンペア（数値）で、弓兵は上限9.5、2の弓兵だけ9.5+3.5=13、もう1枚の2は3.5です。ワンペア（数値）＋ワンペア（キャラ）なら、両方に属するカードは上限7です。効果量は基礎値が高いほど伸びが鈍る逓減式で増えます。":"Each component's cap is added to the cards that belong to it; a card in both components gets both caps summed. E.g. four Archers overlapping a pair of 2s is Four of a Kind (Character) + One Pair (Number): the Archers get cap 9.5, the Archer 2 gets 9.5+3.5=13, and the other 2 gets 3.5. With One Pair (Number) + One Pair (Character), a card in both gets cap 7. Boosts use a diminishing formula.")+"</p>"+
+   "<p>"+(ja?"上限は成分ごとに、その成分に属するカードへ加算されます。両方の成分に属するカードは両方の上限が合算されます。例：弓兵4枚に2のペアが重なるとフォーカード（キャラ）＋ワンペア（数値）で、弓兵は上限9.5、2の弓兵だけ9.5+3.5=13、もう1枚の2は3.5です。ワンペア（数値）＋ワンペア（キャラ）なら、両方に属するカードは上限7です。効果量は基礎値が高いほど伸びが鈍る逓減式で増えます。":"Each component's cap is added to the cards that belong to it; a card in both components gets both caps summed. E.g. four Archers overlapping a pair of 2s is Four of a Kind (Char) + 1 Pair (Num): the Archers get cap 9.5, the Archer 2 gets 9.5+3.5=13, and the other 2 gets 3.5. With 1 Pair (Num) + 1 Pair (Char), a card in both gets cap 7. Boosts use a diminishing formula.")+"</p>"+
    "<table><tr><th>"+(ja?"役":"Combo")+"</th><th>"+(ja?"上限":"Cap")+"</th></tr>"+comboRows+"</table>"],
+   [ja?"役の計算":"Combo calculation",
+   "<p>"+(ja?"役で増える効果は、カードごと・効果ごとに次の式で計算します。":"Each boosted effect is calculated per card and per effect with this formula:")+"</p>"+
+   '<p class="comboformula">'+(ja?"役後の効果量 ＝ 四捨五入（基礎値 ＋ 上限 ×（基礎値＋4）÷（基礎値＋12））":"Boosted amount = round(base + cap × (base + 4) ÷ (base + 12))")+"</p>"+
+   "<p>"+(ja?"基礎値は役が無い時の効果量です。上限は、そのカードが属する成分の上限の合計です（両方の成分に属すれば合算）。上限がそのまま加算されるのではなく、基礎値が大きいほど増加分が上限に近づきます。鏡騎士のように1枚に2つの数値効果がある場合は、🛡️と💥を別々に計算します。":"The base is the amount without a combo. The cap is the sum of the caps of the components that card belongs to (both, if it is in both). The cap is not added in full: the larger the base, the closer the boost gets to the cap. When one card has two numeric effects, such as the Mirror Knight, 🛡️ and 💥 are calculated separately.")+"</p>"+
+   "<table><tr><th>"+(ja?"基礎値":"Base")+"</th><th>"+(ja?"上限":"Cap")+"</th><th>"+(ja?"計算":"Calculation")+"</th><th>"+(ja?"結果":"Result")+"</th></tr>"+comboCalcRows+"</table>"+
+   "<p>"+(ja?"例：鏡騎士8（🛡️+4・💥6）が上限3.5の役に入ると、🛡️は4 + 3.5×8÷16 = 5.75→6、💥は6 + 3.5×10÷18 = 7.94→8になります。":"Example: a Mirror Knight 8 (🛡️+4, 💥6) in a cap-3.5 combo becomes 🛡️ 4 + 3.5×8÷16 = 5.75 → 6 and 💥 6 + 3.5×10÷18 = 7.94 → 8.")+"</p>"+
+   "<p>"+(ja?"狂戦士の🩸自傷は逆に軽減されます。通常の式で求めた増加分の半分（切り上げ）を基礎値から引き、最低1です。例：威力10の狂戦士（💥15・🩸-4）が上限3.5の役に入ると、💥は15 + 3.5×19÷27 = 17.46→17、自傷は通常の式では4 + 3.5×8÷16 = 5.75→6で増加分2なので、4 − ceil(2÷2) = 3となり🩸-3です。":"The Berserker's 🩸self-damage is reduced instead: subtract half the increase from the normal formula (rounded up) from the base, minimum 1. Example: a power-10 Berserker (💥15, 🩸-4) in a cap-3.5 combo deals 💥 15 + 3.5×19÷27 = 17.46 → 17; its self-damage would be 4 + 3.5×8÷16 = 5.75 → 6 by the normal formula, an increase of 2, so it becomes 4 − ceil(2÷2) = 3, i.e. 🩸-3.")+"</p>"+
+    "<p>"+(ja?"保持している⬆️強化は役の計算の後に、各カードの先頭効果のうち最も大きい基礎効果へ、その数値分だけ上乗せされます（役で増えた分には乗りません）。新たに得る⬆️強化の量はダメージと同じ計算式で、役で同じように増えます。絵札ボーナス・ドロー・破棄・盗む・復活・耐える・完全防御は役で増えません。吸血騎士の🦇吸血回復自体も増えず、増えたダメージのうちHPに入った分から決まります（夜魔の固定🦇+2は通常の数値効果として増えます）。ジョーカー係数0.9は保持強化を上乗せした後の、効果の種類ごとの合計へ掛けて切り捨て・最低1です（自傷は除きます）。保持強化分もその合計に含まれます。":"A held ⬆️Buff is added after the combo calculation to the largest first-listed base effect, raising it by exactly the held number (it does not ride on the combo boost). A newly generated ⬆️buff amount is calculated like damage and grows by the same combo formula. Face-card bonuses, draw, discard, steal, revive, Endure and Full guard are not boosted by combos. The Vampire Knight's 🦇drain heal itself is not boosted either; it follows from the boosted damage that reached HP (the Night Fiend's fixed 🦇+2 boosts as a normal numeric effect). The Joker ×0.9 factor applies to each effect-type total after the held buff is added, rounded down, minimum 1 (self-damage excluded); the held buff portion is included in that total.")+"</p>"],
    [ja?"表示・ログの見方":"Reading the display & log","<ul>"+
    "<li>"+(ja?"選択中のカードには役・強化適用後の効果が表示され、簡易ログの先頭には選択中だけ、役（成立した時は役名、不成立の時は黒いピルで「役が不成立です」）・合計・実際の結果（変化した項目ごとの後の数値。手札の減少は出さず、ドロー・盗む・破棄は出ます）が出ます。出すボタンの中にも選択中のカードが表示され、右の選択解除でまとめて外せます。役は成分ごとに分かれて表示され、枠・バッジ・変化後の数値の色は、数値成分（ペア系）が金、ストレート／フラッシュ系が緑、キャラ成分が青、両方に属するカードが紫、1枚だけの時は灰色です。合計の括弧内の＋数値も、数値成分由来は金、ストレート／フラッシュ系由来は緑、キャラ成分由来は青で表示されます。どの成分にも属さない選択カードは内側もうっすら灰色になります。今の選択と組み合わせて出せない未選択カードも内側がうっすら灰色になり、選択できません（2枚目以降は、選択中のカードと数値・キャラ・ストレート／フラッシュ／フルハウスでつながる組み合わせだけ選べます。ただし役が成立した後は、次のペアを離して選べます）。効果の数値の色は効果の種類ごとに、簡易ログ先頭の合計・簡易ログ・詳細ログで共通です（強化は藍、耐えるは青緑、完全防御は青、シールドは水色など）。手札と配置画面のカード内の効果表示は黒です。":"Selected cards show effects after combo/buff; the first item of the simple log shows, only while selecting, the combo line (the combo name when established, a black ‘No combo formed’ pill when not), totals, and the actual result (the after value of each changed item; hand loss is hidden, draw/steal/discard are shown). The selected cards also appear inside the play button, and Deselect on its right clears them all. Combos are shown split by component; frame, badge, and adjusted-number colors: gold for number pairs, mint green for the straight/flush family, blue for the character component, purple for a card in both, gray for a lone card. The +N inside the totals parentheses is likewise gold from number pairs, mint from the straight/flush family, and blue from the character component. A selected card in no component gets a faint gray inside. An unselected card that cannot join the current selection also gets a faint gray inside and cannot be selected (from the second card on, only combinations connected to the selection by number, character, straight/flush, or full house can be picked; once a combo is established, the next pair may start disconnected). Effect-number colors are per effect type and shared across the totals at the top of the simple log, the simple log, and the detail log (buff indigo, endure teal, full guard blue, shield sky, etc.). Effect text inside hand and placement cards is black.")+"</li>"+
-   "<li>"+(ja?"ログはターンごとの要約で、新しいものが上に来ます。ドロー・盗む・破棄は数値なしで個数分アイコンが並び（破棄2つなら🗑️🗑️）、その行のピルに出ます。強化で増えた効果は内訳ピルが「効果＋⬆️強化分」に分かれ、どちらもその効果の色です（例：[✨+2][⬆️+2]✨4：あなた HP …）。📜詳細から効果ごとの内訳とログ保存ができます。":"The log summarizes each turn, newest on top. Draw/steal/discard have no number — the icon repeats per count (two discards = 🗑️🗑️) — and ride on that row as pills. A buffed effect splits its breakdown pills into effect + ⬆️buff, both in that effect's color (e.g. [✨+2][⬆️+2]✨4: You HP …). 📜Details shows per-effect breakdowns and log download.")+"</li>"+
-   "<li>"+(ja?"設定変更の「あなた」はタップして絵文字を変更できます。肌色のある絵文字の時は、右側のボタンで肌色も選べます。CPUの難易度（弱い・普通・強い）、効果音・音楽の無し・有りと種類、それぞれの音量も設定変更で切り替えられます。":"Tap \"You\" under Settings to change your emoji. When it has skin tones, pick the tone with the buttons to its right. The CPU difficulty (Easy/Normal/Hard), sound effects and music (off/on and type), and their separate volumes can also be changed under Settings.")+"</li>"+
+   "<li>"+(ja?"ログはターンごとの要約で、新しいものが上に来ます。ドロー・盗む・破棄は数値なしで個数分アイコンが並び（破棄2つなら🗑️🗑️）、その行のピルに出ます。強化で増えた効果は内訳ピルが「効果＋⬆️強化分」に分かれ、どちらもその効果の色です（例：[✨+2][⬆️+2]✨4：あなた HP …）。📜詳細から効果ごとの内訳とログ保存・ログコピーができます。詳細ログでは役の行の次に、カード選択時に表示される合計（内訳の括弧付き）が出て、その後に効果ごとの行が続きます。試合終了後は、簡易ログ・詳細ログのどちらでも、各ターンの見出しの下にそのターンを出した時点のあなたとCPUの手札が公開され、試合終了時の手札も表示されます（対戦中はCPUの手札は伏せられたままです）。":"The log summarizes each turn, newest on top. Draw/steal/discard have no number — the icon repeats per count (two discards = 🗑️🗑️) — and ride on that row as pills. A buffed effect splits its breakdown pills into effect + ⬆️buff, both in that effect's color (e.g. [✨+2][⬆️+2]✨4: You HP …). 📜Details shows per-effect breakdowns, log download, and log copy. In the detail log, the totals shown while selecting cards (breakdown parentheses included) appear right after the combo line, before the per-effect lines. After the battle ends, both the simple and detailed logs reveal your and the CPU's hands under each turn's heading (the hands as that turn was played), plus the final hands; during the battle the CPU hand stays hidden.")+"</li>"+
+   "<li>"+(ja?"設定変更の「あなた」はタップして絵文字を変更できます。肌色のある絵文字の時は、右側のボタンで肌色も選べます。CPUの難易度（弱い・普通・強い）、効果音・音楽の無し・有りと種類、それぞれの音量も設定変更で切り替えられます。音楽は曲名・音色・テンポを選べます。状況をオンにすると、正常・注意・ピンチ・勝利・敗北ごとに音楽の無し・有り、曲名・音色・テンポを保存でき、対戦中は自分のHP（注意は27以下、ピンチは13以下）と結果に合わせて切り替わります。オンにした時、まだ個別に設定していない状況には正常の設定が入ります。状況のプルダウンの右の🔄で、各状況の設定を初期値に戻して状況をオフにできます。":"Tap \"You\" under Settings to change your emoji. When it has skin tones, pick the tone with the buttons to its right. The CPU difficulty (Easy/Normal/Hard), sound effects and music (off/on and type), and their separate volumes can also be changed under Settings. For music you can pick the song, instrument and tempo. With Situation on, each of Normal/Caution/Pinch/Win/Lose keeps its own music on/off, song, instrument and tempo, and during battle the music follows your HP (Caution at 27 or less, Pinch at 13 or less) and the result. Turning Situation on fills any situation you have not set individually with the Normal setting. The 🔄 right of the Situation pulldown resets every situation's settings to the defaults and turns Situation off.")+"</li>"+
    "</ul>"]];
   /* Keep items the reader already opened open across re-renders
      (color/language changes rebuild this list). */
@@ -2915,7 +3623,7 @@ function attachLongPress(el,fn){
 
 /* ================= modal ================= */
 /* modalLocked: while true, tapping the background or pressing
-   Escape does not close the modal (the 🪽Revive picker, which
+   Escape does not close the modal (the ⚰️Revive picker, which
    cannot be cancelled). Internal closeModal() calls still work. */
 var modalLocked=false;
 function openModal(html,locked){modalLocked=!!locked;$("modalBox").innerHTML=html;$("modalBg").className="modalbg open"}
@@ -2996,7 +3704,7 @@ function openAvatarPicker(){
 }
 function openJokerPicker(isSetup,card){
   var current=isSetup?setup.jokerRole:card.jokerRole;
-  var btns=ROLES.map(function(r){
+  var btns=JOKER_ROLES.map(function(r){
     return '<button class="rolebtn'+(r.id===current?" on":"")+'" data-role="'+r.id+'">'+
       '<div class="rn">'+r.icon+" "+roleName(r)+'</div><div class="re">'+effText(jokerComponents(r.id))+"</div></button>";
   }).join("");
@@ -3023,7 +3731,7 @@ function openJokerPicker(isSetup,card){
   if(ds)ds.onclick=function(){delete G.selected[card.id];closeModal();renderBattle()};
 }
 
-/* 🪽Revive picker: one modal per revive, listing the eligible
+/* ⚰️Revive picker: one modal per revive, listing the eligible
    discard cards (strongest first). It cannot be cancelled — no
    cancel button, and background taps / Escape are locked out —
    because pressing play already commits the play, like every
@@ -3033,13 +3741,14 @@ function openRevivePicker(sel,eligible,needed,picks,display){
   var remaining=(display||eligible).filter(function(c){return picks.indexOf(c)<0})
     .sort(function(a,b){return (b.joker?14:b.rank)-(a.joker?14:a.rank)});
   var btns=remaining.map(function(c,i){
-    var jr=c.joker?roleById(c.jokerRole):null;
+    var jr=c.joker?jokerRoleById(c.jokerRole):null;
     var head=c.joker?"🃏 "+jr.icon+" "+roleName(jr)
       :'<span class="'+suitClass(c.suit)+'">'+rankLabel(c.rank)+c.suit+"</span> "+
         roleById(c.role).icon+" "+roleName(roleById(c.role));
-    /* The joker stays visible but disabled; why is explained once
-       in the line under the title, not inside the card. */
-    if(c.joker)
+    /* Ineligible cards (the Joker, a Necromancer with ⚰️Revive) stay
+       visible but disabled; why is explained once in the line
+       under the title, not inside the card. */
+    if(c.joker||isReviveNecromancer(c))
       return '<button class="revivebtn" disabled aria-disabled="true"><div class="rn">'+head+
         '</div><div class="re">'+cardEffText(c)+"</div></button>";
     return '<button class="revivebtn" data-revive="'+i+'"><div class="rn">'+head+
@@ -3073,6 +3782,7 @@ function startBattle(shufflePlacement){
   var cpuOrder=shuffleArr([1,2,3,4,5,6,7,8,9,10,11,12,13]);
   var cpuJoker=1+Math.floor(Math.random()*13);
   G={mode:battleMode,turn:1,over:false,busy:false,selected:{},logCards:[],detail:[],
+     turnHands:{},finalHands:null,
      you:mkPlayer("you",battleColor,setup.order,setup.jokerRole),
      cpu:mkPlayer("cpu",cpuColor,cpuOrder,cpuJoker),
      shared:[],sharedDiscard:[],result:null,surrendered:false,
@@ -3086,13 +3796,13 @@ function startBattle(shufflePlacement){
     G.you.hand=debugQueue.map(function(spec){return makeDebugCard(spec,"you")});
   var first=Math.random()<0.5?G.you:G.cpu;
   var second=other(first);
-  second.buff+=3;second.endure=true;
+  second.buff+=4;second.endure=true;
   G.current=first;G.first=first;
   var modeName=G.mode==="mix"?t("mix"):t("sep");
   addDetail(1,lang==="ja"?"対戦開始（"+modeName+"）":"Battle start ("+modeName+")");
   addDetail(1,lang==="ja"
-    ?"先行 "+playerTagText(first)+"　・　後攻 "+playerTagText(second)+"（⬆️強化+3・✊耐える）"
-    :"First "+playerTagText(first)+" / Second "+playerTagText(second)+" (⬆️Buff +3, ✊Endure)");
+    ?"先行 "+playerTagText(first)+"　・　後攻 "+playerTagText(second)+"（⬆️強化+4・✊耐える）"
+    :"First "+playerTagText(first)+" / Second "+playerTagText(second)+" (⬆️Buff +4, ✊Endure)");
   addLogCard("sys",1,"",
     '<span class="pill start">'+t("startPill")+'</span><span class="pill mode">'+modeName+"</span>"+
     '<span class="pill first'+(first.color==="black"?" blackside":"")+'">'+(lang==="ja"?"先行：":"First: ")+playerTagHTML(first)+"</span>","","");
@@ -3105,8 +3815,9 @@ function startBattle(shufflePlacement){
   beginTurn();
 }
 function addDetail(turn,text){G.detail.push("["+turnLabelText(turn)+"] "+text)}
-function addLogCard(kind,turn,who,head,chips,hpchange){
-  G.logCards.push({kind:kind,turn:turn,who:who,head:head,chips:chips,hpchange:hpchange});
+function addLogCard(kind,turn,who,head,chips,hpchange,showHands){
+  G.logCards.push({kind:kind,turn:turn,who:who,head:head,chips:chips,hpchange:hpchange,
+    showHands:!!showHands});
 }
 function beginTurn(){
   if(G.over)return;
@@ -3139,6 +3850,9 @@ function selectedCards(){
   return G.you.hand.filter(function(c){return G.selected[c.id]});
 }
 function doPlay(actor,cards,revivePicks){
+  /* Both hands as this turn is played, for the post-battle reveal
+     in the logs (rendered only once the battle is over). */
+  G.turnHands[G.turn]=snapshotHands();
   var foe=other(actor);
   var resolved=resolveEntries(cards,actor.buff);
   resolved.revivePicks=revivePicks||[];
@@ -3156,9 +3870,16 @@ function doPlay(actor,cards,revivePicks){
                    foe:{hp:foe.hp,shield:foe.shield,poison:foe.poison,buff:foe.buff}};
   var sum=applyPlay(G,actor,foe,cards,resolved);
   playPlaySfx(cards,resolved,sum);
+  /* 合計 line between the combo line above and the per-effect
+     lines below: the same totals (breakdown parentheses and
+     all) the selection preview showed, read after applyPlay so
+     the derived 🦇 drain amount is in. A pass has no selection
+     preview, so it gets no 合計 line either. */
+  if(cards.length)addDetail(G.turn,playerName(actor)+" "+t("totalLabel")+
+    (lang==="ja"?"：":": ")+totalsText(resolved));
   sum.detail.forEach(function(line){addDetail(G.turn,playerName(actor)+" "+line)});
   var cardPills=cards.map(function(c){
-    if(c.joker)return '<span class="cardpill">🃏'+roleById(c.jokerRole).icon+"</span>";
+    if(c.joker)return '<span class="cardpill">🃏'+jokerRoleById(c.jokerRole).icon+"</span>";
     return '<span class="cardpill"><span class="'+suitClass(c.suit)+'">'+rankLabel(c.rank)+c.suit+"</span>"+roleById(c.role).icon+"</span>";
   }).join("");
   var disp=totalsDisplay(resolved,{forLog:true,
@@ -3182,7 +3903,7 @@ function doPlay(actor,cards,revivePicks){
     (sum.hp1Saved||sum.selfHp1Saved?'<div class="totals">'+
       (sum.hp1Saved?'<span class="pill tot">'+(G.turn===1?t("hp1First"):t("hp1"))+"</span>":"")+
       (sum.selfHp1Saved?'<span class="pill tot">'+t("hp1Self")+"</span>":"")+"</div>":"");
-  addLogCard(actor.key,G.turn,playerName(actor),head,body,"");
+  addLogCard(actor.key,G.turn,playerName(actor),head,body,"",true);
   var statSeg=function(name,before,pl){
     var parts=[];
     if(before.hp!==pl.hp)parts.push("HP"+before.hp+"→"+Math.max(0,pl.hp));
@@ -3206,6 +3927,7 @@ function doPlay(actor,cards,revivePicks){
 function checkEnd(){
   if(G.you.hp>0&&G.cpu.hp>0)return false;
   G.over=true;G.busy=false;
+  G.finalHands=snapshotHands();
   G.result=G.you.hp<=0&&G.cpu.hp<=0?"draw":(G.cpu.hp<=0?"win":"lose");
   var msg=G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
   addDetail(G.turn,msg);
@@ -3215,7 +3937,8 @@ function checkEnd(){
    strength; "easy" judges noisily, sometimes picks the Joker's
    role at random, and sometimes plays a random valid hand;
    "hard" judges without noise and picks the Joker's role over
-   full plays instead of on its own. */
+   full plays instead of on its own. At every level the Joker
+   role is near-random among near-best roles (see pickJokerRole). */
 function cpuLevel(){
   return setup.cpuLevel==="easy"||setup.cpuLevel==="hard"?setup.cpuLevel:"normal";
 }
@@ -3239,6 +3962,55 @@ function estimatePlay(actor,foe,cards){
   if(lv==="easy")return v*(0.55+Math.random()*0.9);
   return v*(0.92+Math.random()*0.16);
 }
+/* Joker role score for the CPU, on the same scale the dedicated
+   roles were balanced at (common draw excluded): damage 1.0,
+   pierce 1.15, break 1.0 + 0.5 per foe shield up to the break
+   amount, shield 0.8 (0.35 at 19+ shield), heal/drain by HP band
+   (0.25 / 0.85 / 1.0), poison 1.9, cure 1.5 per poison actually
+   cured, buff 0.7, discard / extra draw / full guard 6,
+   self-damage -1.0. A role that kills outright scores +1000. */
+function jokerRoleScore(actor,foe,roleId){
+  var healW=actor.hp>=41?0.25:actor.hp>=20?0.85:1.0;
+  var shieldW=actor.shield>=19?0.35:0.8;
+  var v=0,hpDmg=0;
+  jokerComponents(roleId).forEach(function(e){
+    switch(e.type){
+      case "dmg":v+=e.amt;hpDmg+=Math.max(0,e.amt-foe.shield);break;
+      case "pierce":v+=e.amt*1.15;hpDmg+=e.amt;break;
+      case "break":v+=e.amt+Math.min(foe.shield,e.amt)*0.5;
+        hpDmg+=Math.max(0,e.amt-ceil(foe.shield/2));break;
+      case "shield":v+=e.amt*shieldW;break;
+      case "heal":case "vheal":v+=e.amt*healW;break;
+      case "poison":v+=e.amt*1.9;break;
+      case "cure":v+=Math.min(e.amt,actor.poison)*1.5;break;
+      case "buff":v+=e.amt*0.7;break;
+      case "discard":v+=foe.hand.length?6:0;break;
+      case "draw":v+=6;break; /* only Gambler's extra draw reaches here per role below */
+      case "full":v+=6;break;
+      case "self":v-=e.amt;break;
+    }
+  });
+  v-=6; /* the draw common to every role does not separate them */
+  if(!foe.fullGuard&&!foe.endure&&(!G||G.turn>1)&&hpDmg>=foe.hp)v+=1000;
+  return v;
+}
+/* Near-random role choice: roles scoring within 1.0 of the best
+   are picked between at random, so no single role dominates
+   ordinary turns. A clear specialty (best score above 7.0 — the
+   balanced baseline — e.g. Crusher into 5+ shield, Saint at low
+   HP, Apothecary with 3+ poison, or a kill) is taken for sure. */
+function pickJokerRole(actor,foe){
+  var scores=[],best=-Infinity;
+  for(var rid=1;rid<=13;rid++){
+    var v=jokerRoleScore(actor,foe,rid);
+    scores.push({rid:rid,v:v});
+    if(v>best)best=v;
+  }
+  var pool=best>7.0
+    ?scores.filter(function(x){return x.v>=best-1e-9})
+    :scores.filter(function(x){return x.v>=best-1.0});
+  return pool[Math.floor(Math.random()*pool.length)].rid;
+}
 function cpuTurn(){
   if(G.over)return;
   var actor=G.cpu,foe=G.you,lv=cpuLevel(),hand=actor.hand;
@@ -3259,28 +4031,27 @@ function cpuTurn(){
   };
   var jokers=hand.filter(function(c){return c.joker});
   if(lv==="hard"&&jokers.length){
-    /* Judge each Joker role over full plays, not just alone. */
+    /* Judge each Joker role over full plays, not just alone, then
+       pick near-randomly among the roles within 1.0 of the best
+       full-play value (a clear specialty or a kill leaves only
+       itself in that band, so it is taken for sure). */
     jokers.forEach(function(c){
-      var bestRole=c.jokerRole,roleBest=-Infinity,bestPlay=[];
+      var perRole=[],roleBest=-Infinity;
       for(var rid=1;rid<=13;rid++){
         c.jokerRole=rid;bestVal=-Infinity;consider();
-        if(bestVal>roleBest){roleBest=bestVal;bestRole=rid;bestPlay=best}
+        perRole.push({rid:rid,v:bestVal,play:best});
+        if(bestVal>roleBest)roleBest=bestVal;
       }
-      c.jokerRole=bestRole;best=bestPlay;bestVal=roleBest;
+      var pool=perRole.filter(function(x){return x.v>=roleBest-1.0});
+      var chosen=pool[Math.floor(Math.random()*pool.length)];
+      c.jokerRole=chosen.rid;best=chosen.play;bestVal=chosen.v;
     });
   }else{
     jokers.forEach(function(c){
       if(lv==="easy"&&Math.random()<0.5){
         c.jokerRole=1+Math.floor(Math.random()*13);return;
       }
-      var bestRole=c.jokerRole,bestSingle=-Infinity;
-      for(var rid=1;rid<=13;rid++){
-        var old=c.jokerRole;c.jokerRole=rid;
-        var v=estimatePlay(actor,foe,[c]);
-        c.jokerRole=old;
-        if(v>bestSingle){bestSingle=v;bestRole=rid}
-      }
-      c.jokerRole=bestRole;
+      c.jokerRole=pickJokerRole(actor,foe);
     });
     consider();
     if(lv==="easy"&&valid.length&&Math.random()<0.35)
@@ -3308,7 +4079,7 @@ function statusHTML(p){
   if(G.mode==="sep")chips+='<span class="chip deckchip">'+(lang==="ja"?"山札":"Deck ")+
     '<span class="decknum">'+p.deck.length+"</span> "+(lang==="ja"?"捨札":"Discard ")+
     '<span class="decknum">'+p.discard.length+"</span></span>";
-  return '<div class="row1"><span class="avatar">'+(p.key==="cpu"?"🤖":setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
+  return '<div class="row1"><span class="avatar'+(p.key==="you"?" ownavatar":"")+'">'+(p.key==="cpu"?"🤖":setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
     '<div class="hpbar"><i style="width:'+Math.max(0,p.hp)/54*100+'%"></i></div>'+
     '<span class="hpnum">HP '+Math.max(0,p.hp)+"/54</span></div>"+
     '<div class="chips">'+chips+"</div>";
@@ -3324,8 +4095,16 @@ function hpStageClass(hp){
 }
 function renderBattle(){
   if(!G)return;
+  /* Every HP/result change is followed by a render, so syncing
+     the music here switches it exactly when the situation
+     changes (and back to 正常 at a battle's start). */
+  applyMusicSetting(musicSettingFor(battleMusicSituation()),true);
   var cpuEl=$("cpuStatus"),youEl=$("youStatus");
   cpuEl.innerHTML=statusHTML(G.cpu);youEl.innerHTML=statusHTML(G.you);
+  /* Long-pressing your own emoji toggles the hidden debug buttons
+     (the element is recreated by the innerHTML above each render,
+     so this never stacks listeners). */
+  attachDebugLongPress(youEl.querySelector(".ownavatar"));
   cpuEl.className="status"+hpStageClass(G.cpu.hp);
   youEl.className="status"+hpStageClass(G.you.hp);
   $("turnLabel").textContent=G.over?t("endTitle"):turnLabelText(G.turn);
@@ -3335,17 +4114,26 @@ function renderBattle(){
     ?(lang==="ja"?'山札 <span class="decknum">'+G.shared.length+'</span> 捨札 <span class="decknum">'+G.sharedDiscard.length+"</span>"
                  :'Deck <span class="decknum">'+G.shared.length+'</span> Discard <span class="decknum">'+G.sharedDiscard.length+"</span>")
     :(lang==="ja"?'山札 あなた<span class="decknum">'+G.you.deck.length+'</span> CPU<span class="decknum">'+G.cpu.deck.length+"</span>"
-                 :'Decks You <span class="decknum">'+G.you.deck.length+'</span> CPU <span class="decknum">'+G.cpu.deck.length+"</span>");
+                 :'Deck You <span class="decknum">'+G.you.deck.length+'</span> · CPU <span class="decknum">'+G.cpu.deck.length+"</span>");
   $("btnSurrender").textContent=t("surrender");
   $("btnSurrender").style.display=G.over?"none":"";
   $("btnDetail").textContent=t("detail");
-  $("btnDebugBattle").style.display=debugEnabled?"":"none";
+  syncDebugButtons();
   var log=$("log");
-  log.innerHTML=previewCardHTML()+G.logCards.slice().reverse().map(function(e){
+  /* Once the battle is over, both hands are revealed in the simple
+     log: the final hands on top, and under each turn's head row
+     the hands as that turn was played. */
+  var finalCard=G.over&&G.finalHands
+    ?'<div class="logcard sys"><div class="head"><span class="pill combo">'+
+      esc(t("finalHands"))+"</span></div>"+handInfoHTML(G.finalHands)+"</div>"
+    :"";
+  log.innerHTML=previewCardHTML()+finalCard+G.logCards.slice().reverse().map(function(e){
     var who=e.who?'<span class="who">'+(e.kind==="cpu"?"🤖 ":setup.avatar+" ")+esc(e.who)+"</span>":"";
+    var hands=G.over&&e.showHands&&G.turnHands[e.turn]
+      ?handInfoHTML(G.turnHands[e.turn]):"";
     return '<div class="logcard '+e.kind+'"><div class="head">'+
       (e.kind!=="sys"?'<span class="turnchip">'+turnLabelText(e.turn)+"</span>":"")+
-      who+e.head+"</div>"+e.chips+
+      who+e.head+"</div>"+hands+e.chips+
       (e.hpchange?'<div class="hpchange">'+e.hpchange+"</div>":"")+"</div>";
   }).join("");
   log.scrollTop=0;
@@ -3360,7 +4148,7 @@ function renderBattle(){
     /* "3枚 9♣🧛 9♥🛡️ 🃏🔨 を出す": the selected cards ride inside the
        button as pills like the simple log's (Joker = 🃏 + role icon). */
     var pills=sel.map(function(c){
-      if(c.joker)return '<span class="playcard">🃏'+roleById(c.jokerRole).icon+"</span>";
+      if(c.joker)return '<span class="playcard">🃏'+jokerRoleById(c.jokerRole).icon+"</span>";
       return '<span class="playcard"><span class="'+suitClass(c.suit)+'">'+
         rankLabel(c.rank)+c.suit+"</span>"+roleById(c.role).icon+"</span>";
     }).join("");
@@ -3400,7 +4188,7 @@ function openEndModal(){
   openModal('<div class="endpanel"><div class="big">'+msg+'</div>'+
     '<div class="endbtns">'+
     '<button class="primary" id="btnRematchSame">'+t("rematchSame")+"</button>"+
-    '<button id="btnRematchShuffle">🔀 '+t("rematchShuffle")+"</button>"+
+    '<button class="primary" id="btnRematchShuffle">🔀 '+t("rematchShuffle")+"</button>"+
     '<button id="btnSaveThis"'+(G.endDeckSaved?" disabled":"")+">"+
       (G.endDeckSaved?t("savedDeckBtn"):t("saveThis"))+"</button>"+
     '<button id="btnBackSetup">'+t("backSetup")+"</button></div>"+
@@ -3421,6 +4209,9 @@ function openEndModal(){
 function backToSetup(){
   closeModal();
   G=null;
+  /* Back on the setup screen, the editing situation's setting
+     (the chosen one, or 正常 while 状況 is off) applies again. */
+  applyMusicSetting(musicSettingFor(editingSituation()),true);
   $("battle").style.display="none";
   document.body.classList.remove("battling");
   window.scrollTo(0,0);
@@ -3470,7 +4261,7 @@ function previewCardHTML(){
   seg("🤖",before.cpu,S.cpu,false);
   seg(setup.avatar,before.you,S.you,true);
   if(sum.drawn>0)resPill(setup.avatar,repeatStr("🃏",sum.drawn),"c-draw","");
-  if(sum.revived>0)resPill(setup.avatar,repeatStr("🪽",sum.revived),"c-revive","");
+  if(sum.revived>0)resPill(setup.avatar,repeatStr("⚰️",sum.revived),"c-revive","");
   if(sum.stolen>0)resPill(setup.avatar,repeatStr("🤏"+t("stealWord"),sum.stolen),"c-steal","");
   if(sum.discarded>0)resPill("🤖",repeatStr("🗑️",sum.discarded)+t("discardWord"),"c-discard","");
   /* Lethal check uses the previewed end state, so shield, full guard,
@@ -3524,15 +4315,15 @@ function renderHand(){
     var eff=handEffText(entries);
     var badgeHTML=badge?'<span class="badge badge-'+badge.kind+'">'+esc(badge.text)+"</span>":"";
     if(card.joker){
-      var jr=roleById(card.jokerRole);
+      var jr=jokerRoleById(card.jokerRole);
       b.innerHTML=badgeHTML+
-        '<div class="jname">'+(lang==="ja"?"ジョーカー":"Joker")+'</div><div class="ricon">'+jr.icon+'</div><div class="rname">'+
+        '<div class="jname">'+(lang==="ja"?"ジョーカー":"Joker")+'</div><div class="ricon">'+jr.icon+'</div><div class="'+rnameClass(roleName(jr))+'">'+
         roleName(jr)+'</div><div class="wild">'+t("jokerWild")+'</div><div class="eff">'+eff+"</div>";
     }else{
       var role=roleById(card.role);
       b.innerHTML=badgeHTML+
         '<div class="rank"><span class="'+suitClass(card.suit)+'">'+rankLabel(card.rank)+" "+card.suit+"</span></div>"+
-        '<div class="ricon">'+role.icon+'</div><div class="rname">'+roleName(role)+'</div><div class="eff">'+eff+"</div>";
+        '<div class="ricon">'+role.icon+'</div><div class="'+rnameClass(roleName(role))+'">'+roleName(role)+'</div><div class="eff">'+eff+"</div>";
     }
     b.onclick=function(){
       if(card.joker&&G.selected[card.id]){playSfx("select");openJokerPicker(false,card);return}
@@ -3550,6 +4341,11 @@ function renderHand(){
    e.g. 毒消し before 毒, 破盾/貫通/自傷 before plain ダメージ, and the
    combo / buff-applied lines before role names inside them can match. */
 function detailLineClass(line){
+  if(/あなた手札：|CPU手札：|Your hand:|CPU hand:/.test(line))return "handinfo";
+  if(/試合終了時の手札|Final hands/.test(line))return "result";
+  /* The 合計 line holds many effect kinds at once, so it must be
+     claimed before the per-effect checks below (耐える etc.). */
+  if(/合計：|Total: /.test(line))return "total";
   if(/結果：|Result:/.test(line))return "total";
   if(/対戦開始|Battle start|先行 |First |▶/.test(line))return "sys";
   if(/：.*　| — /.test(line)&&/ストレート|フラッシュ|Straight|Flush/.test(line))return "sf";
@@ -3571,14 +4367,37 @@ function detailLineClass(line){
   if(/自傷|Self-damage/.test(line))return "self";
   if(/ダメージ|Damage /.test(line))return "dmg";
   if(/強化|Buff/.test(line))return "buff";
-  if(/🪽/.test(line))return "revive";
+  if(/⚰️/.test(line))return "revive";
   if(/🃏\d+枚引いた|🃏\d+ card/.test(line))return "draw";
   if(/🗑️|を破棄|Discarded/.test(line))return "discard";
   if(/🤏|を盗んだ|Stole/.test(line))return "steal";
   return "";
 }
+/* Detail-log lines as shown / saved / copied. Mid-battle they are
+   exactly G.detail; once the battle is over, both players' hands
+   are revealed under each "▶ 〇〇のターン" line (the hands as that
+   turn was played), with the final hands appended at the end. */
+function detailLogLines(){
+  if(!G.over)return G.detail.slice();
+  var out=[];
+  G.detail.forEach(function(line){
+    out.push(line);
+    var m=line.match(/^\[([^\]]+)\] ▶ /);
+    if(!m)return;
+    var snap=G.turnHands[parseInt(m[1].replace(/\D/g,""),10)];
+    if(snap)handInfoLines(snap).forEach(function(h){
+      out.push("["+m[1]+"] "+h);
+    });
+  });
+  if(G.finalHands){
+    var lab="["+turnLabelText(G.turn)+"] ";
+    out.push(lab+t("finalHands"));
+    handInfoLines(G.finalHands).forEach(function(h){out.push(lab+h)});
+  }
+  return out;
+}
 function openDetail(fromEnd){
-  var lines=G.detail.map(function(line){
+  var lines=detailLogLines().map(function(line){
     /* Turn boundary: a thick gold rule labeled with the turn
        number, then a dashed rule with the actor pill — two
        different designs for the turn change and the you/CPU
@@ -3600,8 +4419,10 @@ function openDetail(fromEnd){
   }).join("");
   openModal("<h2>"+t("detailTitle")+'</h2><div id="detailText">'+lines+"</div>"+
     '<div class="btnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
+    '<button class="btn" id="btnCopyLog">'+t("copyLog")+'</button>'+
     '<button class="btn" id="detailClose">'+t("close")+"</button></div>");
   $("btnDownload").onclick=downloadLog;
+  $("btnCopyLog").onclick=function(){copyLog(fromEnd)};
   $("detailClose").onclick=fromEnd?function(){openEndModal()}:closeModal;
   var dt=$("detailText");
   dt.scrollTop=dt.scrollHeight;
@@ -3612,23 +4433,29 @@ function placementText(p){
     var r=roleById(p.order[f]);
     lines.push(suits[0]+(f+1)+"・"+suits[1]+(13-f)+"："+r.icon+roleName(r));
   }
-  var jr=roleById(p.jokerRole);
+  var jr=jokerRoleById(p.jokerRole);
   lines.push("🃏 "+(lang==="ja"?"ジョーカー初期役割：":"Joker starting role: ")+jr.icon+roleName(jr));
   return lines.join("\n");
 }
-function downloadLog(){
-  var now=new Date();
+/* Plain-text log shared by download and copy; only the timestamp
+   label differs. */
+function logText(now,copied){
   var result=G.over?(G.surrendered?t("surrendered")+" / "+t("lose"):
     G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame")):"-";
-  var text=(lang==="ja"?"ミラクデク 対戦ログ":"mir x deck battle log")+"\n"+
-    (lang==="ja"?"ダウンロード日時：":"Downloaded: ")+now.toLocaleString(lang==="ja"?"ja-JP":"en-US")+"\n"+
+  return (lang==="ja"?"ミラクデク 対戦ログ":"MirrorXDeck battle log")+"\n"+
+    (copied?(lang==="ja"?"コピー日時：":"Copied: "):(lang==="ja"?"ダウンロード日時：":"Downloaded: "))+
+    now.toLocaleString(lang==="ja"?"ja-JP":"en-US")+"\n"+
     (lang==="ja"?"山札ルール：":"Deck rule: ")+(G.mode==="mix"?t("mix"):t("sep"))+"\n"+
     (lang==="ja"?"自分の色：":"Your color: ")+(G.you.color==="red"?t("red"):t("black"))+"\n"+
     (lang==="ja"?"結果：":"Result: ")+result+"\n"+
     (lang==="ja"?"最終ターン：":"Final turn: ")+G.turn+"\n\n"+
     (lang==="ja"?"あなたの配置：":"Your placement:")+"\n"+placementText(G.you)+"\n"+
     (G.over?"\n"+(lang==="ja"?"CPUの配置：":"CPU placement:")+"\n"+placementText(G.cpu)+"\n":"")+
-    "\n"+(lang==="ja"?"ログ：":"Log:")+"\n"+G.detail.join("\n")+"\n";
+    "\n"+(lang==="ja"?"ログ：":"Log:")+"\n"+detailLogLines().join("\n")+"\n";
+}
+function downloadLog(){
+  var now=new Date();
+  var text=logText(now,false);
   var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -3637,6 +4464,44 @@ function downloadLog(){
     pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+".txt";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+/* Copy the same text as the download. The textarea + execCommand
+   route runs synchronously inside the tap, which is what iOS Safari
+   accepts; the async Clipboard API is the next fallback, and if both
+   are refused (e.g. clipboard permission denied in an embedded page)
+   the text is shown selected for manual copy. */
+function copyLog(fromEnd){
+  var text=logText(new Date(),true);
+  function done(){
+    var b=$("btnCopyLog");
+    if(!b)return;
+    b.textContent=t("copiedLog");
+    setTimeout(function(){if(b.isConnected)b.textContent=t("copyLog")},2000);
+  }
+  function manual(){
+    openModal("<h2>"+t("detailTitle")+"</h2><p>"+esc(t("copyFail"))+"</p>"+
+      '<textarea id="copyText" readonly></textarea>'+
+      '<div class="btnrow"><button class="btn" id="copyBack">'+t("back")+"</button></div>");
+    var ta=$("copyText");
+    ta.value=text;
+    ta.focus();ta.select();
+    try{ta.setSelectionRange(0,text.length)}catch(e){}
+    $("copyBack").onclick=function(){openDetail(fromEnd)};
+  }
+  var ta=document.createElement("textarea");
+  ta.value=text;
+  ta.setAttribute("readonly","");
+  ta.style.position="fixed";ta.style.top="0";ta.style.left="0";ta.style.opacity="0";
+  document.body.appendChild(ta);
+  ta.focus();ta.select();
+  try{ta.setSelectionRange(0,text.length)}catch(e){}
+  var ok=false;
+  try{ok=document.execCommand("copy")}catch(e){ok=false}
+  ta.remove();
+  if(ok){done();return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,manual);
+  }else manual();
 }
 function deckDateName(date){
   var pad=function(n){return (n<10?"0":"")+n};
@@ -3728,13 +4593,13 @@ function makeDebugCard(spec,owner){
     role:spec.role,sevenMain:spec.rank===7&&!!spec.sevenMain,jokerRole:0};
 }
 function dbgSpecLabel(spec){
+  if(spec.rank===0){var jr=jokerRoleById(spec.role);return "🃏"+jr.icon+roleName(jr)}
   var r=roleById(spec.role);
-  if(spec.rank===0)return "🃏"+r.icon+roleName(r);
   return rankLabel(spec.rank)+spec.suit+r.icon+roleName(r)+
     (spec.rank===7?(spec.sevenMain?"(7高い側)":"(7低い側)"):"");
 }
 function dbgCardLabel(c){
-  if(c.joker)return "🃏"+roleById(c.jokerRole).icon+roleName(roleById(c.jokerRole));
+  if(c.joker)return "🃏"+jokerRoleById(c.jokerRole).icon+roleName(jokerRoleById(c.jokerRole));
   return rankLabel(c.rank)+c.suit+roleById(c.role).icon+roleName(roleById(c.role));
 }
 function debugResumeCpu(){
@@ -3802,16 +4667,16 @@ function openDebug(isSetup){
   var rankOpts=[];
   for(var r=1;r<=13;r++)rankOpts.push([r,rankLabel(r)]);
   rankOpts.push([0,ja?"ジョーカー":"Joker"]);
-  var roleOpts=ROLES.map(function(r){return[r.id,r.icon+" "+roleName(r)]});
+  var roleOpts=(dbgSpec.rank===0?JOKER_ROLES:ROLES).map(function(r){return[r.id,r.icon+" "+roleName(r)]});
   var html="<h2>🛠 "+(ja?"デバッグ":"Debug")+"</h2>"+
     '<div class="dbggrid">'+
     "<label>"+(ja?"追加先":"Add to")+'<select id="dbgTarget">'+opts(targets,dbgSpec.target)+"</select></label>"+
     "<label>"+(ja?"数値":"Rank")+'<select id="dbgRank">'+opts(rankOpts,dbgSpec.rank)+"</select></label>"+
     "<label>"+(ja?"マーク":"Suit")+'<select id="dbgSuit">'+
       opts([["♥","♥"],["♦","♦"],["♠","♠"],["♣","♣"]],dbgSpec.suit)+"</select></label>"+
-    "<label>"+(ja?"キャラ":"Character")+'<select id="dbgRole">'+opts(roleOpts,dbgSpec.role)+"</select></label>"+
-    "<label>7"+(ja?"の効果（守護者・錬金術師・賢者）":" effect (Guardian/Alchemist/Sage)")+
-      '<select id="dbgSeven">'+opts([["0",ja?"低い側（耐える／強化）":"Low side (Endure/Buff)"],["1",ja?"高い側（完全防御／ドロー・復活）":"High side (Full guard/Draw/Revive)"]],
+     "<label>"+(ja?"キャラ／ジョーカー役割":"Character / Joker role")+'<select id="dbgRole">'+opts(roleOpts,dbgSpec.role)+"</select></label>"+
+    "<label>7"+(ja?"の効果（錬金術師・死霊術師）":" effect (Alchemist/Necromancer)")+
+      '<select id="dbgSeven">'+opts([["0",ja?"低い側（強化／毒）":"Low side (Buff/Poison)"],["1",ja?"高い側（ドロー／復活）":"High side (Draw/Revive)"]],
       dbgSpec.sevenMain?"1":"0")+"</select></label>"+
     "</div>"+
     '<div class="btnrow" style="margin-top:0"><button class="btn primary" id="dbgAdd">'+
@@ -3937,6 +4802,16 @@ function openDebug(isSetup){
       audioForce=true;ensureAudio();audioForce=false;
     });
   });
+  $("dbgRank").onchange=function(){
+    /* Rank 0 is the Joker: its role select lists the dedicated
+       Joker roles instead of the placement characters. */
+    readSpec();
+    var list=dbgSpec.rank===0?JOKER_ROLES:ROLES;
+    $("dbgRole").innerHTML=list.map(function(r){
+      return '<option value="'+r.id+'"'+(r.id===dbgSpec.role?" selected":"")+">"+
+        esc(r.icon+" "+roleName(r))+"</option>";
+    }).join("");
+  };
   $("dbgSfxStyle").onchange=function(){
     dbgSfxStyle=this.value;playDebugSfx();
   };
@@ -3967,7 +4842,7 @@ function init(){
     /* Initially-random (from the preselected deck) shows red. */
     setup.placeColor=setup.colorRandom?"red":(setup.color==="black"?"black":"red");
   }
-  $("btnLang").onclick=function(){lang=lang==="ja"?"en":"ja";saveLocal();renderSetup()};
+  $("btnLang").onclick=function(){lang=lang==="ja"?"en":"ja";langChosen=true;saveLocal();renderSetup()};
   /* Browsers only let audio start from a user gesture: create /
      resume the context on any tap or key press. */
   document.addEventListener("pointerdown",function(){ensureAudio();startMusic()});
@@ -3988,19 +4863,85 @@ function init(){
     setup.soundStyle=this.value;saveLocal();
     if(setup.sound)playSfx("confirmOn"); /* preview the new type */
   };
+  /* 状況: each situation keeps its own music setting. Switching
+     状況 on/off or changing the pulldown shows that situation's
+     saved setting below and previews it; edits save into the
+     situation being shown (正常 while 状況 is off) and mark it
+     `set`. Turning 状況 on first fills every still-空 situation
+     from 正常. */
+  $("btnSituationOn").onclick=function(){
+    if(!setup.musicSituation){
+      setup.musicSituation=true;
+      fillEmptySituationSettings();
+      applyMusicSetting(musicSettingFor(editingSituation()),true);
+      saveLocal();renderSetup();
+    }
+  };
+  $("btnSituationOff").onclick=function(){
+    if(setup.musicSituation){
+      setup.musicSituation=false;
+      applyMusicSetting(musicSettingFor(editingSituation()),true);
+      saveLocal();renderSetup();
+    }
+  };
+  $("situationPreview").onchange=function(){
+    /* While off the pulldown displays 正常 regardless of the kept
+       selection; never let that display overwrite the selection. */
+    if(!setup.musicSituation)return;
+    setup.musicSituationPreview=this.value;
+    applyMusicSetting(musicSettingFor(editingSituation()),true);
+    saveLocal();renderSetup();
+  };
+  /* 🔄 (inactive while 状況 is off): after confirmation, every
+     situation's music setting returns to the defaults and 状況
+     itself turns off. */
+  $("btnSituationReset").onclick=function(){
+    if(!setup.musicSituation)return;
+    openModal("<h2>"+t("situationResetQ")+"</h2>"+
+      '<div class="btnrow"><button class="btn" id="sitResetCancel">'+t("cancel")+"</button>"+
+      '<button class="btn danger" id="sitResetYes">'+t("situationResetYes")+"</button></div>");
+    $("sitResetCancel").onclick=closeModal;
+    $("sitResetYes").onclick=function(){
+      setup.musicSettings=defaultMusicSettings();
+      setup.musicSituation=false;
+      setup.musicSituationPreview="normal";
+      applyMusicSetting(musicSettingFor("normal"),true);
+      saveLocal();closeModal();renderSetup();
+    };
+  };
   $("btnMusicOn").onclick=function(){
-    if(!setup.music){setup.music=true;saveLocal();renderSetup()}
+    var s=musicSettingFor(editingSituation());
+    if(!s.music){s.music=true;s.set=true;setup.music=true;saveLocal();renderSetup()}
     startMusic();
   };
   $("btnMusicOff").onclick=function(){
-    if(setup.music){setup.music=false;stopMusic();saveLocal();renderSetup()}
+    var s=musicSettingFor(editingSituation());
+    if(s.music){
+      s.music=false;s.set=true;setup.music=false;stopMusic();
+      saveLocal();renderSetup();
+    }
   };
-  $("musicStyle").onchange=function(){
-    var prevSong=musicChoice().song.id;
-    setup.musicStyle=this.value;saveLocal();
-    /* A new song restarts the loop; a new instrument alone
-       applies from the next notes. */
-    if(musicChoice().song.id!==prevSong){musicStep=0;musicNextTime=0}
+  $("musicSong").onchange=function(){
+    /* A new song restarts the loop; instrument and tempo
+       changes apply from the next scheduled notes. */
+    var s=musicSettingFor(editingSituation());
+    if(s.song!==this.value){
+      s.song=this.value;s.set=true;setup.musicSong=this.value;
+      musicStep=0;musicNextTime=0;
+    }
+    saveLocal();
+    if(setup.music)startMusic();
+  };
+  $("musicInst").onchange=function(){
+    var si=musicSettingFor(editingSituation());
+    si.inst=this.value;si.set=true;
+    setup.musicInst=this.value;saveLocal();
+    if(setup.music)startMusic();
+  };
+  $("musicTempo").onchange=function(){
+    var st=musicSettingFor(editingSituation());
+    st.tempo=this.value;st.set=true;
+    setup.musicTempo=this.value;saveLocal();
     if(setup.music)startMusic();
   };
   $("sfxVolumeRange").oninput=function(){
@@ -4042,7 +4983,13 @@ function init(){
     setup.selFrame=-1;saveLocal();renderSetup();playSfx("shuffle");
   };
   $("btnQuick").onclick=function(){startBattle(true)};
-  $("btnSavedStart").onclick=function(){
+  /* 配置デッキで開始 is the same as 対戦開始 under section 3:
+     start with the placement as shown, never disabled. */
+  $("btnPlaceStart").onclick=$("btnStart").onclick=function(){
+    if(setup.deckSel)saveLocal();
+    startBattle(false);
+  };
+  $("btnSelectedStart").onclick=function(){
     var d=setup.decks.filter(function(x){return x.id===setup.deckSel})[0];
     if(!d)return;
     setup.order=d.order.slice();setup.jokerRole=d.jokerRole;
@@ -4050,10 +4997,6 @@ function init(){
     setup.colorRandom=!!d.colorRandom;setup.modeRandom=!!d.modeRandom;
     if(!setup.colorRandom)setup.placeColor=setup.color==="black"?"black":"red";
     setup.selFrame=-1;saveLocal();
-    startBattle(false);
-  };
-  $("btnStart").onclick=function(){
-    if(setup.deckSel)saveLocal();
     startBattle(false);
   };
   $("btnSaveDeck").onclick=function(){
@@ -4107,7 +5050,7 @@ function init(){
     if(G.busy||G.current!==G.you)return;
     var sel=selectedCards();
     if(!validPlay(sel,G.you.hand.length))return;
-    /* Sage 🪽Revive: choose the card(s) to bring back before the
+    /* Necromancer ⚰️Revive: choose the card(s) to bring back before the
        play resolves (only when an eligible discard exists;
        otherwise the effect draws from the deck instead). */
     var reviveCount=0;
@@ -4134,6 +5077,7 @@ function init(){
     $("surYes").onclick=function(){
       closeModal();
       G.surrendered=true;G.over=true;G.busy=false;G.result="lose";
+      G.finalHands=snapshotHands();
       addDetail(G.turn,t("surrendered"));
       renderBattle();playSfx("lose");
     };
@@ -4141,6 +5085,12 @@ function init(){
   $("btnDetail").onclick=function(){if(G)openDetail()};
   $("btnDebugSetup").onclick=function(){openDebug(true)};
   $("btnDebugBattle").onclick=function(){if(G)openDebug(false)};
+  /* Five quick taps on the title / turn label also toggle the
+     debug buttons (see debugEnabled above; the main gesture is a
+     long press on your own emoji); nothing shows by default, so
+     the shared page stays clean. */
+  $("appTitle").addEventListener("click",debugTap);
+  $("turnLabel").addEventListener("click",debugTap);
   $("modalBg").addEventListener("click",function(e){
     if(e.target===this&&!modalLocked){closeModal();debugResumeCpu()}
   });
@@ -4204,7 +5154,7 @@ function alert2(msg){
 if(typeof document!=="undefined"&&document.getElementById("setup"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={components:components,jokerComponents:jokerComponents,combo:combo,validPlay:validPlay,canJoinSelection:canJoinSelection,canCompleteWith:canCompleteWith,
-    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES};
+    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES,JOKER_ROLES:JOKER_ROLES,jokerRoleScore:jokerRoleScore,pickJokerRole:pickJokerRole};
 }
 </script>
 </body>
