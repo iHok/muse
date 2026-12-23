@@ -10,6 +10,8 @@ let G=null;
 let cardSeq=1;
 let _rngState=null;
 function setSeed(seed){_rngState=seed>>>0||1}
+function getSeedState(){return _rngState}
+function setSeedState(v){_rngState=v}
 function rng(){
   if(_rngState===null)return Math.random();
   _rngState=(_rngState*1664525+1013904223)>>>0;
@@ -875,4 +877,4 @@ function resetCardSeq(n){cardSeq=n||1}
 export {ROLES,JOKER_ROLES,roleById,jokerRoleById,components,jokerComponents,combo,validPlay,
  resolveEntries,totalsOf,suitsFor,buildDeckCards,mkPlayer,drawCards,deckOf,discardOf,
  isReviveNecromancer,reviveWindowCards,eligibleReviveCards,bestReviveChoice,applyPlay,
- cardLabel,cardShort,shuffleArr,setG,setLang,setSeed,resetCardSeq};
+ cardLabel,cardShort,shuffleArr,setG,setLang,setSeed,getSeedState,setSeedState,resetCardSeq};

@@ -24,10 +24,22 @@ Cloudflare Worker + Durable Object（部屋1つにつき1個）で、
 - 切断の猶予は1分48秒。手番の人の切断中はターンタイマーが止まる。
   猶予を過ぎると切断した側の負け
 - 再戦は両者の希望で成立し、色と先手が交代する
-- アカウント登録・チャット・ランダムマッチングはなし
+- 順番待ち（ランダムマッチング）あり: 混合山札・色ランダム・先手ランダム。
+  待っている間CPU対戦でき、相手が見つかると約3秒後に自動で移動する
+- リプレイはURLに全データ（配置・山札の種・操作）を圧縮して入れる形。
+  オンライン分は対戦終了後にだけサーバーから渡される
+- アカウント登録・チャットはなし
 - 部屋の期限: 相手待ち30分／配置10分／終了後1時間
 
-## デプロイ手順（初回）
+## デプロイ手順
+
+注意: 順番待ち用の Durable Object クラス `Queue` が増えたため、
+再デプロイ時に wrangler.toml の migration `v2`
+（new_sqlite_classes = ["Queue"]）が適用される。APIで直接
+アップロードする場合は、metadata の bindings に QUEUE
+（durable_object_namespace, class_name "Queue"）を追加し、
+migrations に new_tag "v2" / new_sqlite_classes ["Queue"] を
+含めること。
 
 前提: Cloudflareアカウントにログインできること。
 このリポジトリをGitHubへコミットした後、どちらか一方でよい。

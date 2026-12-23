@@ -5,6 +5,7 @@
 //   GET  /rooms/:code/ws        WebSocket; first message {type:"auth",token}
 //   GET  /health
 import { RoomCore } from "./room.js";
+import { QueueCore } from "./queue.js";
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
 const ALLOWED_ORIGINS = [
@@ -63,6 +64,14 @@ export default {
     if (req.method === "OPTIONS")
       return new Response(null, { status: 204, headers: corsHeaders(req) });
     if (url.pathname === "/health") return json(req, { ok: true });
+
+    if (url.pathname === "/queue/ws") {
+      const origin = req.headers.get("Origin") || "";
+      if (origin && !ALLOWED_ORIGINS.includes(origin))
+        return json(req, { error: "bad_origin" }, 403);
+      const stub = env.QUEUE.get(env.QUEUE.idFromName("global"));
+      return stub.fetch(req);
+    }
 
     if (req.method === "POST" && url.pathname === "/rooms") {
       if (rateLimited(req, "create", 10, 60_000))
@@ -227,6 +236,115 @@ export class Room {
       this.sockets.clear();
       await this.ctx.storage.deleteAll();
       this.room = null;
+    }
+  }
+}
+
+// Random matchmaking: one Queue Durable Object holds the waiting
+// list. Two waiting players get a fresh room (mixed deck, random
+// colors, random first player) and each receives code/seat/token.
+export class Queue {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.core = new QueueCore();
+    this.sockets = new Map(); // id -> WebSocket
+    this.seq = 0;
+  }
+  async fetch(req) {
+    if (req.headers.get("Upgrade") !== "websocket")
+      return new Response("websocket required", { status: 426 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    server.accept();
+    const id = "q" + (++this.seq) + "-" + randomToken().slice(0, 8);
+    this.sockets.set(id, server);
+    server.addEventListener("message", async (event) => {
+      try {
+        if (typeof event.data !== "string" || event.data.length > 2048) return;
+        const msg = JSON.parse(event.data);
+        this.core.now = Date.now();
+        if (msg.type === "join") {
+          const r = this.core.join(id, msg.avatar);
+          if (r.matched) await this.createMatch(r.matched);
+          else server.send(JSON.stringify(
+            { type: "waiting", position: r.position }));
+          await this.armAlarm();
+        } else if (msg.type === "cancel") {
+          this.core.cancel(id);
+          try { server.close(4000, "cancelled"); } catch {}
+        } else if (msg.type === "ping") {
+          this.core.touch(id);
+        }
+      } catch {
+        try { server.send(JSON.stringify({ type: "error", error: "bad_message" })); } catch {}
+      }
+    });
+    const onClose = () => {
+      this.sockets.delete(id);
+      this.core.now = Date.now();
+      this.core.cancel(id);
+    };
+    server.addEventListener("close", onClose);
+    server.addEventListener("error", onClose);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async armAlarm() {
+    if (this.core.size)
+      await this.ctx.storage.setAlarm(Date.now() + 60_000);
+    else await this.ctx.storage.deleteAlarm();
+  }
+  async alarm() {
+    this.core.now = Date.now();
+    for (const id of this.core.prune()) {
+      const ws = this.sockets.get(id);
+      if (ws) { try { ws.close(4003, "queue timeout"); } catch {} }
+      this.sockets.delete(id);
+    }
+    await this.armAlarm();
+  }
+  async createMatch([a, b]) {
+    const hostColor = Math.random() < 0.5 ? "red" : "black";
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const code = randomCode();
+      const tokens = [randomToken(), randomToken()];
+      const stub = this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
+      const init = await stub.fetch("https://room/init", {
+        method: "POST",
+        body: JSON.stringify({
+          code, mode: "mix", hostColor,
+          avatar: a.avatar, tokenHash: await hashToken(tokens[0]),
+        }),
+      });
+      if (init.status === 409) continue;
+      if (init.status !== 200) break;
+      const join = await stub.fetch("https://room/join", {
+        method: "POST",
+        body: JSON.stringify({
+          avatar: b.avatar, tokenHash: await hashToken(tokens[1]),
+        }),
+      });
+      if (join.status !== 200) break;
+      [a, b].forEach((entry, seat) => {
+        const ws = this.sockets.get(entry.id);
+        if (ws) {
+          try {
+            ws.send(JSON.stringify(
+              { type: "matched", code, seat, token: tokens[seat] }));
+          } catch {}
+          try { ws.close(4000, "matched"); } catch {}
+        }
+        this.sockets.delete(entry.id);
+      });
+      return;
+    }
+    // Room creation failed: tell both and drop them from the queue.
+    for (const entry of [a, b]) {
+      const ws = this.sockets.get(entry.id);
+      if (ws) {
+        try { ws.send(JSON.stringify({ type: "error", error: "create_failed" })); } catch {}
+      }
+      this.sockets.delete(entry.id);
     }
   }
 }

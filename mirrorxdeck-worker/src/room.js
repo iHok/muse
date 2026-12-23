@@ -5,7 +5,7 @@
 import {
   buildDeckCards, mkPlayer, drawCards, resolveEntries, applyPlay,
   validPlay, components, eligibleReviveCards, reviveWindowCards,
-  setG, setLang, setSeed, resetCardSeq, shuffleArr,
+  setG, setLang, setSeed, getSeedState, setSeedState, resetCardSeq, shuffleArr,
 } from "./game.js";
 
 export const TURN_LIMIT_MS = 54_000;
@@ -164,7 +164,8 @@ export class RoomCore {
   startBattle() {
     const s = this.s;
     resetCardSeq(1);
-    setSeed((Math.random() * 0xffffffff) >>> 0);
+    const seed = (Math.random() * 0xffffffff) >>> 0;
+    setSeed(seed);
     const players = s.players.map((p, i) =>
       mkPlayer("p" + i, p.color, p.order, p.jokerRole));
     const battle = {
@@ -187,6 +188,15 @@ export class RoomCore {
     second.buff += 4;
     second.endure = true;
     battle.log.push({ kind: "sys", turn: 1, first, mode: s.mode });
+    // Full-data replay record (seat-0 perspective), sent to clients
+    // only after the battle ends. All game randomness runs through
+    // the seeded rng, so seed + actions re-simulate the battle.
+    battle.replay = {
+      v: 1, m: s.mode, c: s.players[0].color === "black" ? 1 : 0,
+      o: s.players.map((p) => p.order.slice()),
+      j: s.players.map((p) => p.jokerRole),
+      f: first, s: seed, a: [],
+    };
     s.battle = battle;
     s.phase = "battle";
     s.phaseAt = this.now;
@@ -271,13 +281,12 @@ export class RoomCore {
 
   // One full play resolution, run on `battle` (real or clone) in one
   // language/perspective. Returns {sum, resolved} and mutates battle.
-  runPlay(battle, seat, cards, revivePicks, langCode, seed) {
+  runPlay(battle, seat, cards, revivePicks, langCode) {
     const actor = battle.players[seat];
     const foe = battle.players[otherSeat(seat)];
     battle.youKey = "p" + seat; // detail text is actor-perspective here
     setG(battle);
     setLang(langCode);
-    setSeed(seed);
     const resolved = resolveEntries(cards, actor.buff);
     resolved.revivePicks = revivePicks;
     for (const c of cards) {
@@ -297,7 +306,7 @@ export class RoomCore {
     const before = { actor: statsOf(actor), foe: statsOf(foe) };
     const cardIds = cards.map((c) => c.id);
     const pickIds = revivePicks.map((c) => c.id);
-    const seed = (Math.random() * 0xffffffff) >>> 0;
+    const rngState = getSeedState();
     // Detail lines in both languages, actor-perspective ("あなた/相手"
     // relative to the actor). The client swaps the names for the
     // other viewer via the structured fields; see detailFor().
@@ -315,10 +324,20 @@ export class RoomCore {
         : [cb.players[0].discard, cb.players[1].discard];
       const cPicks = pickIds.map((id) =>
         piles.flat().find((c) => c.id === id)).filter(Boolean);
-      const { sum } = this.runPlay(cb, seat, cCards, cPicks, langCode, seed);
+      setSeedState(rngState);
+      const { sum } = this.runPlay(cb, seat, cCards, cPicks, langCode);
       detail[langCode] = sum.detail;
     }
-    const { sum, resolved } = this.runPlay(b, seat, cards, revivePicks, "ja", seed);
+    setSeedState(rngState);
+    const { sum, resolved } = this.runPlay(b, seat, cards, revivePicks, "ja");
+    if (b.replay) {
+      const key = (c) => (c.owner === "p1" ? 100 : 0) +
+        (c.joker ? 4 : { "♥": 0, "♦": 1, "♠": 2, "♣": 3 }[c.suit]) * 14 +
+        (c.rank || 0);
+      b.replay.a.push([seat, cards.map(key),
+        cards.map((c) => (c.joker ? c.jokerRole : 0)),
+        revivePicks.map(key), timeout ? 1 : 0]);
+    }
     const entry = {
       kind: "play", turn: b.turn, actor: seat, timeout: !!timeout,
       cards: cards.map(publicCard),
@@ -377,6 +396,7 @@ export class RoomCore {
     b.surrenderedBy = seat;
     if (reason) b.timeoutBy = seat;
     b.log.push({ kind: "surrender", turn: b.turn, actor: seat, reason: reason || null });
+    if (b.replay) b.replay.a.push([seat, [], [], [], reason === "disconnect" ? 3 : 2]);
     s.phase = "finished";
     s.phaseAt = this.now;
     s.turnDeadline = null;
@@ -507,6 +527,7 @@ export class RoomCore {
         })),
       };
       if (b.over) {
+        view.battle.replay = b.replay || null;
         view.battle.finalHands = b.players.map((p) => p.hand.map(publicCard));
         view.battle.placements = s.players.map((p) => ({
           order: p.order, jokerRole: p.jokerRole, color: p.color,

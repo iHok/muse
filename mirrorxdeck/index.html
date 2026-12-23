@@ -747,6 +747,13 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .slot .effrow{min-width:0}
   .slot.joker .jokertap{display:inline-block;margin:0 0 0 18px;font-size:11px}
 }
+.sharebtn{background:#000;color:#fff;border:1px solid #444;border-radius:9px;padding:10px 12px;font-size:14.5px;font-weight:900}
+.tutorialbar{background:rgba(246,196,83,.96);color:#3a2c05;border:1px solid #c79a2e;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;margin:6px 0;display:flex;gap:8px;align-items:center}
+.tutorialbar .ttext{flex:1}
+.tutorialbar button{background:#fff8e6;border:1px solid #c79a2e;border-radius:7px;padding:5px 10px;font-weight:800;color:#3a2c05}
+.replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;color:var(--gold);margin-bottom:6px;display:flex;gap:6px;align-items:center;justify-content:center}
+.replaybar button{background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-weight:800}
+.replaybar button:disabled{opacity:.4}
 .onlinebar{background:rgba(10,33,25,.7);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--gold);margin-bottom:6px}
 #onlinePanel input{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px;font-size:15px;font-weight:700;letter-spacing:.15em}
 </style>
@@ -767,6 +774,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   <div class="quickrow">
     <button class="quickbtn" id="btnPlaceStart"></button>
     <button class="quickbtn" id="btnQuick"></button>
+    <button class="sharebtn" id="btnShareX" title="X">𝕏</button>
   </div>
   <p class="quickhint" id="quickHint"></p>
   <section class="box" id="onlinePanel">
@@ -896,6 +904,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 
 <div id="battle">
   <div class="onlinebar" id="onlineBattleBar" style="display:none"></div>
+  <div class="replaybar" id="replayBar" style="display:none"></div>
+  <div class="tutorialbar" id="tutorialBar" style="display:none"></div>
   <div class="status" id="cpuStatus"></div>
   <div class="centerpanel">
     <div class="turnrow">
@@ -1136,7 +1146,10 @@ function roleName(r){return lang==="ja"?r.ja:r.en}
 function rnameClass(name){
   return "rname"+(name.length>=12?" rname-xlong":name.length>=10?" rname-long":"");
 }
-function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+var _rngState=null;
+function setSeed(seed){_rngState=(seed>>>0)||1}
+function rng(){if(_rngState===null)return Math.random();_rngState=(_rngState*1664525+1013904223)>>>0;return _rngState/4294967296}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var RANK_LABEL={1:"A",11:"J",12:"Q",13:"K"};
 function rankLabel(r){return RANK_LABEL[r]||String(r)}
@@ -2745,11 +2758,18 @@ var debugEnabled=(function(){
     return /[?&#]debug(=1)?(&|$)/.test(location.search+location.hash);
   }catch(e){return false}
 })();
+function debugAllowed(){
+  if(typeof ONLINE!=="undefined"&&ONLINE.active)return false;
+  if(typeof G!=="undefined"&&G&&G.replay)return false;
+  return true;
+}
 function syncDebugButtons(){
-  $("btnDebugSetup").style.display=debugEnabled?"":"none";
-  $("btnDebugBattle").style.display=debugEnabled?"":"none";
+  var show=debugEnabled&&debugAllowed();
+  $("btnDebugSetup").style.display=show?"":"none";
+  $("btnDebugBattle").style.display=show?"":"none";
 }
 function toggleDebug(){
+  if(!debugAllowed())return;
   debugEnabled=!debugEnabled;
   syncDebugButtons();
 }
@@ -3076,7 +3096,7 @@ function applyPlay(S,actor,foe,cards,resolved){
           break}
         case "discard":{
           if(foe.hand.length){
-            var di=S.preview?foe.hand.length-1:Math.floor(Math.random()*foe.hand.length);
+            var di=S.preview?foe.hand.length-1:Math.floor(rng()*foe.hand.length);
             var dc=foe.hand.splice(di,1)[0];
             if(!S.preview){dc.discardTurn=S.turn;discardOf(foe).push(dc)}
             sum.discarded++;
@@ -3085,7 +3105,7 @@ function applyPlay(S,actor,foe,cards,resolved){
           break}
         case "steal":{
           if(foe.hand.length){
-            var si=S.preview?foe.hand.length-1:Math.floor(Math.random()*foe.hand.length);
+            var si=S.preview?foe.hand.length-1:Math.floor(rng()*foe.hand.length);
             var sc=foe.hand.splice(si,1)[0];
             if(actor.hand.length<8){actor.hand.push(sc);sum.stolen++;
               sum.detail.push(label+" 🤏"+(lang==="ja"?"相手の":"Stole foe's ")+(S.preview?"":cardLabel(sc))+(lang==="ja"?"を盗んだ":""));
@@ -3472,6 +3492,8 @@ function renderSetup(){
   $("placeHint").textContent=t("placeHint");
   $("faceNote").textContent=t("faceNote");
   $("btnQuick").textContent=t("quick");
+  $("btnShareX").title=lang==="ja"?"Xにシェア":"Share on X";
+  $("btnShareX").setAttribute("aria-label",$("btnShareX").title);
   $("btnPlaceStart").textContent=t("placeStart");
   $("btnSelectedStart").textContent=t("selectedStart");
   $("quickHint").textContent=t("quickHint");
@@ -3551,6 +3573,7 @@ function renderDeckSelect(){
   $("btnSelectedStart").disabled=!has;
   $("btnRenameDeck").disabled=!has;
   $("btnDeleteDeck").disabled=!has;
+  if(!has)setup.cpuSavedDeck=false;
   var cpuBtn=$("btnCpuDeck");
   cpuBtn.disabled=!has;
   cpuBtn.className="iconbtn cpudeckbtn"+(setup.cpuSavedDeck?" on":"");
@@ -3982,6 +4005,8 @@ function startBattle(shufflePlacement){
      shared:[],sharedDiscard:[],result:null,surrendered:false,debugHand:false,
      endModalShown:false,endModalPending:false,
      endDeckSaved:{you:false,cpu:false}};
+  var replaySeed=(Math.random()*0xffffffff)>>>0;
+  setSeed(replaySeed);
   var youDeck=buildDeckCards(battleColor,setup.order,"you",setup.jokerRole);
   var cpuDeck=buildDeckCards(cpuColor,cpuOrder,"cpu",cpuJoker);
   if(battleMode==="mix")G.shared=shuffleArr(youDeck.concat(cpuDeck));
@@ -3996,6 +4021,10 @@ function startBattle(shufflePlacement){
     G.debugHand=true;
   }
   var first=Math.random()<0.5?G.you:G.cpu;
+  G.replayData={v:1,m:battleMode,c:battleColor==="black"?1:0,
+    o:[setup.order.slice(),cpuOrder.slice()],
+    j:[setup.jokerRole,cpuJoker],f:first===G.you?0:1,s:replaySeed,a:[]};
+  if(G.debugHand)G.replayData=null;
   var second=other(first);
   second.buff+=4;second.endure=true;
   G.current=first;G.first=first;
@@ -4013,6 +4042,7 @@ function startBattle(shufflePlacement){
   window.scrollTo(0,0);
   renderBattle();
   playSfx("start");
+  tutorialMaybeStart();
   beginTurn();
 }
 function addDetail(turn,text){G.detail.push("["+turnLabelText(turn)+"] "+text)}
@@ -4048,7 +4078,7 @@ function beginTurn(){
         "　☠️-"+poisonBefore+"→-"+p.poison+"</div>","");
   }
   renderBattle();
-  if(p===G.cpu){
+  if(p===G.cpu&&!G.replay){
     G.busy=true;renderBattle();
     G.cpuTimer=setTimeout(cpuTurn,850);
   }
@@ -4056,7 +4086,20 @@ function beginTurn(){
 function selectedCards(){
   return G.you.hand.filter(function(c){return G.selected[c.id]});
 }
+function cardKey(c){
+  var suitIdx={"♥":0,"♦":1,"♠":2,"♣":3}[c.suit];
+  if(c.joker||suitIdx===undefined)suitIdx=4;
+  return (c.owner==="cpu"?100:0)+suitIdx*14+(c.rank||0);
+}
+function recordAction(actor,cards,revivePicks,flag){
+  if(!G||G.replay||!G.replayData)return;
+  G.replayData.a.push([actor===G.you?0:1,cards.map(cardKey),
+    cards.map(function(c){return c.joker?c.jokerRole:0}),
+    (revivePicks||[]).map(cardKey),flag||0]);
+}
 function doPlay(actor,cards,revivePicks){
+  recordAction(actor,cards,revivePicks,0);
+  tutorialOnPlay(actor);
   /* Both hands as this turn is played, for the post-battle reveal
      in the logs (rendered only once the battle is over). */
   G.turnHands[G.turn]=snapshotHands();
@@ -4076,7 +4119,7 @@ function doPlay(actor,cards,revivePicks){
   var statsBefore={actor:{hp:actor.hp,shield:actor.shield,poison:actor.poison,buff:actor.buff},
                    foe:{hp:foe.hp,shield:foe.shield,poison:foe.poison,buff:foe.buff}};
   var sum=applyPlay(G,actor,foe,cards,resolved);
-  playPlaySfx(cards,resolved,sum);
+  if(!G.replay)playPlaySfx(cards,resolved,sum);
   /* 合計 line between the combo line above and the per-effect
      lines below: the same totals (breakdown parentheses and
      all) the selection preview showed, read after applyPlay so
@@ -4126,7 +4169,7 @@ function doPlay(actor,cards,revivePicks){
   if(statSegs.length)addDetail(G.turn,(lang==="ja"?"結果：":"Result: ")+statSegs.join("　／　"));
   foe.endure=false;foe.fullGuard=false;
   G.selected={};
-  if(checkEnd()){playEndSfx();renderBattle();return}
+  if(checkEnd()){if(!G.replay)playEndSfx();renderBattle();return}
   G.turn++;
   G.current=foe;
   renderBattle();
@@ -4337,7 +4380,8 @@ function renderBattle(){
     ?'山札 <span class="decknum">'+deckTotal+'</span> <button class="discardbtn" data-pile="'+discardWhich+'" aria-label="捨札（全体）を見る">捨札 <span class="decknum">'+discardTotal+"</span></button>"
     :'Deck <span class="decknum">'+deckTotal+'</span> <button class="discardbtn" data-pile="'+discardWhich+'" aria-label="View discard pile (all)">Discard <span class="decknum">'+discardTotal+"</span></button>";
   $("btnSurrender").textContent=t("surrender");
-  $("btnSurrender").style.display=G.over?"none":"";
+  $("btnSurrender").style.display=(G.over||G.replay)?"none":"";
+  $("playRow").style.display=G.replay?"none":"";
   $("btnDetail").textContent=t("detail");
   syncDebugButtons();
   var log=$("log");
@@ -4377,7 +4421,8 @@ function renderBattle(){
   var desBtn=$("btnDeselect");
   desBtn.textContent=t("deselect");
   desBtn.disabled=G.over||G.busy||G.current!==G.you||!sel.length;
-  if(G.over)scheduleEndModal();
+  if(G.over&&!G.replay)scheduleEndModal();
+  renderTutorial();
 }
 /* Battle end is shown as a modal (not appended to the board). A short
    delay after a natural finish lets the final log card be seen first;
@@ -4497,6 +4542,8 @@ function openEndDecks(){
 }
 function backToSetup(){
   if(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online){onlineLeave();return}
+  REPLAY.active=false;$("replayBar").style.display="none";
+  tutorialEnd(false);
   closeModal();
   G=null;
   /* Back on the setup screen, the editing situation's setting
@@ -4511,6 +4558,7 @@ function backToSetup(){
 /* The combo/total/result info is the first element of the simple
    log (not an overlay above it), shown only while selecting. */
 function previewCardHTML(){
+  if(G.replay)return "";
   var sel=G.over?[]:selectedCards();
   if(G.over)return "";
   if(G.current!==G.you)
@@ -4597,7 +4645,7 @@ function renderHand(){
       !canJoinSelection(sel,card,G.you.hand);
     b.className="hcard"+(card.joker?" joker":"")+(isSel?" sel":"")+(kind?" sel-"+kind:"")+
       (cant?" cant":"");
-    b.disabled=G.over||G.busy||G.current!==G.you||cant;
+    b.disabled=G.over||G.busy||G.current!==G.you||cant||!!G.replay;
     var entries;
     if(resolved&&isSel){
       entries=resolved.entries.filter(function(e){return e.card===card})
@@ -4709,11 +4757,20 @@ function openDetail(fromEnd){
         return '<span class="suit-'+suitClass(x)+'">'+x+"</span>"});
     return '<div class="dline'+(cls?" "+cls:"")+'">'+html+"</div>";
   }).join("");
+  var replayData=currentReplayData();
   openModal("<h2>"+t("detailTitle")+'</h2><div id="detailText">'+lines+"</div>"+
     '<div class="btnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
     '<button class="btn" id="btnCopyLog">'+t("copyLog")+'</button>'+
+    (replayData?'<button class="btn" id="btnReplay">'+
+      (lang==="ja"?"🗔リプレイ":"🗔Replay")+"</button>":"")+
     '<button class="btn" id="detailClose">'+t("close")+"</button></div>");
   $("btnDownload").onclick=downloadLog;
+  if(replayData)$("btnReplay").onclick=function(){
+    var win=window.open("about:blank","_blank");
+    replayURL(replayData).then(function(url){
+      if(win)win.location.href=url;else window.open(url,"_blank");
+    });
+  };
   $("btnCopyLog").onclick=function(){copyLog(fromEnd)};
   $("detailClose").onclick=fromEnd?function(){openEndModal()}:closeModal;
   var dt=$("detailText");
@@ -4941,7 +4998,7 @@ function playDebugSfx(){
   }finally{audioForce=false}
 }
 function openDebug(isSetup){
-  if(!debugEnabled)return;
+  if(!debugEnabled||!debugAllowed())return;
   var ja=lang==="ja";
   if(!isSetup&&G&&G.cpuTimer){
     clearTimeout(G.cpuTimer);G.cpuTimer=null;G.debugPausedCpu=true;
@@ -5378,6 +5435,7 @@ function init(){
     $("surYes").onclick=function(){
       closeModal();
       if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){onlineSend({type:"surrender"});return}
+      recordAction(G.you,[],[],2);
       G.surrendered=true;G.over=true;G.busy=false;G.result="lose";
       G.finalHands=snapshotHands();
       addDetail(G.turn,t("surrendered"));
@@ -5453,12 +5511,357 @@ function init(){
     else if(dy<0&&scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1)
       e.preventDefault();
   },{passive:false});
+  $("btnShareX").onclick=function(){
+    var url="https://mirrorxdeck.pages.dev/?start=mix";
+    var text=lang==="ja"
+      ?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム『ミラクデク』"
+      :"MirrorXDeck — a card battle game mixing poker combos and character effects";
+    window.open("https://twitter.com/intent/tweet?text="+
+      encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank");
+  };
   renderSetup();
-  if(typeof onlineInit==="function")onlineInit();
+  var params=null;
+  try{params=new URL(location.href).searchParams}catch(e){}
+  if(params&&params.get("replay")){
+    replayInit();
+  }else if(params&&params.get("room")){
+    if(typeof onlineInit==="function")onlineInit();
+  }else{
+    if(typeof onlineInit==="function")onlineInit();
+    var startParam=params?params.get("start"):null;
+    if(startParam==="mix"||startParam==="sep"||startParam==="random"){
+      setup.mode=startParam==="random"
+        ?(Math.random()<0.5?"mix":"sep"):startParam;
+      setup.modeRandom=false;
+      saveLocal();
+      try{
+        var u=new URL(location.href);
+        u.searchParams.delete("start");
+        history.replaceState(null,"",u.toString());
+      }catch(e){}
+      startBattle(false);
+    }
+  }
 }
 function alert2(msg){
   openModal("<p>"+esc(msg)+'</p><div class="btnrow"><button class="btn" id="alertClose">'+t("close")+"</button></div>");
   $("alertClose").onclick=closeModal;
+}
+
+/* ================= replay =================
+   Full-data replay in the URL: ?replay=<compressed>. The record is
+   placements + deck seed + actions; the battle is re-simulated
+   locally (all game randomness goes through the seeded rng()).
+   Online replays are only offered after the battle ends, when the
+   server includes the record in the state view. */
+var REPLAY={active:false,snapshots:[],step:0,data:null};
+function b64urlEncode(bytes){
+  var bin="";bytes.forEach(function(b){bin+=String.fromCharCode(b)});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(str){
+  str=str.replace(/-/g,"+").replace(/_/g,"/");
+  while(str.length%4)str+="=";
+  var bin=atob(str),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function replayEncode(data){
+  var json=JSON.stringify(data);
+  var bytes=new TextEncoder().encode(json);
+  if(typeof CompressionStream==="undefined")
+    return Promise.resolve("u"+b64urlEncode(bytes));
+  var stream=new Blob([bytes]).stream()
+    .pipeThrough(new CompressionStream("deflate"));
+  return new Response(stream).arrayBuffer().then(function(buf){
+    return "z"+b64urlEncode(new Uint8Array(buf));
+  }).catch(function(){return "u"+b64urlEncode(bytes)});
+}
+function replayDecode(str){
+  var kind=str.charAt(0),bytes=b64urlDecode(str.slice(1));
+  if(kind==="u")
+    return Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
+  if(kind!=="z"||typeof DecompressionStream==="undefined")
+    return Promise.reject(new Error("bad_replay"));
+  var stream=new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream("deflate"));
+  return new Response(stream).arrayBuffer().then(function(buf){
+    return JSON.parse(new TextDecoder().decode(buf));
+  });
+}
+function replayURL(data){
+  return replayEncode(data).then(function(enc){
+    return location.origin+location.pathname+"?replay="+enc;
+  });
+}
+function currentReplayData(){
+  if(!G)return null;
+  if(G.online){
+    var v=typeof ONLINE!=="undefined"?ONLINE.view:null;
+    if(!v||!v.battle||!v.battle.over||!v.battle.replay)return null;
+    return replayFromSeat(v.battle.replay,ONLINE.seat);
+  }
+  if(G.replay)return REPLAY.data;
+  return G.replayData||null;
+}
+/* Server record is seat-0 perspective; flip to the viewer's. */
+function replayFromSeat(rec,seat){
+  if(seat===0)return rec;
+  function flipKey(k){return k>=100?k-100:k+100}
+  return{v:1,m:rec.m,c:rec.c?0:1,o:[rec.o[1],rec.o[0]],j:[rec.j[1],rec.j[0]],
+    f:1-rec.f,s:rec.s,
+    a:rec.a.map(function(act){
+      return[1-act[0],act[1].map(flipKey),act[2],act[3].map(flipKey),act[4]];
+    })};
+}
+function cloneG(g){
+  var curKey=g.current?g.current.key:null,firstKey=g.first?g.first.key:null;
+  var copy=JSON.parse(JSON.stringify(g,function(k,v){
+    return k==="cpuTimer"?null:v;
+  }));
+  copy.current=curKey?copy[curKey]:null;
+  copy.first=firstKey?copy[firstKey]:null;
+  copy.cpuTimer=null;
+  return copy;
+}
+function findCardByKey(cards,key){
+  for(var i=0;i<cards.length;i++)if(cardKey(cards[i])===key)return cards[i];
+  return null;
+}
+function replaySimulate(data){
+  comboCache={};
+  var youColor=data.c?"black":"red";
+  var cpuColor=data.c?"red":"black";
+  G={mode:data.m,turn:1,over:false,busy:false,selected:{},logCards:[],detail:[],
+     turnHands:{},finalHands:null,
+     you:mkPlayer("you",youColor,data.o[0],data.j[0]),
+     cpu:mkPlayer("cpu",cpuColor,data.o[1],data.j[1]),
+     shared:[],sharedDiscard:[],result:null,surrendered:false,debugHand:false,
+     endModalShown:true,endModalPending:false,
+     endDeckSaved:{you:false,cpu:false},replay:true,replayData:data};
+  setSeed(data.s);
+  var youDeck=buildDeckCards(youColor,data.o[0],"you",data.j[0]);
+  var cpuDeck=buildDeckCards(cpuColor,data.o[1],"cpu",data.j[1]);
+  if(data.m==="mix")G.shared=shuffleArr(youDeck.concat(cpuDeck));
+  else{G.you.deck=youDeck;G.cpu.deck=cpuDeck}
+  for(var i=0;i<4;i++){drawCards(G.you,1);drawCards(G.cpu,1)}
+  var first=data.f===0?G.you:G.cpu;
+  var second=other(first);
+  second.buff+=4;second.endure=true;
+  G.current=first;G.first=first;
+  var modeName=G.mode==="mix"?t("mix"):t("sep");
+  addDetail(1,lang==="ja"?"対戦開始（"+modeName+"）":"Battle start ("+modeName+")");
+  addLogCard("sys",1,"",
+    '<span class="pill start">'+t("startPill")+'</span><span class="pill mode">'+modeName+"</span>"+
+    '<span class="pill first'+(first.color==="black"?" blackside":"")+'">'+
+    (lang==="ja"?"先行：":"First: ")+playerTagHTML(first)+"</span>","","");
+  var snapshots=[];
+  beginTurn();
+  snapshots.push(cloneG(G));
+  data.a.forEach(function(act){
+    if(G.over)return;
+    var actor=act[0]===0?G.you:G.cpu;
+    var flag=act[4]||0;
+    if(flag>=2){
+      G.surrendered=actor===G.you;G.over=true;G.busy=false;
+      G.result=actor===G.you?"lose":"win";
+      G.finalHands=snapshotHands();
+      addDetail(G.turn,playerName(actor)+" "+t("surrendered")+
+        (flag===3?(lang==="ja"?"（切断）":" (disconnected)"):
+         flag===4?(lang==="ja"?"（時間切れ）":" (time out)"):""));
+      snapshots.push(cloneG(G));
+      return;
+    }
+    var cards=act[1].map(function(k){return findCardByKey(actor.hand,k)})
+      .filter(Boolean);
+    cards.forEach(function(c,i){if(c.joker&&act[2][i])c.jokerRole=act[2][i]});
+    var piles=G.mode==="mix"?[G.sharedDiscard]:[G.you.discard,G.cpu.discard];
+    var allDiscards=[].concat.apply([],piles);
+    var picks=(act[3]||[]).map(function(k){return findCardByKey(allDiscards,k)})
+      .filter(Boolean);
+    doPlay(actor,cards,picks);
+    snapshots.push(cloneG(G));
+  });
+  return snapshots;
+}
+function replayShow(step){
+  REPLAY.step=Math.max(0,Math.min(REPLAY.snapshots.length-1,step));
+  G=cloneG(REPLAY.snapshots[REPLAY.step]);
+  G.replay=true;G.endModalShown=true;
+  $("setup").style.display="none";
+  $("battle").style.display="flex";
+  document.body.classList.add("battling");
+  renderBattle();
+  renderReplayBar();
+}
+function renderReplayBar(){
+  var bar=$("replayBar");
+  if(!REPLAY.active){bar.style.display="none";return}
+  bar.style.display="flex";
+  var ja=lang==="ja";
+  bar.innerHTML="<span>"+(ja?"🗔 リプレイ ":"🗔 Replay ")+
+    (REPLAY.step+1)+" / "+REPLAY.snapshots.length+"</span>"+
+    '<button id="btnReplayPrev"'+(REPLAY.step<=0?" disabled":"")+">◀</button>"+
+    '<button id="btnReplayNext"'+
+      (REPLAY.step>=REPLAY.snapshots.length-1?" disabled":"")+">▶</button>"+
+    '<button id="btnReplayExit">'+(ja?"配置に戻る":"Back to setup")+"</button>";
+  $("btnReplayPrev").onclick=function(){replayShow(REPLAY.step-1)};
+  $("btnReplayNext").onclick=function(){replayShow(REPLAY.step+1)};
+  $("btnReplayExit").onclick=function(){
+    REPLAY.active=false;bar.style.display="none";
+    try{
+      var url=new URL(location.href);
+      url.searchParams.delete("replay");
+      history.replaceState(null,"",url.toString());
+    }catch(e){}
+    backToSetup();
+  };
+}
+function replayInit(){
+  var enc=null;
+  try{enc=new URL(location.href).searchParams.get("replay")}catch(e){}
+  if(!enc)return false;
+  replayDecode(enc).then(function(data){
+    if(!data||data.v!==1||!Array.isArray(data.a))throw new Error("bad");
+    REPLAY.data=data;
+    REPLAY.snapshots=replaySimulate(data);
+    REPLAY.active=true;
+    replayShow(0);
+  }).catch(function(){
+    alert2(lang==="ja"?"リプレイを開けませんでした。":"Could not open this replay.");
+  });
+  return true;
+}
+
+/* ================= tutorial =================
+   First CPU battle only: light callouts, skippable, shown once. */
+var TUTORIAL={active:false,step:0};
+var TUTORIAL_STEPS=[
+  ["カードをタップして選んでみましょう。","Tap a card to select it."],
+  ["同じ数字や同じキャラのカードで「役」ができ、効果が強くなります。",
+   "Cards with the same number or character form a combo and get stronger."],
+  ["「出す」ボタンで効果が発動します。相手のHPを0にすれば勝ちです。",
+   "Press Play to trigger the effects. Reduce the foe's HP to 0 to win."],
+];
+function tutorialMaybeStart(){
+  if(G&&G.online)return;
+  try{if(localStorage.getItem("mirrorxdeck-tutorial-done"))return}catch(e){return}
+  TUTORIAL.active=true;TUTORIAL.step=0;
+}
+function tutorialEnd(markDone){
+  if(markDone){try{localStorage.setItem("mirrorxdeck-tutorial-done","1")}catch(e){}}
+  TUTORIAL.active=false;
+  var bar=$("tutorialBar");if(bar)bar.style.display="none";
+}
+function tutorialAdvance(){
+  TUTORIAL.step++;
+  if(TUTORIAL.step>=TUTORIAL_STEPS.length)tutorialEnd(true);
+  else renderTutorial();
+}
+function tutorialOnPlay(actor){
+  if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===2)tutorialAdvance();
+}
+function renderTutorial(){
+  var bar=$("tutorialBar");
+  if(!bar)return;
+  if(!TUTORIAL.active||!G||G.online||G.replay){bar.style.display="none";return}
+  if(TUTORIAL.step===0&&selectedCards().length){tutorialAdvance();return}
+  var ja=lang==="ja";
+  bar.style.display="flex";
+  bar.innerHTML='<span class="ttext">💡 '+
+    esc(TUTORIAL_STEPS[TUTORIAL.step][ja?0:1])+"</span>"+
+    '<button id="btnTutorialNext">'+(ja?"次へ":"Next")+"</button>"+
+    '<button id="btnTutorialSkip">'+(ja?"スキップ":"Skip")+"</button>";
+  $("btnTutorialNext").onclick=tutorialAdvance;
+  $("btnTutorialSkip").onclick=function(){tutorialEnd(true)};
+}
+
+/* ================= matchmaking queue =================
+   While queueing the player may play CPU battles; on a match an
+   interrupt shows and moves to online placement after ~3s. */
+var QUEUE={active:false,ws:null,matched:null,moveTimer:null,reconnectTimer:null,statusText:""};
+function queueStatus(text){
+  QUEUE.statusText=text||"";
+  var el=$("queueStatus");
+  if(el)el.textContent=QUEUE.statusText;
+}
+function queueJoin(){
+  if(ONLINE.active||QUEUE.active)return;
+  QUEUE.active=true;QUEUE.matched=null;
+  renderOnlinePanel();
+  queueConnect();
+}
+function queueConnect(){
+  if(!QUEUE.active||QUEUE.matched)return;
+  var ws;
+  try{ws=new WebSocket(ONLINE_API.replace(/^http/,"ws")+"/queue/ws")}
+  catch(e){queueScheduleReconnect();return}
+  QUEUE.ws=ws;
+  ws.onopen=function(){
+    ws.send(JSON.stringify({type:"join",avatar:setup.avatar}));
+    QUEUE.pingTimer=setInterval(function(){
+      if(QUEUE.ws===ws&&ws.readyState===1)
+        ws.send(JSON.stringify({type:"ping"}));
+    },30000);
+  };
+  ws.onmessage=function(ev){
+    var msg;
+    try{msg=JSON.parse(ev.data)}catch(e){return}
+    if(msg.type==="waiting"){
+      queueStatus(onlineText(
+        "順番待ち中…（"+(msg.position||1)+"番目）CPU対戦をしながら待てます。",
+        "In queue (position "+(msg.position||1)+"). You can play the CPU while waiting."));
+    }else if(msg.type==="matched"){
+      QUEUE.matched=msg;
+      queueOnMatched(msg);
+    }else if(msg.type==="error"){
+      queueStatus(onlineErrorText(msg.error));
+    }
+  };
+  ws.onclose=function(){
+    if(QUEUE.pingTimer){clearInterval(QUEUE.pingTimer);QUEUE.pingTimer=null}
+    if(QUEUE.ws===ws)QUEUE.ws=null;
+    if(QUEUE.active&&!QUEUE.matched)queueScheduleReconnect();
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function queueScheduleReconnect(){
+  if(QUEUE.reconnectTimer)return;
+  queueStatus(onlineText("接続が切れました。再接続中…","Disconnected. Reconnecting…"));
+  QUEUE.reconnectTimer=setTimeout(function(){
+    QUEUE.reconnectTimer=null;queueConnect();
+  },2000);
+}
+function queueCancel(){
+  QUEUE.active=false;QUEUE.matched=null;
+  if(QUEUE.moveTimer){clearTimeout(QUEUE.moveTimer);QUEUE.moveTimer=null}
+  if(QUEUE.reconnectTimer){clearTimeout(QUEUE.reconnectTimer);QUEUE.reconnectTimer=null}
+  if(QUEUE.ws){
+    try{QUEUE.ws.send(JSON.stringify({type:"cancel"}))}catch(e){}
+    try{QUEUE.ws.close()}catch(e){}
+    QUEUE.ws=null;
+  }
+  renderOnlinePanel();
+}
+function queueOnMatched(msg){
+  if(QUEUE.ws){try{QUEUE.ws.close()}catch(e){}QUEUE.ws=null}
+  openModal("<h2>"+onlineText("対戦相手が見つかりました。移動します。",
+    "Opponent found. Moving to the match.")+"</h2>");
+  QUEUE.moveTimer=setTimeout(function(){
+    QUEUE.moveTimer=null;
+    QUEUE.active=false;QUEUE.matched=null;
+    closeModal();
+    /* Interrupt any CPU battle in progress. */
+    if(G&&!G.online){
+      if(G.cpuTimer){clearTimeout(G.cpuTimer);G.cpuTimer=null}
+      G=null;
+      $("battle").style.display="none";
+      document.body.classList.remove("battling");
+      $("setup").style.display="";
+    }
+    tutorialEnd(false);
+    onlineEnter(msg.code,msg.seat,msg.token);
+  },3000);
 }
 
 /* ================= online room play =================
@@ -5547,6 +5950,7 @@ function onlineEnter(code,seat,token){
   }catch(e){}
   onlineConnect();
   renderOnlinePanel();
+  syncDebugButtons();
 }
 function onlineConnect(){
   if(!ONLINE.active)return;
@@ -5596,6 +6000,7 @@ function onlineSend(msg){
   return true;
 }
 function onlineLeave(){
+  closeModal();
   if(ONLINE.active&&ONLINE.ws&&ONLINE.ws.readyState===1)
     onlineSend({type:"leave"});
   ONLINE.active=false;ONLINE.closed=true;
@@ -5614,6 +6019,7 @@ function onlineLeave(){
     $("setup").style.display="";
   }
   renderSetup();
+  syncDebugButtons();
 }
 function onlineSetStatus(text){
   var el=$("onlineStatus");
@@ -5627,7 +6033,7 @@ function onlineInviteURL(){
 function renderOnlinePanel(){
   var panel=$("onlinePanel");
   if(!panel)return;
-  $("hOnline").textContent=onlineText("🌐 オンライン対戦（部屋コード）","🌐 Online battle (room code)");
+  $("hOnline").textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
   var body=$("onlineBody");
   var v=ONLINE.view;
   if(!ONLINE.active){
@@ -5643,7 +6049,18 @@ function renderOnlinePanel(){
       '<p class="hint">'+onlineText(
         "部屋を作る人が山札ルールと自分の色を決めます。1ターン54秒、切断の猶予は1分48秒です。",
         "The host chooses the deck rule and their color. 54 seconds per turn, 1m48s disconnect grace.")+"</p>"+
-      '<p class="hint" id="onlineStatus"></p>';
+      '<p class="hint" id="onlineStatus"></p>'+
+      '<div class="btnrow" style="margin-top:0">'+
+      (QUEUE.active
+        ?'<button class="btn big" id="btnQueueCancel">'+
+          onlineText("順番待ちをやめる","Cancel queue")+"</button>"
+        :'<button class="btn big" id="btnQueueJoin">'+
+          onlineText("🎲 順番待ちで対戦","🎲 Random match")+"</button>")+
+      "</div>"+
+      '<p class="hint">'+onlineText(
+        "順番待ちは混合山札・色ランダム・先手ランダムです。待っている間、CPU対戦ができます。",
+        "Random match: mixed deck, random colors, random first player. You can play the CPU while waiting.")+"</p>"+
+      '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>";
     ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
       var b=$(id);if(b)b.disabled=false;
     });
@@ -5651,6 +6068,8 @@ function renderOnlinePanel(){
     Array.prototype.forEach.call($("segMode").children,function(b){b.disabled=false});
     $("btnCreateRoom").onclick=onlineCreateRoom;
     $("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
+    if($("btnQueueJoin"))$("btnQueueJoin").onclick=queueJoin;
+    if($("btnQueueCancel"))$("btnQueueCancel").onclick=queueCancel;
     return;
   }
   var opp=v?v.players[1-ONLINE.seat]:null;
@@ -5992,7 +6411,7 @@ function onlineInit(){
 if(typeof document!=="undefined"&&document.getElementById("setup"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={components:components,jokerComponents:jokerComponents,combo:combo,validPlay:validPlay,canJoinSelection:canJoinSelection,canCompleteWith:canCompleteWith,
-    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES,JOKER_ROLES:JOKER_ROLES,jokerRoleScore:jokerRoleScore,pickJokerRole:pickJokerRole,splitDiscardPile:splitDiscardPile};
+    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES,JOKER_ROLES:JOKER_ROLES,jokerRoleScore:jokerRoleScore,pickJokerRole:pickJokerRole,splitDiscardPile:splitDiscardPile,replayEncode:replayEncode,replayDecode:replayDecode,replaySimulate:replaySimulate,cardKey:cardKey};
 }
 </script>
 </body>
