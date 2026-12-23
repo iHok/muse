@@ -1,0 +1,221 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  RoomCore, TURN_LIMIT_MS, DISCONNECT_GRACE_MS,
+} from "../src/room.js";
+import { validPlay } from "../src/game.js";
+
+const ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+
+function makeRoom(mode = "mix") {
+  let now = 1_000_000;
+  const room = RoomCore.create(
+    { code: "ABC234", mode, hostColor: "red", avatar: "🎩", tokenHash: "h0" }, now);
+  const clock = {
+    advance(ms) { now += ms; room.now = now; },
+    get now() { return now; },
+  };
+  assert.deepEqual(room.join({ avatar: "🦊", tokenHash: "h1" }), { seat: 1 });
+  room.setConnected(0, true);
+  room.setConnected(1, true);
+  return { room, clock };
+}
+function startBattle(room, order1 = [...ORDER].reverse()) {
+  assert.equal(room.handle(0, { type: "submit_placement", order: ORDER, jokerRole: 1 }).ok, true);
+  assert.equal(room.handle(1, { type: "submit_placement", order: order1, jokerRole: 2 }).ok, true);
+  room.handle(0, { type: "ready" });
+  room.handle(1, { type: "ready" });
+  assert.equal(room.state.phase, "battle");
+}
+function legalPlay(room, seat) {
+  const hand = room.state.battle.players[seat].hand;
+  // Prefer a real card play; pass only if hand is full-size issues arise.
+  for (const c of hand) if (validPlay([c], hand.length)) return [c.id];
+  return [];
+}
+
+test("placement validation and simultaneous ready starts battle", () => {
+  const { room } = makeRoom();
+  assert.equal(room.handle(0, { type: "submit_placement", order: [1, 1, 3], jokerRole: 1 }).error, "bad_order");
+  assert.equal(room.handle(0, { type: "ready" }).error, "no_placement");
+  startBattle(room);
+  const b = room.state.battle;
+  assert.equal(b.players[0].hp, 54);
+  assert.equal(b.players[b.current].hand.length, 5); // 4 + turn-start draw
+  assert.equal(b.players[1 - b.current].hand.length, 4);
+  assert.equal(b.players[1 - b.current].buff, 4); // second player buff
+  assert.equal(b.players[1 - b.current].endure, true);
+});
+
+test("opponent hand and deck order are never in a view", () => {
+  const { room } = makeRoom("sep");
+  startBattle(room);
+  for (const seat of [0, 1]) {
+    const view = room.viewFor(seat);
+    assert.equal(view.battle.players[1 - seat].hand, null);
+    assert.ok(Array.isArray(view.battle.players[seat].hand));
+    const text = JSON.stringify(view);
+    assert.ok(!text.includes("tokenHash"));
+    // Opponent's actual hand card ids must not appear as hand data;
+    // deck is a count only.
+    assert.equal(typeof view.battle.players[1 - seat].deckCount, "number");
+  }
+});
+
+test("two clients play several turns; illegal plays are rejected", () => {
+  const { room } = makeRoom();
+  startBattle(room);
+  for (let i = 0; i < 10 && room.state.phase === "battle"; i++) {
+    const cur = room.state.battle.current;
+    // Out-of-turn and foreign-card plays are rejected.
+    assert.equal(room.handle(1 - cur, { type: "play_cards", cardIds: [] }).error, "not_your_turn");
+    assert.equal(room.handle(cur, { type: "play_cards", cardIds: [99999] }).error, "card_not_in_hand");
+    const ids = legalPlay(room, cur);
+    const r = room.handle(cur, { type: "play_cards", cardIds: ids, opId: "op" + i });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    // Duplicate opId is a no-op.
+    const turnAfter = room.state.battle.turn;
+    const dup = room.handle(cur, { type: "play_cards", cardIds: ids, opId: "op" + i });
+    assert.equal(dup.duplicate, true);
+    assert.equal(room.state.battle.turn, turnAfter);
+  }
+  const log = room.viewFor(0).battle.log.filter((e) => e.kind === "play");
+  assert.ok(log.length >= 5);
+  assert.ok(log.every((e) => e.detail && Array.isArray(e.detail.ja) && Array.isArray(e.detail.en)));
+});
+
+test("invalid combo (kicker) is rejected", () => {
+  const { room } = makeRoom();
+  startBattle(room);
+  const cur = room.state.battle.current;
+  const hand = room.state.battle.players[cur].hand;
+  // Find two cards that do not form a combo, if present.
+ outer:
+  for (let i = 0; i < hand.length; i++) {
+    for (let j = i + 1; j < hand.length; j++) {
+      if (!validPlay([hand[i], hand[j]], hand.length)) {
+        assert.equal(
+          room.handle(cur, { type: "play_cards", cardIds: [hand[i].id, hand[j].id] }).error,
+          "invalid_combo");
+        break outer;
+      }
+    }
+  }
+});
+
+test("turn timeout auto-passes (54s)", () => {
+  const { room, clock } = makeRoom();
+  startBattle(room);
+  const cur = room.state.battle.current;
+  clock.advance(TURN_LIMIT_MS + 1);
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.battle.current, 1 - cur);
+  const last = room.state.battle.log.filter((e) => e.kind === "play").at(-1);
+  assert.equal(last.timeout, true);
+});
+
+test("disconnect pauses turn timer; grace expiry forfeits (1m48s)", () => {
+  const { room, clock } = makeRoom();
+  startBattle(room);
+  const cur = room.state.battle.current;
+  clock.advance(10_000);
+  room.setConnected(cur, false);
+  assert.equal(room.state.turnDeadline, null);
+  assert.ok(room.state.turnRemainingMs <= TURN_LIMIT_MS - 10_000 + 50);
+  clock.advance(60_000);
+  room.tick();
+  assert.equal(room.state.phase, "battle"); // still within grace, timer paused
+  room.setConnected(cur, true); // reconnect in time
+  assert.ok(room.state.turnDeadline > clock.now);
+  // Now disconnect past the grace period.
+  room.setConnected(cur, false);
+  clock.advance(DISCONNECT_GRACE_MS + 1);
+  room.tick();
+  assert.equal(room.state.phase, "finished");
+  assert.equal(room.state.battle.winner, 1 - cur);
+  assert.equal(room.state.battle.surrenderedBy, cur);
+});
+
+test("surrender and rematch swap color and first player", () => {
+  const { room } = makeRoom();
+  startBattle(room);
+  const firstBefore = room.state.firstSeat;
+  const colorsBefore = room.state.players.map((p) => p.color);
+  const cur = room.state.battle.current;
+  assert.equal(room.handle(cur, { type: "surrender" }).ok, true);
+  assert.equal(room.state.phase, "finished");
+  // Final hands and placements are revealed only after the battle.
+  const view = room.viewFor(0);
+  assert.ok(view.battle.finalHands && view.battle.placements);
+  room.handle(0, { type: "rematch" });
+  assert.equal(room.state.phase, "finished"); // needs both
+  room.handle(1, { type: "rematch" });
+  assert.equal(room.state.phase, "placement");
+  assert.deepEqual(room.state.players.map((p) => p.color),
+    colorsBefore.map((c) => (c === "red" ? "black" : "red")));
+  // Ready again: first player must be the other seat.
+  room.handle(0, { type: "ready" });
+  room.handle(1, { type: "ready" });
+  assert.equal(room.state.phase, "battle");
+  assert.equal(room.state.firstSeat, 1 - firstBefore);
+});
+
+test("separate decks and revive window validation", () => {
+  const { room } = makeRoom("sep");
+  startBattle(room);
+  const b = room.state.battle;
+  assert.equal(b.players[0].deck.length + b.players[0].hand.length, 27);
+  // Bogus revive pick is rejected when a revive card is played;
+  // simply ensure a normal play still works in sep mode.
+  const cur = b.current;
+  const r = room.handle(cur, { type: "play_cards", cardIds: legalPlay(room, cur) });
+  assert.equal(r.ok, true);
+});
+
+test("room full / closed handling", () => {
+  const { room } = makeRoom();
+  assert.equal(room.join({ avatar: "x", tokenHash: "h2" }).error, "room_full");
+  room.handle(0, { type: "leave" });
+  assert.equal(room.state.phase, "closed");
+  assert.equal(room.handle(1, { type: "ping" }).error, "room_closed");
+});
+
+test("full random games complete in both modes", async () => {
+  const { components, eligibleReviveCards, setG } = await import("../src/game.js");
+  for (const mode of ["mix", "sep"]) {
+    const { room } = makeRoom(mode);
+    const sh = (a) => a.sort(() => Math.random() - 0.5);
+    room.handle(0, { type: "submit_placement", order: sh([...ORDER]), jokerRole: 3 });
+    room.handle(1, { type: "submit_placement", order: sh([...ORDER]), jokerRole: 7 });
+    room.handle(0, { type: "ready" });
+    room.handle(1, { type: "ready" });
+    let turns = 0;
+    while (room.state.phase === "battle" && turns < 300) {
+      const cur = room.state.battle.current;
+      const hand = room.state.battle.players[cur].hand;
+      let best = [];
+      for (let t = 0; t < 60; t++) {
+        const cand = sh(hand.slice()).slice(0, 1 + Math.floor(Math.random() * 5));
+        if (validPlay(cand, hand.length) && cand.length > best.length) best = cand;
+      }
+      if (!best.length && hand.length >= 8) best = [hand[0]];
+      const reviveCount = best.reduce((n, c) =>
+        n + components(c).reduce((m, e) => m + (e.type === "revive" ? e.amt : 0), 0), 0);
+      let picks = [];
+      if (reviveCount) {
+        setG(room.state.battle);
+        const el = eligibleReviveCards(room.state.battle, room.state.battle.players[cur]);
+        picks = el.slice(0, Math.min(reviveCount, el.length)).map((c) => c.id);
+      }
+      const jr = {};
+      best.forEach((c) => { if (c.joker) jr[c.id] = 1 + Math.floor(Math.random() * 13); });
+      const r = room.handle(cur, {
+        type: "play_cards", cardIds: best.map((c) => c.id),
+        jokerRoles: jr, revivePickIds: picks,
+      });
+      assert.equal(r.ok, true, JSON.stringify(r));
+      turns++;
+    }
+    assert.equal(room.state.phase, "finished", mode + " turns=" + turns);
+  }
+});

@@ -747,6 +747,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .slot .effrow{min-width:0}
   .slot.joker .jokertap{display:inline-block;margin:0 0 0 18px;font-size:11px}
 }
+.onlinebar{background:rgba(10,33,25,.7);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--gold);margin-bottom:6px}
+#onlinePanel input{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px;font-size:15px;font-weight:700;letter-spacing:.15em}
 </style>
 </head>
 <body>
@@ -767,6 +769,10 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
     <button class="quickbtn" id="btnQuick"></button>
   </div>
   <p class="quickhint" id="quickHint"></p>
+  <section class="box" id="onlinePanel">
+    <h2 id="hOnline">🌐 オンライン対戦（部屋コード）</h2>
+    <div id="onlineBody"></div>
+  </section>
 
   <section class="plain setup-color">
     <h2 id="hColor">1. 自分の色</h2>
@@ -889,6 +895,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 </div>
 
 <div id="battle">
+  <div class="onlinebar" id="onlineBattleBar" style="display:none"></div>
   <div class="status" id="cpuStatus"></div>
   <div class="centerpanel">
     <div class="turnrow">
@@ -2887,7 +2894,7 @@ function bestReviveChoice(cards){
   return best;
 }
 function other(p){return p===G.you?G.cpu:G.you}
-function playerName(p){return p.key==="you"?t("you"):t("cpu")}
+function playerName(p){return p.key==="you"?t("you"):(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online?opponentName():t("cpu"))}
 /* "🎩 あなた ♠♣" / "🤖 CPU ♥♦" with colored suits (start log). */
 function playerTagHTML(p){
   var suits=suitsFor(p.color).map(function(x){
@@ -3186,8 +3193,10 @@ function handText(cards){
    "▶ 〇〇のターン" separator and for the saved / copied log. */
 function handInfoLines(snap){
   var colon=lang==="ja"?"：":": ";
+  var online=typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online;
   return[setup.avatar+" "+t("yourHandLabel")+colon+handText(snap.you),
-         "🤖 "+t("cpuHandLabel")+colon+handText(snap.cpu)];
+         (online?opponentAvatar()+" "+onlineText("相手手札","Opponent hand")
+                :"🤖 "+t("cpuHandLabel"))+colon+handText(snap.cpu)];
 }
 /* ================= persistence ================= */
 var LS_KEY="mirakudeku-v1";
@@ -3524,6 +3533,7 @@ function renderSetup(){
   });
   renderDeckSelect();
   renderRules();
+  if(typeof renderOnlinePanel==="function")renderOnlinePanel();
 }
 function renderDeckSelect(){
   var sel=$("deckSelect");sel.innerHTML="";
@@ -3841,7 +3851,7 @@ function openRevivePicker(sel,eligible,needed,picks,display){
     b.onclick=function(){
       picks.push(remaining[parseInt(b.getAttribute("data-revive"),10)]);
       if(picks.length<needed)openRevivePicker(sel,eligible,needed,picks,display);
-      else{closeModal();doPlay(G.you,sel,picks)}
+      else{closeModal();if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online)onlinePlay(sel,picks);else doPlay(G.you,sel,picks)}
     };
   });
 }
@@ -4283,7 +4293,7 @@ function statusHTML(p){
   if(p.buff>0)chips+='<span class="chip buff">'+t("buff")(p.buff)+"</span>";
   if(p.endure)chips+='<span class="chip endure">'+t("endure")+"</span>";
   if(p.fullGuard)chips+='<span class="chip full">'+t("fullGuard")+"</span>";
-  return '<div class="row1"><span class="avatar'+(p.key==="you"?" ownavatar":"")+'">'+(p.key==="cpu"?"🤖":setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
+  return '<div class="row1"><span class="avatar'+(p.key==="you"?" ownavatar":"")+'">'+(p.key==="cpu"?(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online?opponentAvatar():"🤖"):setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
     '<div class="hpbar"><i style="width:'+Math.max(0,p.hp)/54*100+'%"></i></div>'+
     '<span class="hpnum">HP '+Math.max(0,p.hp)+"/54</span></div>"+
     '<div class="chips">'+chips+"</div>";
@@ -4334,7 +4344,7 @@ function renderBattle(){
   /* The simple log never reveals hands, even after the battle ends;
      the post-battle hand reveal lives in the detail log only. */
   log.innerHTML=previewCardHTML()+G.logCards.slice().reverse().map(function(e){
-    var who=e.who?'<span class="who">'+(e.kind==="cpu"?"🤖 ":setup.avatar+" ")+esc(e.who)+"</span>":"";
+    var who=e.who?'<span class="who">'+(e.kind==="cpu"?(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(e.who)+"</span>":"";
     return '<div class="logcard '+e.kind+'"><div class="head">'+
       (e.kind!=="sys"?'<span class="turnchip">'+turnLabelText(e.turn)+"</span>":"")+
       who+e.head+"</div>"+e.chips+
@@ -4387,6 +4397,37 @@ function scheduleEndModal(){
 function openEndModal(){
   if(!G||!G.over)return;
   G.endModalShown=true;
+  if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){
+    ONLINE.endModalShownFor=ONLINE.code+"-"+G.turn+"-over";
+    var omsg=G.surrendered?t("surrendered")+"　"+t("lose"):
+      G.result==="win"?t("win"):G.result==="draw"?t("drawGame"):
+      opponentName()+(lang==="ja"?"の勝ち…":" wins…");
+    var v=ONLINE.view;
+    var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
+    var myRematch=v&&v.players[ONLINE.seat]&&v.players[ONLINE.seat].rematch;
+    openModal('<div class="endpanel"><div class="big">'+omsg+'</div>'+
+      (oppRematch&&!myRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。","Your opponent wants a rematch.")+"</p>":"")+
+      (myRematch&&!oppRematch?'<p class="hint">'+onlineText("相手の再戦希望を待っています…","Waiting for your opponent to accept a rematch…")+"</p>":"")+
+      '<div class="endbtns">'+
+      '<button class="primary" id="btnOnlineRematch"'+(myRematch?" disabled":"")+">"+
+        onlineText("再戦（色・先手交代）","Rematch (swap color & first)")+"</button>"+
+      '<button id="btnSaveThis"'+(G.endDeckSaved.you?" disabled":"")+">"+
+        (G.endDeckSaved.you?t("savedDeckBtn"):t("saveThis"))+"</button>"+
+      '<button id="btnBackSetup">'+onlineText("部屋を出る","Leave room")+"</button></div>"+
+      '<div class="endsecondary"><button id="btnEndDetail">'+t("detail")+"</button>"+
+      '<button id="btnEndDecks">'+t("viewDecks")+"</button>"+
+      '<button id="btnEndClose">'+t("viewBoard")+"</button></div></div>");
+    $("btnOnlineRematch").onclick=function(){onlineSend({type:"rematch"});this.disabled=true};
+    $("btnSaveThis").onclick=function(){
+      saveDeck();G.endDeckSaved.you=true;this.disabled=true;
+      this.textContent=t("savedDeckBtn");
+    };
+    $("btnBackSetup").onclick=onlineLeave;
+    $("btnEndDetail").onclick=function(){openDetail(true)};
+    $("btnEndDecks").onclick=openEndDecks;
+    $("btnEndClose").onclick=closeModal;
+    return;
+  }
   var msg=G.surrendered?t("surrendered")+"　"+t("lose"):
     G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
   openModal('<div class="endpanel"><div class="big">'+msg+'</div>'+
@@ -4427,7 +4468,7 @@ function openEndDecks(){
   if(!G||!G.over)return;
   function section(key){
     var saved=G.endDeckSaved[key];
-    var title=key==="cpu"?"🤖 "+t("cpuDeck"):setup.avatar+" "+t("yourDeck");
+    var title=key==="cpu"?((typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?opponentAvatar()+" "+onlineText("相手のデッキ","Opponent deck"):"🤖 "+t("cpuDeck"))):setup.avatar+" "+t("yourDeck");
     return '<section class="enddecksec"><div class="enddecksechead"><h3>'+
       title+"</h3>"+
       '<button class="enddeck-save" data-side="'+key+'"'+
@@ -4455,6 +4496,7 @@ function openEndDecks(){
     });
 }
 function backToSetup(){
+  if(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online){onlineLeave();return}
   closeModal();
   G=null;
   /* Back on the setup screen, the editing situation's setting
@@ -4473,7 +4515,7 @@ function previewCardHTML(){
   if(G.over)return "";
   if(G.current!==G.you)
     return '<div class="logcard previewcard"><span style="color:var(--sub)">'+
-      t("cpuTurn")+"</span></div>";
+      (typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?onlineText("相手のターン","Opponent's turn"):t("cpuTurn"))+"</span></div>";
   if(!sel.length)return "";
   var valid=validPlay(sel,G.you.hand.length);
   var resolved=resolveEntries(sel,G.you.buff);
@@ -4506,12 +4548,12 @@ function previewCardHTML(){
     if(b.poison!==a.poison)resPill(emoji,"☠️",a.poison>b.poison?"c-poison":"c-cure",a.poison);
     if(b.buff!==a.buff)resPill(emoji,"⬆️","c-buff",a.buff);
   }
-  seg("🤖",before.cpu,S.cpu,false);
+  seg(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?opponentAvatar():"🤖",before.cpu,S.cpu,false);
   seg(setup.avatar,before.you,S.you,true);
   if(sum.drawn>0)resPill(setup.avatar,repeatStr("🃏",sum.drawn),"c-draw","");
   if(sum.revived>0)resPill(setup.avatar,repeatStr("⚰️",sum.revived),"c-revive","");
   if(sum.stolen>0)resPill(setup.avatar,repeatStr("🤏"+t("stealWord"),sum.stolen),"c-steal","");
-  if(sum.discarded>0)resPill("🤖",repeatStr("🗑️",sum.discarded)+t("discardWord"),"c-discard","");
+  if(sum.discarded>0)resPill(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?opponentAvatar():"🤖",repeatStr("🗑️",sum.discarded)+t("discardWord"),"c-discard","");
   /* Lethal check uses the previewed end state, so shield, full guard,
      and endure are already accounted for (poison/self-damage floor at 1).
      Not shown for an invalid selection, which cannot be played. */
@@ -4655,11 +4697,11 @@ function openDetail(fromEnd){
        log keeps the plain "▶ …" line. */
     var turnMatch=line.match(/^\[([^\]]+)\] ▶ (.+)$/);
     if(turnMatch){
-      var isCpu=/CPU/.test(turnMatch[2]);
+      var isCpu=/CPU|相手|Opponent/.test(turnMatch[2]);
       var actorName=turnMatch[2].replace(/のターン$/,"").replace(/ turn$/,"");
       return '<div class="dsep-turn">'+esc(turnMatch[1])+"</div>"+
         '<div class="dsep-actor '+(isCpu?"cpu":"you")+'"><span class="dactorpill">'+
-        (isCpu?"🤖 ":setup.avatar+" ")+esc(actorName)+"</span></div>";
+        (isCpu?(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(actorName)+"</span></div>";
     }
     var cls=detailLineClass(line);
     var html=esc(line).replace(/^\[([^\]]+)\] /,'<span class="dturn">$1</span>')
@@ -5319,6 +5361,7 @@ function init(){
     var display=reviveCount?reviveWindowCards(G,G.you):[];
     var needed=Math.min(reviveCount,eligible.length);
     if(needed>0){openRevivePicker(sel,eligible,needed,[],display);return}
+    if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){onlinePlay(sel,[]);return}
     doPlay(G.you,sel);
   };
   $("btnDeselect").onclick=function(){
@@ -5334,6 +5377,7 @@ function init(){
     $("surCancel").onclick=closeModal;
     $("surYes").onclick=function(){
       closeModal();
+      if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){onlineSend({type:"surrender"});return}
       G.surrendered=true;G.over=true;G.busy=false;G.result="lose";
       G.finalHands=snapshotHands();
       addDetail(G.turn,t("surrendered"));
@@ -5410,11 +5454,541 @@ function init(){
       e.preventDefault();
   },{passive:false});
   renderSetup();
+  if(typeof onlineInit==="function")onlineInit();
 }
 function alert2(msg){
   openModal("<p>"+esc(msg)+'</p><div class="btnrow"><button class="btn" id="alertClose">'+t("close")+"</button></div>");
   $("alertClose").onclick=closeModal;
 }
+
+/* ================= online room play =================
+   Room-code multiplayer against the mirrorxdeck-match Worker
+   (Durable Object, server-authoritative). The opponent occupies
+   the CPU slot of the battle UI; G is rebuilt from each server
+   state message, which never contains the opponent's hand or any
+   deck order. */
+var ONLINE_API="https://mirrorxdeck-match.ihokya.workers.dev";
+var ONLINE={active:false,code:null,seat:null,token:null,ws:null,view:null,
+  reconnectTimer:null,reconnectDelay:1000,lastSubmitted:null,lastLogLen:0,
+  endModalShownFor:null,opSeq:0,closed:false,clockOffset:0};
+function onlineJa(){return lang==="ja"}
+function onlineText(ja,en){return onlineJa()?ja:en}
+function opponentName(){return onlineText("相手","Opponent")}
+function opponentAvatar(){
+  var v=ONLINE.view;
+  if(v&&v.players[1-ONLINE.seat])return v.players[1-ONLINE.seat].avatar||"🙂";
+  return "🙂";
+}
+function onlineTokenKey(code){return "mirrorxdeck-room-"+code}
+function onlineSaveToken(){
+  try{localStorage.setItem(onlineTokenKey(ONLINE.code),ONLINE.token)}catch(e){}
+}
+function onlineClearToken(){
+  try{localStorage.removeItem(onlineTokenKey(ONLINE.code))}catch(e){}
+}
+function onlineErrorText(code){
+  var map={
+    room_not_found:["部屋が見つかりません。コードを確認してください。","Room not found. Check the code."],
+    room_full:["この部屋は満員です。","This room is full."],
+    room_closed:["部屋は閉じられました。","The room was closed."],
+    rate_limited:["少し待ってからもう一度試してください。","Please wait a bit and try again."],
+    bad_token:["再接続できませんでした。","Could not reconnect."],
+    not_your_turn:["相手のターンです。","It is your opponent's turn."],
+    invalid_combo:["役が不成立です。","No combo formed."],
+    card_not_in_hand:["そのカードは手札にありません。","That card is not in your hand."]
+  };
+  var m=map[code];
+  return m?onlineText(m[0],m[1]):onlineText("通信エラー（"+code+"）","Network error ("+code+")");
+}
+function onlineFetch(path,body){
+  return fetch(ONLINE_API+path,{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body||{})}).then(function(r){
+      return r.json().catch(function(){return{}}).then(function(data){
+        if(!r.ok)throw new Error(data.error||("http_"+r.status));
+        return data;
+      });
+    });
+}
+function onlineCreateRoom(){
+  /* Host picks deck mode and color; ランダム is resolved here. */
+  if(setup.modeRandom){setup.mode=Math.random()<0.5?"mix":"sep";setup.modeRandom=false}
+  if(setup.colorRandom){setup.color=Math.random()<0.5?"red":"black";setup.colorRandom=false}
+  setup.placeColor=setup.color;
+  saveLocal();renderSetup();
+  onlineSetStatus(onlineText("部屋を作成中…","Creating room…"));
+  onlineFetch("/rooms",{mode:setup.mode,color:setup.color,avatar:setup.avatar})
+    .then(function(data){onlineEnter(data.code,data.seat,data.token)})
+    .catch(function(e){onlineSetStatus(onlineErrorText(e.message))});
+}
+function onlineJoinRoom(code){
+  code=String(code||"").trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){
+    onlineSetStatus(onlineText("6文字の部屋コードを入れてください。","Enter the 6-character room code."));
+    return;
+  }
+  var stored=null;
+  try{stored=localStorage.getItem(onlineTokenKey(code))}catch(e){}
+  if(stored){onlineEnter(code,null,stored);return}
+  onlineSetStatus(onlineText("部屋に入っています…","Joining room…"));
+  onlineFetch("/rooms/"+code+"/join",{avatar:setup.avatar})
+    .then(function(data){onlineEnter(data.code,data.seat,data.token)})
+    .catch(function(e){onlineSetStatus(onlineErrorText(e.message))});
+}
+function onlineEnter(code,seat,token){
+  ONLINE.active=true;ONLINE.code=code;ONLINE.seat=seat;ONLINE.token=token;
+  ONLINE.closed=false;ONLINE.lastSubmitted=null;ONLINE.lastLogLen=0;
+  ONLINE.endModalShownFor=null;
+  onlineSaveToken();
+  try{
+    var url=new URL(location.href);
+    url.searchParams.set("room",code);
+    history.replaceState(null,"",url.toString());
+  }catch(e){}
+  onlineConnect();
+  renderOnlinePanel();
+}
+function onlineConnect(){
+  if(!ONLINE.active)return;
+  var wsUrl=ONLINE_API.replace(/^http/,"ws")+"/rooms/"+ONLINE.code+"/ws";
+  var ws;
+  try{ws=new WebSocket(wsUrl)}catch(e){onlineScheduleReconnect();return}
+  ONLINE.ws=ws;
+  ws.onopen=function(){
+    ONLINE.reconnectDelay=1000;
+    ws.send(JSON.stringify({type:"auth",token:ONLINE.token}));
+  };
+  ws.onmessage=function(ev){
+    var msg;
+    try{msg=JSON.parse(ev.data)}catch(e){return}
+    if(msg.type==="state")onlineOnState(msg);
+    else if(msg.type==="error"){
+      if(msg.error==="bad_token"||msg.error==="room_closed"){
+        ONLINE.closed=true;onlineClearToken();
+        onlineSetStatus(onlineErrorText(msg.error));
+        renderOnlinePanel();
+      }else onlineSetStatus(onlineErrorText(msg.error));
+    }
+  };
+  ws.onclose=function(){
+    if(ONLINE.ws===ws)ONLINE.ws=null;
+    if(ONLINE.active&&!ONLINE.closed)onlineScheduleReconnect();
+    renderOnlinePanel();
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+}
+function onlineScheduleReconnect(){
+  if(ONLINE.reconnectTimer)return;
+  onlineSetStatus(onlineText("接続が切れました。再接続中…","Disconnected. Reconnecting…"));
+  ONLINE.reconnectTimer=setTimeout(function(){
+    ONLINE.reconnectTimer=null;
+    onlineConnect();
+  },ONLINE.reconnectDelay);
+  ONLINE.reconnectDelay=Math.min(8000,ONLINE.reconnectDelay*2);
+}
+function onlineSend(msg){
+  if(!ONLINE.ws||ONLINE.ws.readyState!==1){
+    onlineSetStatus(onlineText("接続できていません。再接続を待ってください。","Not connected. Please wait for reconnection."));
+    return false;
+  }
+  msg.opId="op"+(++ONLINE.opSeq)+"-"+Date.now();
+  ONLINE.ws.send(JSON.stringify(msg));
+  return true;
+}
+function onlineLeave(){
+  if(ONLINE.active&&ONLINE.ws&&ONLINE.ws.readyState===1)
+    onlineSend({type:"leave"});
+  ONLINE.active=false;ONLINE.closed=true;
+  if(ONLINE.reconnectTimer){clearTimeout(ONLINE.reconnectTimer);ONLINE.reconnectTimer=null}
+  if(ONLINE.ws){try{ONLINE.ws.close()}catch(e){}ONLINE.ws=null}
+  onlineClearToken();
+  ONLINE.view=null;ONLINE.code=null;ONLINE.seat=null;ONLINE.token=null;
+  try{
+    var url=new URL(location.href);
+    url.searchParams.delete("room");
+    history.replaceState(null,"",url.toString());
+  }catch(e){}
+  if(G&&G.online){G=null;
+    $("battle").style.display="none";
+    document.body.classList.remove("battling");
+    $("setup").style.display="";
+  }
+  renderSetup();
+}
+function onlineSetStatus(text){
+  var el=$("onlineStatus");
+  if(el)el.textContent=text||"";
+  var bar=$("onlineBattleBar");
+  if(bar&&text)bar.textContent=text;
+}
+function onlineInviteURL(){
+  return location.origin+location.pathname+"?room="+ONLINE.code;
+}
+function renderOnlinePanel(){
+  var panel=$("onlinePanel");
+  if(!panel)return;
+  $("hOnline").textContent=onlineText("🌐 オンライン対戦（部屋コード）","🌐 Online battle (room code)");
+  var body=$("onlineBody");
+  var v=ONLINE.view;
+  if(!ONLINE.active){
+    body.innerHTML=
+      '<div class="btnrow" style="margin-top:0">'+
+      '<button class="btn big" id="btnCreateRoom">'+
+        onlineText("部屋を作る","Create room")+"</button>"+
+      '<input id="roomCodeInput" maxlength="6" autocomplete="off" '+
+        'placeholder="'+onlineText("部屋コード","Room code")+'" '+
+        'style="flex:1;min-width:0;text-transform:uppercase">'+
+      '<button class="btn big" id="btnJoinRoom">'+
+        onlineText("部屋に入る","Join room")+"</button></div>"+
+      '<p class="hint">'+onlineText(
+        "部屋を作る人が山札ルールと自分の色を決めます。1ターン54秒、切断の猶予は1分48秒です。",
+        "The host chooses the deck rule and their color. 54 seconds per turn, 1m48s disconnect grace.")+"</p>"+
+      '<p class="hint" id="onlineStatus"></p>';
+    ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
+      var b=$(id);if(b)b.disabled=false;
+    });
+    Array.prototype.forEach.call($("segColor").children,function(b){b.disabled=false});
+    Array.prototype.forEach.call($("segMode").children,function(b){b.disabled=false});
+    $("btnCreateRoom").onclick=onlineCreateRoom;
+    $("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
+    return;
+  }
+  var opp=v?v.players[1-ONLINE.seat]:null;
+  var me=v?v.players[ONLINE.seat]:null;
+  var phaseText="";
+  if(!v)phaseText=onlineText("接続中…","Connecting…");
+  else if(v.phase==="waiting")
+    phaseText=onlineText("相手の入室を待っています。招待URLか部屋コードを送ってください。",
+      "Waiting for your opponent. Send them the invite URL or room code.");
+  else if(v.phase==="placement"){
+    if(me&&me.ready&&opp&&opp.ready)phaseText=onlineText("対戦開始…","Starting…");
+    else if(me&&me.ready)phaseText=onlineText("準備完了。相手の準備を待っています。",
+      "Ready. Waiting for your opponent to get ready.");
+    else if(opp&&opp.ready)phaseText=onlineText("相手は準備完了しています。配置を決めて「準備完了」を押してください。",
+      "Your opponent is ready. Finish your placement and press Ready.");
+    else phaseText=onlineText("配置を決めて「準備完了」を押してください。相手の配置は見えません。",
+      "Set your placement and press Ready. Your opponent's placement stays hidden.");
+  }
+  else if(v.phase==="battle")phaseText=onlineText("対戦中です。","Battle in progress.");
+  else if(v.phase==="finished")phaseText=onlineText("対戦終了。再戦は結果画面からどうぞ。",
+    "Battle over. Use the result panel for a rematch.");
+  else if(v.phase==="closed")phaseText=onlineText("部屋は閉じられました。","The room was closed.");
+  var readyBtn="";
+  if(v&&v.phase==="placement"){
+    readyBtn=me&&me.ready
+      ?'<button class="btn big" id="btnOnlineReady">'+onlineText("準備を取り消す","Cancel ready")+"</button>"
+      :'<button class="btn primary big" id="btnOnlineReady">'+onlineText("準備完了","Ready")+"</button>";
+  }
+  body.innerHTML=
+    '<p class="hint" style="font-size:14px">'+
+      onlineText("部屋コード：","Room code: ")+"<b>"+esc(ONLINE.code)+"</b>　"+
+      (v?(v.mode==="sep"?t("sep"):t("mix"))+" ・ "+
+        (me?(me.color==="red"?t("red")+" ♥♦":t("black")+" ♠♣"):""):"")+
+      (opp?"　"+esc(opp.avatar||"🙂")+" "+opponentName()+
+        (opp.connected?"":onlineText("（切断中）"," (disconnected)")):"")+
+    "</p>"+
+    '<p class="hint">'+esc(phaseText)+"</p>"+
+    '<div class="btnrow" style="margin-top:0">'+readyBtn+
+      '<button class="btn big" id="btnCopyInvite">'+onlineText("招待URLをコピー","Copy invite URL")+"</button>"+
+      '<button class="btn big" id="btnLeaveRoom">'+onlineText("部屋を出る","Leave room")+"</button></div>"+
+    '<p class="hint" id="onlineStatus"></p>';
+  if($("btnOnlineReady"))$("btnOnlineReady").onclick=function(){
+    if(me&&me.ready)onlineSend({type:"unready"});
+    else{onlineSubmitPlacement(true);onlineSend({type:"ready"})}
+  };
+  $("btnCopyInvite").onclick=function(){
+    var url=onlineInviteURL();
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(url).then(function(){
+        onlineSetStatus(onlineText("招待URLをコピーしました："+url,"Invite URL copied: "+url));
+      },function(){onlineSetStatus(url)});
+    else onlineSetStatus(url);
+  };
+  $("btnLeaveRoom").onclick=onlineLeave;
+  if(v&&v.phase==="placement")onlineSubmitPlacement(false);
+  /* Lock the CPU-battle start paths and host-chosen settings. */
+  ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=true;
+  });
+  Array.prototype.forEach.call($("segColor").children,function(b){b.disabled=true});
+  Array.prototype.forEach.call($("segMode").children,function(b){b.disabled=true});
+}
+function onlineSubmitPlacement(force){
+  if(!ONLINE.active||!ONLINE.view||ONLINE.view.phase!=="placement")return;
+  var key=setup.order.join(",")+"/"+setup.jokerRole;
+  if(!force&&ONLINE.lastSubmitted===key)return;
+  ONLINE.lastSubmitted=key;
+  onlineSend({type:"submit_placement",order:setup.order.slice(),
+    jokerRole:setup.jokerRole,avatar:setup.avatar});
+}
+function onlineOnState(view){
+  var prevPhase=ONLINE.view?ONLINE.view.phase:null;
+  ONLINE.view=view;
+  ONLINE.seat=view.seat;
+  if(view.serverNow)ONLINE.clockOffset=view.serverNow-Date.now();
+  if(view.phase==="closed"){
+    ONLINE.closed=true;onlineClearToken();
+    onlineSetStatus(onlineText("部屋は閉じられました。","The room was closed."));
+    if(G&&G.online){/* keep final board visible */}
+    renderOnlinePanel();
+    return;
+  }
+  var me=view.players[view.seat];
+  if(me){
+    setup.color=me.color;setup.colorRandom=false;setup.placeColor=me.color;
+    setup.mode=view.mode;setup.modeRandom=false;
+  }
+  if(view.phase==="waiting"||view.phase==="placement"){
+    if(G&&G.online){G=null;$("battle").style.display="none";
+      document.body.classList.remove("battling");$("setup").style.display=""}
+    renderSetup();
+    onlineSubmitPlacement(false);
+    return;
+  }
+  if(view.phase==="battle"||view.phase==="finished"){
+    onlineBuildBattle(view,prevPhase);
+  }
+}
+function onlinePlayerFrom(view,seat,isYou,prevSelected,prevJokerRoles){
+  var bp=view.battle.players[seat];
+  var rp=view.players[seat];
+  var hand;
+  if(isYou){
+    hand=(bp.hand||[]).map(function(c){
+      var card=Object.assign({},c);
+      if(card.joker&&prevJokerRoles&&prevJokerRoles[card.id])
+        card.jokerRole=prevJokerRoles[card.id];
+      return card;
+    });
+  }else{
+    /* Backs only: owner color is not revealed online. */
+    hand=Array.from({length:bp.handCount},function(){
+      return{owner:"cpu",joker:false,rank:0,suit:"",role:0};
+    });
+  }
+  var placement=view.battle.placements?view.battle.placements[seat]:null;
+  return{key:isYou?"you":"cpu",color:rp.color,
+    order:placement?placement.order.slice():
+      (isYou?setup.order.slice():[1,2,3,4,5,6,7,8,9,10,11,12,13]),
+    jokerRole:placement?placement.jokerRole:(isYou?setup.jokerRole:1),
+    hp:bp.hp,shield:bp.shield,poison:bp.poison,buff:bp.buff,
+    endure:bp.endure,fullGuard:bp.fullGuard,hand:hand,
+    deck:Array.from({length:bp.deckCount||0}),
+    discard:bp.discard||[]};
+}
+function onlineDetailNameSwap(line,actorIsYou){
+  if(actorIsYou)return line;
+  /* Server detail text is actor-perspective. */
+  if(onlineJa())
+    return line.replace(/あなた/g,"\u0001").replace(/相手/g,"あなた").replace(/\u0001/g,"相手");
+  return line.replace(/\bYou\b/g,"\u0001").replace(/\bOpponent\b/g,"You")
+    .replace(/\u0001/g,"Opponent")
+    .replace(/\byour\b/g,"\u0002").replace(/\bopponent's\b/g,"your")
+    .replace(/\u0002/g,"opponent's");
+}
+function onlineBuildBattle(view,prevPhase){
+  var seat=view.seat,oppSeat=1-seat,b=view.battle;
+  var prevSelected=G&&G.online?G.selected:{};
+  var prevJokerRoles={};
+  if(G&&G.online)G.you.hand.forEach(function(c){
+    if(c.joker)prevJokerRoles[c.id]=c.jokerRole;
+  });
+  var you=onlinePlayerFrom(view,seat,true,prevSelected,prevJokerRoles);
+  var cpu=onlinePlayerFrom(view,oppSeat,false,null,null);
+  var over=b.over;
+  var result=!over?null:b.draw?"draw":(b.winner===seat?"win":"lose");
+  var surrendered=b.surrenderedBy===seat;
+  var newG={mode:view.mode,turn:b.turn,over:over,busy:b.current!==seat,
+    selected:{},logCards:[],detail:[],turnHands:{},finalHands:null,
+    you:you,cpu:cpu,
+    shared:Array.from({length:b.sharedDeckCount||0}),
+    sharedDiscard:b.sharedDiscard||[],
+    result:result,surrendered:surrendered,debugHand:false,
+    endModalShown:ONLINE.endModalShownFor===view.code+"-"+b.turn+"-"+(over?"over":""),
+    endModalPending:false,endDeckSaved:G&&G.online?G.endDeckSaved:{you:false,cpu:false},
+    online:true};
+  newG.current=b.current===seat?you:cpu;
+  newG.first=b.first===seat?you:cpu;
+  /* Preserve selection across state updates on my turn. */
+  if(!over&&b.current===seat){
+    you.hand.forEach(function(c){if(prevSelected[c.id])newG.selected[c.id]=true});
+  }
+  if(over&&b.finalHands){
+    newG.finalHands={you:b.finalHands[seat],cpu:b.finalHands[oppSeat]};
+  }
+  G=newG;
+  onlineBuildLog(view);
+  $("setup").style.display="none";
+  $("battle").style.display="flex";
+  document.body.classList.add("battling");
+  renderBattle();
+  onlineUpdateBattleBar();
+  /* Sound for a newly arrived play. */
+  var logLen=b.log.length;
+  if(logLen>ONLINE.lastLogLen&&prevPhase==="battle"){
+    var last=b.log[logLen-1];
+    if(last&&last.kind==="play"&&last.actor!==seat)playSfx("play");
+    if(over)playSfx(result==="win"?"win":result==="lose"?"lose":"draw");
+  }
+  ONLINE.lastLogLen=logLen;
+}
+function onlineBuildLog(view){
+  var seat=view.seat,b=view.battle;
+  b.log.forEach(function(e){
+    if(e.kind==="sys"){
+      var firstP=e.first===seat?G.you:G.cpu;
+      var modeName=view.mode==="mix"?t("mix"):t("sep");
+      addDetail(1,onlineJa()?"対戦開始（"+modeName+"）":"Battle start ("+modeName+")");
+      addDetail(1,(onlineJa()?"先行 ":"First ")+
+        (e.first===seat?t("you"):opponentName())+
+        (onlineJa()?"　・　後攻 ":" / Second ")+
+        (e.first===seat?opponentName():t("you"))+
+        (onlineJa()?"（⬆️強化+4・✊耐える）":" (⬆️Buff +4, ✊Endure)"));
+      addLogCard("sys",1,"",
+        '<span class="pill start">'+t("startPill")+'</span><span class="pill mode">'+modeName+"</span>"+
+        '<span class="pill first'+(firstP.color==="black"?" blackside":"")+'">'+
+        (onlineJa()?"先行：":"First: ")+
+        (e.first===seat?setup.avatar+" "+t("you"):opponentAvatar()+" "+opponentName())+
+        "</span>","","");
+      return;
+    }
+    var actorIsYou=e.actor===seat;
+    var actorP=actorIsYou?G.you:G.cpu;
+    var foeP=actorIsYou?G.cpu:G.you;
+    var actorName=actorIsYou?t("you"):opponentName();
+    var foeName=actorIsYou?opponentName():t("you");
+    addDetail(e.turn,"▶ "+actorName+(onlineJa()?"のターン":" turn"));
+    if(e.kind==="poison"){
+      addDetail(e.turn,"☠️"+(onlineJa()?"毒":"Poison ")+"-"+e.amount+"："+actorName+
+        " HP "+e.hpBefore+"→"+e.hpAfter+
+        (e.hp1Saved?(onlineJa()?"（HP1残り）":" (HP left at 1)"):"")+
+        (onlineJa()?"（毒 ":" (poison ")+e.poisonBefore+"→"+e.poisonAfter+
+        (onlineJa()?"）":")"));
+      addLogCard(actorP.key,e.turn,actorName,"",
+        '<div class="effline c-poison"><span class="bdpill">☠️-'+e.amount+"</span> "+
+          esc(actorName)+" HP "+e.hpBefore+"→"+e.hpAfter+
+          "　☠️-"+e.poisonBefore+"→-"+e.poisonAfter+"</div>","");
+      return;
+    }
+    if(e.kind==="surrender"){
+      var why=e.reason==="disconnect"
+        ?onlineText("（切断）"," (disconnected)"):"";
+      addDetail(e.turn,actorName+" "+t("surrendered")+why);
+      addLogCard(actorP.key,e.turn,actorName,
+        '<span class="pill pass">🏳️ '+t("surrendered")+why+"</span>","","",true);
+      return;
+    }
+    /* play */
+    var cards=e.cards;
+    var resolved={combo:e.combo,buffUsed:e.buffUsed,jokerCoef:e.jokerCoef,
+      entries:e.entries.map(function(en){
+        return Object.assign({},en,{card:cards[en.cardIndex]});
+      })};
+    var comboLabel=cards.length===0?t("passLog"):
+      (e.combo.cap>0?comboPartsLabel(e.combo):t("noCombo"));
+    addDetail(e.turn,actorName+(onlineJa()?"：":" — ")+comboLabel+
+      (cards.length?"　"+cards.map(cardShort).join(" "):"")+
+      (e.timeout?onlineText("（時間切れ）"," (time out)"):""));
+    if(cards.length)addDetail(e.turn,actorName+" "+t("totalLabel")+
+      (onlineJa()?"：":": ")+totalsText(resolved));
+    (e.detail[lang]||[]).forEach(function(line){
+      addDetail(e.turn,actorName+" "+onlineDetailNameSwap(line,actorIsYou));
+    });
+    var cardPills=cards.map(function(c){
+      if(c.joker)return '<span class="cardpill">🃏'+roleIcon(jokerRoleById(c.jokerRole))+"</span>";
+      return '<span class="cardpill"><span class="'+suitClass(c.suit)+'">'+
+        rankLabel(c.rank)+c.suit+"</span>"+roleIcon(roleById(c.role))+"</span>";
+    }).join("");
+    var disp=totalsDisplay(resolved,{forLog:true,
+      foeName:foeName,foeHpBefore:e.before.foe.hp,foeHpAfter:e.after.foe.hp,
+      actorName:actorName,actorHpBefore:e.before.actor.hp,actorHpAfter:e.after.actor.hp,
+      foeShieldBefore:e.before.foe.shield,foeShieldAfter:e.after.foe.shield,
+      shieldBefore:e.before.actor.shield,shieldAfter:e.after.actor.shield,
+      poisonBefore:e.before.foe.poison,poisonAfter:e.after.foe.poison,
+      buffBefore:e.before.actor.buff,buffAfter:e.after.actor.buff,buffUsed:e.buffUsed,
+      cureBefore:e.before.actor.poison,cureAfter:e.after.actor.poison,
+      healed:e.sum.healed,selfDealt:e.sum.selfDealt});
+    var head=cards.length===0
+      ?'<span class="pill pass">'+t("passLog")+"</span>"
+      :cardPills+comboPillsHTML(resolved)+disp.headPills;
+    if(e.timeout)head+='<span class="pill tot">'+onlineText("時間切れ","Time out")+"</span>";
+    var body=disp.big+
+      (disp.pills?'<div class="totals">'+disp.pills+"</div>":"")+
+      disp.hpLine+
+      (e.sum.blocked>0||e.sum.hp1Saved||e.sum.selfHp1Saved?'<div class="totals">'+
+        (e.sum.blocked>0?'<span class="pill tot">'+t("fullBlocked")+"</span>":"")+
+        (e.sum.hp1Saved?'<span class="pill tot">'+(e.turn===1?t("hp1First"):t("hp1"))+"</span>":"")+
+        (e.sum.selfHp1Saved?'<span class="pill tot">'+t("hp1Self")+"</span>":"")+"</div>":"");
+    addLogCard(actorP.key,e.turn,actorName,head,body,"",true);
+    var statSeg=function(name,before,after){
+      var parts=[];
+      if(before.hp!==after.hp)parts.push("HP"+before.hp+"→"+Math.max(0,after.hp));
+      if(before.shield!==after.shield)parts.push("🛡️"+before.shield+"→"+after.shield);
+      if(before.poison!==after.poison)parts.push("☠️"+before.poison+"→"+after.poison);
+      if(before.buff!==after.buff)parts.push("⬆️"+before.buff+"→"+after.buff);
+      return parts.length?name+" "+parts.join("・"):"";
+    };
+    var segs=[statSeg(actorName,e.before.actor,e.after.actor),
+              statSeg(foeName,e.before.foe,e.after.foe)].filter(Boolean);
+    if(segs.length)addDetail(e.turn,(onlineJa()?"結果：":"Result: ")+segs.join("　／　"));
+  });
+  if(b.over){
+    var msg=b.draw?t("drawGame"):
+      b.winner===seat?t("win"):opponentName()+(onlineJa()?"の勝ち…":" wins…");
+    addDetail(b.turn,msg);
+  }
+}
+function onlineUpdateBattleBar(){
+  var bar=$("onlineBattleBar");
+  if(!bar)return;
+  var v=ONLINE.view;
+  if(!ONLINE.active||!v||(v.phase!=="battle"&&v.phase!=="finished")){
+    bar.style.display="none";return;
+  }
+  bar.style.display="";
+  var opp=v.players[1-ONLINE.seat];
+  var parts=[onlineText("部屋 ","Room ")+ONLINE.code];
+  if(opp&&!opp.connected){
+    var left=opp.disconnectDeadline?
+      Math.max(0,Math.ceil((opp.disconnectDeadline-(Date.now()+ONLINE.clockOffset))/1000)):null;
+    parts.push(onlineText("相手が切断中","Opponent disconnected")+
+      (left!==null?onlineText("（あと"+left+"秒で不戦勝）",
+        " (forfeit in "+left+"s)"):""));
+  }
+  if(!ONLINE.ws)parts.push(onlineText("再接続中…","Reconnecting…"));
+  bar.textContent=parts.join("　");
+}
+function onlinePlay(sel,revivePicks){
+  var jokerRoles={};
+  sel.forEach(function(c){if(c.joker)jokerRoles[c.id]=c.jokerRole});
+  onlineSend({type:"play_cards",
+    cardIds:sel.map(function(c){return c.id}),
+    jokerRoles:jokerRoles,
+    revivePickIds:(revivePicks||[]).map(function(c){return c.id})});
+  G.selected={};
+  G.busy=true;
+  renderBattle();
+}
+function onlineInit(){
+  var code=null;
+  try{code=new URL(location.href).searchParams.get("room")}catch(e){}
+  if(code&&/^[A-Za-z0-9]{6}$/.test(code))onlineJoinRoom(code.toUpperCase());
+  setInterval(function(){
+    if(!ONLINE.active)return;
+    onlineUpdateBattleBar();
+    var v=ONLINE.view;
+    if(v&&v.phase==="battle"&&G&&G.online&&!G.over){
+      var label=$("turnLabel");
+      var secs=null;
+      if(v.turnDeadline)secs=Math.max(0,Math.ceil((v.turnDeadline-(Date.now()+ONLINE.clockOffset))/1000));
+      else if(v.turnRemainingMs!==null&&v.turnRemainingMs!==undefined)
+        secs=Math.ceil(v.turnRemainingMs/1000);
+      if(label&&secs!==null)
+        label.textContent=turnLabelText(G.turn)+" ⏱"+secs;
+    }
+  },250);
+}
+
 if(typeof document!=="undefined"&&document.getElementById("setup"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={components:components,jokerComponents:jokerComponents,combo:combo,validPlay:validPlay,canJoinSelection:canJoinSelection,canCompleteWith:canCompleteWith,
