@@ -7,16 +7,25 @@ import {
   validPlay, setG, setSeed, resetCardSeq, shuffleArr,
 } from "../src/game.js";
 
+const ORDER_A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const ORDER_B = [...ORDER_A].reverse();
+
 test("queue pairs two waiting players and cleans up stale entries", () => {
   const q = new QueueCore(1_000);
-  assert.deepEqual(q.join("a", "🎩"), { waiting: true, position: 1 });
-  // Re-join refreshes instead of duplicating.
-  assert.deepEqual(q.join("a", "🎩"), { waiting: true, position: 1 });
+  assert.deepEqual(q.join("a", "🎩", { order: ORDER_A, jokerRole: 3 }),
+    { waiting: true, position: 1 });
+  // Re-join refreshes instead of duplicating; placement can update.
+  assert.deepEqual(q.join("a", "🎩", { order: ORDER_A, jokerRole: 3 }),
+    { waiting: true, position: 1 });
   assert.equal(q.size, 1);
-  const r = q.join("b", "🦊");
+  assert.equal(q.updatePlacement("a", { order: ORDER_B, jokerRole: 5 }), true);
+  assert.equal(q.updatePlacement("a", { order: [1, 1], jokerRole: 5 }), false);
+  const r = q.join("b", "🦊", { order: ORDER_A, jokerRole: 7 });
   assert.equal(r.matched.length, 2);
   assert.equal(r.matched[0].id, "a");
   assert.equal(r.matched[1].id, "b");
+  assert.deepEqual(r.matched[0].placement, { order: ORDER_B, jokerRole: 5 });
+  assert.deepEqual(r.matched[1].placement, { order: ORDER_A, jokerRole: 7 });
   assert.equal(q.size, 0);
   // Cancel and TTL prune.
   q.join("c", "🙂");
@@ -29,7 +38,36 @@ test("queue pairs two waiting players and cleans up stale entries", () => {
   assert.equal(q.size, 0);
 });
 
-const ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const ORDER = ORDER_A;
+
+test("auto-match room starts battle immediately, no placement phase", () => {
+  const now = 9_000_000;
+  const room = RoomCore.create(
+    { code: "AUTO42", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0", order: ORDER_A, jokerRole: 3 }, now);
+  assert.equal(room.state.phase, "waiting");
+  const r = room.join(
+    { avatar: "🦊", tokenHash: "h1", order: ORDER_B, jokerRole: 5,
+      autoStart: true });
+  assert.equal(r.seat, 1);
+  assert.equal(room.state.phase, "battle");
+  const b = room.state.battle;
+  assert.ok(b && !b.over);
+  // First player drew at turn start (5), second has buff+4/endure.
+  const first = room.state.firstSeat;
+  assert.equal(b.players[first].hand.length, 5);
+  assert.equal(b.players[1 - first].hand.length, 4);
+  assert.equal(b.players[1 - first].buff, 4);
+  assert.equal(b.players[1 - first].endure, true);
+  assert.deepEqual(room.state.players[0].order, ORDER_A);
+  assert.deepEqual(room.state.players[1].order, ORDER_B);
+  // Room-code flow is unchanged: no autoStart -> placement phase.
+  const room2 = RoomCore.create(
+    { code: "ROOM42", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0" }, now);
+  room2.join({ avatar: "🦊", tokenHash: "h1" });
+  assert.equal(room2.state.phase, "placement");
+});
 function keyOf(c) {
   return (c.owner === "p1" ? 100 : 0) +
     (c.joker ? 4 : { "♥": 0, "♦": 1, "♠": 2, "♣": 3 }[c.suit]) * 14 +

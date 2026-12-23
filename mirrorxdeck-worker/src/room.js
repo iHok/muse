@@ -44,7 +44,7 @@ export class RoomCore {
     this.s = state || null;
     this.now = now;
   }
-  static create({ code, mode, hostColor, avatar, tokenHash }, now = Date.now()) {
+  static create({ code, mode, hostColor, avatar, tokenHash, order, jokerRole }, now = Date.now()) {
     const room = new RoomCore(null, now);
     room.s = {
       code, mode: mode === "sep" ? "sep" : "mix",
@@ -53,7 +53,9 @@ export class RoomCore {
       players: [
         { tokenHash, color: hostColor === "black" ? "black" : "red",
           avatar: cleanAvatar(avatar), ready: false, rematch: false,
-          order: null, jokerRole: 1, connected: false, disconnectedAt: null },
+          order: validOrder(order) ? order.slice() : null,
+          jokerRole: Number.isInteger(jokerRole) && jokerRole >= 1 && jokerRole <= 13 ? jokerRole : 1,
+          connected: false, disconnectedAt: null },
         null,
       ],
       battle: null, firstSeat: null, nextFirstSeat: null,
@@ -65,17 +67,23 @@ export class RoomCore {
   }
   get state() { return this.s; }
 
-  join({ avatar, tokenHash }) {
+  join({ avatar, tokenHash, order, jokerRole, autoStart }) {
     if (!this.s || this.s.phase === "closed") return { error: "room_closed" };
     if (this.s.players[1]) return { error: "room_full" };
     const host = this.s.players[0];
     this.s.players[1] = {
       tokenHash, color: host.color === "red" ? "black" : "red",
       avatar: cleanAvatar(avatar), ready: false, rematch: false,
-      order: null, jokerRole: 1, connected: false, disconnectedAt: null,
+      order: validOrder(order) ? order.slice() : null,
+      jokerRole: Number.isInteger(jokerRole) && jokerRole >= 1 && jokerRole <= 13 ? jokerRole : 1,
+      connected: false, disconnectedAt: null,
     };
     this.s.phase = "placement";
     this.s.phaseAt = this.now;
+    // Auto-matching: both placements arrived with the queue join,
+    // so skip the placement/ready phase and start at once.
+    if (autoStart && this.s.players.every((x) => x && x.order))
+      this.startBattle();
     this.bump();
     return { seat: 1 };
   }

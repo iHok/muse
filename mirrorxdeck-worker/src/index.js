@@ -242,7 +242,8 @@ export class Room {
 
 // Random matchmaking: one Queue Durable Object holds the waiting
 // list. Two waiting players get a fresh room (mixed deck, random
-// colors, random first player) and each receives code/seat/token.
+// colors, random first player; placements submitted at queue join
+// start the battle immediately) and each receives code/seat/token.
 export class Queue {
   constructor(ctx, env) {
     this.ctx = ctx;
@@ -265,11 +266,13 @@ export class Queue {
         const msg = JSON.parse(event.data);
         this.core.now = Date.now();
         if (msg.type === "join") {
-          const r = this.core.join(id, msg.avatar);
+          const r = this.core.join(id, msg.avatar, msg);
           if (r.matched) await this.createMatch(r.matched);
           else server.send(JSON.stringify(
             { type: "waiting", position: r.position }));
           await this.armAlarm();
+        } else if (msg.type === "placement") {
+          this.core.updatePlacement(id, msg);
         } else if (msg.type === "cancel") {
           this.core.cancel(id);
           try { server.close(4000, "cancelled"); } catch {}
@@ -314,6 +317,8 @@ export class Queue {
         body: JSON.stringify({
           code, mode: "mix", hostColor,
           avatar: a.avatar, tokenHash: await hashToken(tokens[0]),
+          order: a.placement && a.placement.order,
+          jokerRole: a.placement && a.placement.jokerRole,
         }),
       });
       if (init.status === 409) continue;
@@ -322,6 +327,9 @@ export class Queue {
         method: "POST",
         body: JSON.stringify({
           avatar: b.avatar, tokenHash: await hashToken(tokens[1]),
+          order: b.placement && b.placement.order,
+          jokerRole: b.placement && b.placement.jokerRole,
+          autoStart: true,
         }),
       });
       if (join.status !== 200) break;

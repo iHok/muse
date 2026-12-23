@@ -647,6 +647,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   h1 .titleicon{font-size:18px}
   .subtitle{font-size:12.5px;margin-bottom:12px}
   .langbtn{font-size:12.5px;padding:5px 14px}
+  .sharebtn{font-size:12.5px;padding:5px 14px}
   .quickbtn{padding:13px;font-size:16px;border-radius:11px}
   .quickhint{font-size:11.5px;margin:6px 2px 0}
   .seg button{min-height:50px}
@@ -747,11 +748,12 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .slot .effrow{min-width:0}
   .slot.joker .jokertap{display:inline-block;margin:0 0 0 18px;font-size:11px}
 }
-.sharebtn{background:#000;color:#fff;border:1px solid #444;border-radius:9px;padding:10px 12px;font-size:14.5px;font-weight:900}
-.tutorialbar{background:rgba(246,196,83,.96);color:#3a2c05;border:1px solid #c79a2e;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;margin:6px 0;display:flex;gap:8px;align-items:center}
+.sharebtn{background:#000;color:#fff;border:1px solid #444;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:900;flex:none;margin-top:1px}
+.tutorialbar{background:rgba(43,94,167,.97);color:#fff;border:1px solid #7db3e8;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;margin:6px 0 0;display:flex;gap:8px;align-items:center;flex:none}
 .tutorialbar .ttext{flex:1}
-.tutorialbar button{background:#fff8e6;border:1px solid #c79a2e;border-radius:7px;padding:5px 10px;font-weight:800;color:#3a2c05}
-.replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;color:var(--gold);margin-bottom:6px;display:flex;gap:6px;align-items:center;justify-content:center}
+.tutorialbar button{background:#eaf3ff;border:1px solid #7db3e8;border-radius:7px;padding:5px 10px;font-weight:800;color:#173a63}
+.replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;color:var(--gold);margin-bottom:6px;display:flex;gap:6px;align-items:center;justify-content:flex-start}
+.replaybar #btnReplayShare{margin-left:auto;background:#000;color:#fff;border-color:#444}
 .replaybar button{background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-weight:800}
 .replaybar button:disabled{opacity:.4}
 .onlinebar{background:rgba(10,33,25,.7);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--gold);margin-bottom:6px}
@@ -767,6 +769,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
     </div>
     <div class="topbtns">
       <button class="langbtn" id="btnDebugSetup" style="display:none" title="デバッグ">🛠</button>
+      <button class="sharebtn" id="btnShareX" title="X">𝕏</button>
       <button class="langbtn" id="btnLang">English</button>
     </div>
   </div>
@@ -774,7 +777,6 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   <div class="quickrow">
     <button class="quickbtn" id="btnPlaceStart"></button>
     <button class="quickbtn" id="btnQuick"></button>
-    <button class="sharebtn" id="btnShareX" title="X">𝕏</button>
   </div>
   <p class="quickhint" id="quickHint"></p>
   <section class="box" id="onlinePanel">
@@ -905,7 +907,6 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 <div id="battle">
   <div class="onlinebar" id="onlineBattleBar" style="display:none"></div>
   <div class="replaybar" id="replayBar" style="display:none"></div>
-  <div class="tutorialbar" id="tutorialBar" style="display:none"></div>
   <div class="status" id="cpuStatus"></div>
   <div class="centerpanel">
     <div class="turnrow">
@@ -927,6 +928,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
     <button class="btn primary" id="btnPlay"></button>
     <button class="btn" id="btnDeselect"></button>
   </div>
+  <div class="tutorialbar" id="tutorialBar" style="display:none"></div>
 </div>
 
 <div class="modalbg" id="modalBg">
@@ -4444,9 +4446,8 @@ function openEndModal(){
   G.endModalShown=true;
   if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){
     ONLINE.endModalShownFor=ONLINE.code+"-"+G.turn+"-over";
-    var omsg=G.surrendered?t("surrendered")+"　"+t("lose"):
-      G.result==="win"?t("win"):G.result==="draw"?t("drawGame"):
-      opponentName()+(lang==="ja"?"の勝ち…":" wins…");
+    var omsg=G.surrendered?t("surrendered")+"　"+loseText():
+      G.result==="win"?t("win"):G.result==="draw"?t("drawGame"):loseText();
     var v=ONLINE.view;
     var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
     var myRematch=v&&v.players[ONLINE.seat]&&v.players[ONLINE.seat].rematch;
@@ -4690,7 +4691,7 @@ function detailLineClass(line){
   if(/対戦開始|Battle start|先行 |First |▶/.test(line))return "sys";
   if(/：.*　| — /.test(line)&&/ストレート|フラッシュ|Straight|Flush/.test(line))return "sf";
   if(/：.*　| — /.test(line)&&/ペア|カード|フルハウス|役なし|パス|Pair|Kind|House|No Combo|Pass/.test(line))return "combo";
-  if(/あなたの勝ち|CPUの勝ち|引き分け|You win|CPU wins|降参|Surrendered/.test(line))return "result";
+  if(/あなたの勝ち|CPUの勝ち|相手の勝ち|引き分け|You win|CPU wins|Opponent wins|降参|Surrendered/.test(line))return "result";
   if(/に適用|applied to/.test(line))return "buff";
   if(/毒消し|Cure /.test(line))return "cure";
   if(/☠️毒|☠️Poison/.test(line))return "poison";
@@ -4789,8 +4790,8 @@ function placementText(p){
 /* Plain-text log shared by download and copy; only the timestamp
    label differs. */
 function logText(now,copied){
-  var result=G.over?(G.surrendered?t("surrendered")+" / "+t("lose"):
-    G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame")):"-";
+  var result=G.over?(G.surrendered?t("surrendered")+" / "+loseText():
+    G.result==="win"?t("win"):G.result==="lose"?loseText():t("drawGame")):"-";
   return (lang==="ja"?"ミラクデク 対戦ログ":"MirrorXDeck battle log")+"\n"+
     (copied?(lang==="ja"?"コピー日時：":"Copied: "):(lang==="ja"?"ダウンロード日時：":"Downloaded: "))+
     now.toLocaleString(lang==="ja"?"ja-JP":"en-US")+"\n"+
@@ -4799,7 +4800,7 @@ function logText(now,copied){
     (lang==="ja"?"結果：":"Result: ")+result+"\n"+
     (lang==="ja"?"最終ターン：":"Final turn: ")+G.turn+"\n\n"+
     (lang==="ja"?"あなたの配置：":"Your placement:")+"\n"+placementText(G.you)+"\n"+
-    (G.over?"\n"+(lang==="ja"?"CPUの配置：":"CPU placement:")+"\n"+placementText(G.cpu)+"\n":"")+
+    (G.over?"\n"+(G.online?(lang==="ja"?"相手の配置：":"Opponent placement:"):(lang==="ja"?"CPUの配置：":"CPU placement:"))+"\n"+placementText(G.cpu)+"\n":"")+
     "\n"+(lang==="ja"?"ログ：":"Log:")+"\n"+detailLogLines().join("\n")+"\n";
 }
 function downloadLog(){
@@ -5514,10 +5515,9 @@ function init(){
   $("btnShareX").onclick=function(){
     var url="https://mirrorxdeck.pages.dev/?start=mix";
     var text=lang==="ja"
-      ?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム『ミラクデク』"
-      :"MirrorXDeck — a card battle game mixing poker combos and character effects";
-    window.open("https://twitter.com/intent/tweet?text="+
-      encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank");
+      ?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム『#ミラクデク』"
+      :"#MirrorXDeck — a card battle game mixing poker combos and character effects";
+    shareOnX(text,url);
   };
   renderSetup();
   var params=null;
@@ -5542,6 +5542,10 @@ function init(){
       startBattle(false);
     }
   }
+}
+function shareOnX(text,url){
+  window.open("https://twitter.com/intent/tweet?text="+
+    encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank");
 }
 function alert2(msg){
   openModal("<p>"+esc(msg)+'</p><div class="btnrow"><button class="btn" id="alertClose">'+t("close")+"</button></div>");
@@ -5704,7 +5708,18 @@ function renderReplayBar(){
     '<button id="btnReplayPrev"'+(REPLAY.step<=0?" disabled":"")+">◀</button>"+
     '<button id="btnReplayNext"'+
       (REPLAY.step>=REPLAY.snapshots.length-1?" disabled":"")+">▶</button>"+
+    '<button id="btnReplayShare" title="'+(ja?"Xにシェア":"Share on X")+'">𝕏</button>'+
     '<button id="btnReplayExit">'+(ja?"配置に戻る":"Back to setup")+"</button>";
+  $("btnReplayShare").onclick=function(){
+    var win=window.open("about:blank","_blank");
+    replayEncode(REPLAY.data).then(function(enc){
+      var url="https://mirrorxdeck.pages.dev/?replay="+enc;
+      var text=ja?"『#ミラクデク』 リプレイ":"#MirrorXDeck Replay";
+      var share="https://twitter.com/intent/tweet?text="+
+        encodeURIComponent(text)+"&url="+encodeURIComponent(url);
+      if(win)win.location.href=share;else window.open(share,"_blank");
+    });
+  };
   $("btnReplayPrev").onclick=function(){replayShow(REPLAY.step-1)};
   $("btnReplayNext").onclick=function(){replayShow(REPLAY.step+1)};
   $("btnReplayExit").onclick=function(){
@@ -5778,8 +5793,19 @@ function renderTutorial(){
 
 /* ================= matchmaking queue =================
    While queueing the player may play CPU battles; on a match an
-   interrupt shows and moves to online placement after ~3s. */
-var QUEUE={active:false,ws:null,matched:null,moveTimer:null,reconnectTimer:null,statusText:""};
+   interrupt shows and moves to the battle after ~3s. The current
+   placement is submitted with the queue join (and kept updated
+   while waiting), so a match starts immediately. */
+var QUEUE={active:false,ws:null,matched:null,moveTimer:null,reconnectTimer:null,statusText:"",sentPlacement:""};
+function queuePlacementKey(){return setup.order.join(",")+"/"+setup.jokerRole}
+function queueSendPlacement(){
+  if(!QUEUE.active||!QUEUE.ws||QUEUE.ws.readyState!==1)return;
+  var key=queuePlacementKey();
+  if(QUEUE.sentPlacement===key)return;
+  QUEUE.sentPlacement=key;
+  QUEUE.ws.send(JSON.stringify({type:"placement",
+    order:setup.order.slice(),jokerRole:setup.jokerRole}));
+}
 function queueStatus(text){
   QUEUE.statusText=text||"";
   var el=$("queueStatus");
@@ -5798,7 +5824,9 @@ function queueConnect(){
   catch(e){queueScheduleReconnect();return}
   QUEUE.ws=ws;
   ws.onopen=function(){
-    ws.send(JSON.stringify({type:"join",avatar:setup.avatar}));
+    QUEUE.sentPlacement=queuePlacementKey();
+    ws.send(JSON.stringify({type:"join",avatar:setup.avatar,
+      order:setup.order.slice(),jokerRole:setup.jokerRole}));
     QUEUE.pingTimer=setInterval(function(){
       if(QUEUE.ws===ws&&ws.readyState===1)
         ws.send(JSON.stringify({type:"ping"}));
@@ -5809,8 +5837,8 @@ function queueConnect(){
     try{msg=JSON.parse(ev.data)}catch(e){return}
     if(msg.type==="waiting"){
       queueStatus(onlineText(
-        "順番待ち中…（"+(msg.position||1)+"番目）CPU対戦をしながら待てます。",
-        "In queue (position "+(msg.position||1)+"). You can play the CPU while waiting."));
+        "相手を探しています…（"+(msg.position||1)+"番目）CPU対戦をしながら待てます。見つかったら今の配置で即開始します。",
+        "Searching for an opponent (position "+(msg.position||1)+"). You can play the CPU while waiting; the battle starts at once with your current placement."));
     }else if(msg.type==="matched"){
       QUEUE.matched=msg;
       queueOnMatched(msg);
@@ -5833,7 +5861,7 @@ function queueScheduleReconnect(){
   },2000);
 }
 function queueCancel(){
-  QUEUE.active=false;QUEUE.matched=null;
+  QUEUE.active=false;QUEUE.matched=null;QUEUE.sentPlacement="";
   if(QUEUE.moveTimer){clearTimeout(QUEUE.moveTimer);QUEUE.moveTimer=null}
   if(QUEUE.reconnectTimer){clearTimeout(QUEUE.reconnectTimer);QUEUE.reconnectTimer=null}
   if(QUEUE.ws){
@@ -5877,6 +5905,10 @@ var ONLINE={active:false,code:null,seat:null,token:null,ws:null,view:null,
 function onlineJa(){return lang==="ja"}
 function onlineText(ja,en){return onlineJa()?ja:en}
 function opponentName(){return onlineText("相手","Opponent")}
+function loseText(){
+  return (typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online)
+    ?opponentName()+(lang==="ja"?"の勝ち…":" wins…"):t("lose");
+}
 function opponentAvatar(){
   var v=ONLINE.view;
   if(v&&v.players[1-ONLINE.seat])return v.players[1-ONLINE.seat].avatar||"🙂";
@@ -6053,13 +6085,10 @@ function renderOnlinePanel(){
       '<div class="btnrow" style="margin-top:0">'+
       (QUEUE.active
         ?'<button class="btn big" id="btnQueueCancel">'+
-          onlineText("順番待ちをやめる","Cancel queue")+"</button>"
-        :'<button class="btn big" id="btnQueueJoin">'+
-          onlineText("🎲 順番待ちで対戦","🎲 Random match")+"</button>")+
+          onlineText("自動マッチングをやめる","Cancel auto match")+"</button>"
+        :'<button class="btn primary big" id="btnQueueJoin">'+
+          onlineText("⚡ 自動マッチング（混合）","⚡ Auto match (Mixed)")+"</button>")+
       "</div>"+
-      '<p class="hint">'+onlineText(
-        "順番待ちは混合山札・色ランダム・先手ランダムです。待っている間、CPU対戦ができます。",
-        "Random match: mixed deck, random colors, random first player. You can play the CPU while waiting.")+"</p>"+
       '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>";
     ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
       var b=$(id);if(b)b.disabled=false;
@@ -6070,6 +6099,7 @@ function renderOnlinePanel(){
     $("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
     if($("btnQueueJoin"))$("btnQueueJoin").onclick=queueJoin;
     if($("btnQueueCancel"))$("btnQueueCancel").onclick=queueCancel;
+    if(QUEUE.active)queueSendPlacement();
     return;
   }
   var opp=v?v.players[1-ONLINE.seat]:null;
@@ -6108,12 +6138,20 @@ function renderOnlinePanel(){
     "</p>"+
     '<p class="hint">'+esc(phaseText)+"</p>"+
     '<div class="btnrow" style="margin-top:0">'+readyBtn+
+      ((!v||v.phase==="waiting")
+        ?'<button class="btn big" id="btnRecruitX">'+onlineText("𝕏で対戦募集","𝕏 Recruit opponent")+"</button>":"")+
       '<button class="btn big" id="btnCopyInvite">'+onlineText("招待URLをコピー","Copy invite URL")+"</button>"+
       '<button class="btn big" id="btnLeaveRoom">'+onlineText("部屋を出る","Leave room")+"</button></div>"+
     '<p class="hint" id="onlineStatus"></p>';
   if($("btnOnlineReady"))$("btnOnlineReady").onclick=function(){
     if(me&&me.ready)onlineSend({type:"unready"});
     else{onlineSubmitPlacement(true);onlineSend({type:"ready"})}
+  };
+  if($("btnRecruitX"))$("btnRecruitX").onclick=function(){
+    var text=onlineJa()
+      ?"対戦相手募集中！『#ミラクデク』で対戦しませんか？部屋コード："+ONLINE.code
+      :"Looking for an opponent! Play #MirrorXDeck with me — room code: "+ONLINE.code;
+    shareOnX(text,onlineInviteURL());
   };
   $("btnCopyInvite").onclick=function(){
     var url=onlineInviteURL();
