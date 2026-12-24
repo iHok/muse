@@ -6,6 +6,7 @@
 //   GET  /health
 import { RoomCore } from "./room.js";
 import { QueueCore } from "./queue.js";
+import { OG_JPG_B64 } from "./og.js";
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
 const ALLOWED_ORIGINS = [
@@ -64,6 +65,10 @@ export default {
     if (req.method === "OPTIONS")
       return new Response(null, { status: 204, headers: corsHeaders(req) });
     if (url.pathname === "/health") return json(req, { ok: true });
+    if (url.pathname === "/og.jpg") {
+      const bin = Uint8Array.from(atob(OG_JPG_B64), c => c.charCodeAt(0));
+      return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" } });
+    }
 
     if (url.pathname === "/queue/ws") {
       const origin = req.headers.get("Origin") || "";
