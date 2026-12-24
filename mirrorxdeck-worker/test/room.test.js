@@ -219,3 +219,72 @@ test("full random games complete in both modes", async () => {
     assert.equal(room.state.phase, "finished", mode + " turns=" + turns);
   }
 });
+
+test("rematch shuffle vote: mixed same/shuffle placements", () => {
+  const { room } = makeRoom();
+  startBattle(room);
+  const order0 = room.state.players[0].order.slice();
+  const order1 = room.state.players[1].order.slice();
+  const cur = room.state.battle.current;
+  room.handle(cur, { type: "surrender" });
+  assert.equal(room.state.phase, "finished");
+  // Seat 0 keeps the same deck, seat 1 shuffles.
+  room.handle(0, { type: "rematch" });
+  assert.equal(room.state.players[0].rematch, "same");
+  assert.equal(room.viewFor(1).players[0].rematch, "same");
+  room.handle(1, { type: "rematch", shuffle: true });
+  assert.equal(room.state.phase, "placement");
+  assert.deepEqual(room.state.players[0].order, order0); // unchanged
+  const shuffled = room.state.players[1].order;
+  assert.deepEqual([...shuffled].sort((a, b) => a - b), ORDER); // valid permutation
+  assert.ok(room.state.players[1].jokerRole >= 1 &&
+            room.state.players[1].jokerRole <= 13);
+  // Each client sees only its own placement for adoption.
+  assert.deepEqual(room.viewFor(1).ownPlacement.order, shuffled);
+  assert.deepEqual(room.viewFor(0).ownPlacement.order, order0);
+  // Both ready -> battle with the chosen placements.
+  room.handle(0, { type: "ready" });
+  room.handle(1, { type: "ready" });
+  assert.equal(room.state.phase, "battle");
+  assert.deepEqual(room.state.battle.replay.o[0], order0);
+  assert.deepEqual(room.state.battle.replay.o[1], shuffled);
+  void order1;
+});
+
+test("host is auto-ready when the opponent joins a room", () => {
+  let now = 2_000_000;
+  const room = RoomCore.create(
+    { code: "XYZ789", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0", order: ORDER, jokerRole: 5 }, now);
+  assert.equal(room.state.phase, "waiting");
+  assert.equal(room.state.players[0].ready, false);
+  room.join({ avatar: "🦊", tokenHash: "h1", order: [...ORDER].reverse(), jokerRole: 2 });
+  assert.equal(room.state.phase, "placement");
+  assert.equal(room.state.players[0].ready, true);  // host auto-ready
+  assert.equal(room.state.players[1].ready, false); // guest still confirms
+  room.handle(1, { type: "ready" });
+  assert.equal(room.state.phase, "battle");
+});
+
+test("host placement edits while waiting apply and lock on join", () => {
+  let now = 3_000_000;
+  const room = RoomCore.create(
+    { code: "EDT123", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0", order: ORDER, jokerRole: 5 }, now);
+  const edited = [...ORDER].reverse();
+  assert.equal(room.handle(0,
+    { type: "submit_placement", order: edited, jokerRole: 9 }).ok, true);
+  assert.deepEqual(room.state.players[0].order, edited);
+  room.join({ avatar: "🦊", tokenHash: "h1", order: ORDER, jokerRole: 2 });
+  assert.equal(room.state.players[0].ready, true);
+  // Locked once ready; guest can still edit before ready.
+  assert.equal(room.handle(0,
+    { type: "submit_placement", order: ORDER, jokerRole: 1 }).error,
+    "already_ready");
+  assert.equal(room.handle(1,
+    { type: "submit_placement", order: edited, jokerRole: 3 }).ok, true);
+  room.handle(1, { type: "ready" });
+  assert.equal(room.state.phase, "battle");
+  assert.deepEqual(room.state.battle.replay.o[0], edited);
+  assert.deepEqual(room.state.battle.replay.o[1], edited);
+});

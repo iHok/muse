@@ -87,6 +87,7 @@ export default {
           body: JSON.stringify({
             code, mode: body.mode, hostColor: body.color,
             avatar: body.avatar, tokenHash: await hashToken(token),
+            order: body.order, jokerRole: body.jokerRole,
           }),
         });
         if (res.status === 200) return json(req, { code, seat: 0, token });
@@ -109,6 +110,7 @@ export default {
           method: "POST",
           body: JSON.stringify({
             avatar: body.avatar, tokenHash: await hashToken(token),
+            order: body.order, jokerRole: body.jokerRole,
           }),
         });
         const data = await res.json().catch(() => ({}));

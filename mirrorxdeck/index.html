@@ -6,6 +6,23 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>ミラクデク</title>
+<meta name="description" content="ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム。好きなキャラを好きな数字に置いて、数値とキャラの役を同時に作ろう。CPU対戦・オンライン対戦対応。 / MirrorXDeck — a card battler combining poker hands with character effects. Place your favorite characters on your favorite numbers and build number and character combos at once. Play vs CPU or online.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ミラクデク MirrorXDeck">
+<meta property="og:title" content="ミラクデク | MirrorXDeck">
+<meta property="og:description" content="ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム。好きなキャラを好きな数字に置いて、数値とキャラの役を同時に作ろう。CPU対戦・オンライン対戦対応。">
+<meta property="og:url" content="https://mirrorxdeck.pages.dev/">
+<meta property="og:image" content="https://mirrorxdeck.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="キャラの描かれたトランプとジョーカー、ミラクデク MirrorXDeck">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MirrorXDeck | ミラクデク">
+<meta name="twitter:description" content="A card battler combining poker hands with character effects. Place your favorite characters on your favorite numbers and build number and character combos at once. Play vs CPU or online.">
+<meta name="twitter:image" content="https://mirrorxdeck.pages.dev/og.jpg">
+<meta name="twitter:image:alt" content="Playing cards with characters and a joker, MirrorXDeck">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :root{
@@ -89,6 +106,12 @@ h1 .titleicon{font-size:15px;line-height:1}
 .quickhint{color:var(--sub);font-size:10.5px;line-height:1.45;margin:4px 2px 2px}
 section.plain{margin:11px 0 0}
 section.plain h2{font-size:13px;margin:0 0 5px}
+.contactbtn{text-decoration:none;font-weight:700}
+.authorfooter{text-align:center;margin:18px 0 8px;font-size:11.5px;color:var(--sub);line-height:1.7}
+.footerlogo{font-size:26px;line-height:1.2;margin-bottom:2px}
+.authorfooter a{color:var(--sub)}
+.endpanel{position:relative;padding-top:14px}
+.endcontact{position:absolute;top:0;right:0;font-size:11.5px;color:var(--sub)}
 .placehintrow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:nowrap}
 .placehintrow .hint{color:var(--gold);font-size:10.5px;margin:0 0 5px}
 .placehintrow .facenote{color:var(--sub);font-size:10px;margin:0 0 5px;white-space:nowrap}
@@ -756,8 +779,11 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .replaybar #btnReplayShare{margin-left:auto;background:#000;color:#fff;border-color:#444}
 .replaybar button{background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-weight:800}
 .replaybar button:disabled{opacity:.4}
+.quickbtn.onlinebtn{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;border-color:#157347}
+.qrwrap{text-align:center;margin:10px 0}
+.qrwrap canvas{background:#fff;border-radius:10px;padding:10px;max-width:100%;height:auto}
 .onlinebar{background:rgba(10,33,25,.7);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--gold);margin-bottom:6px}
-#onlinePanel input{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px;font-size:15px;font-weight:700;letter-spacing:.15em}
+.onlinemodal input{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px;font-size:15px;font-weight:700;letter-spacing:.15em}
 </style>
 </head>
 <body>
@@ -769,20 +795,18 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
     </div>
     <div class="topbtns">
       <button class="langbtn" id="btnDebugSetup" style="display:none" title="デバッグ">🛠</button>
+      <a class="langbtn contactbtn" id="btnContact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer" style="display:none">問合せ</a>
       <button class="sharebtn" id="btnShareX" title="X">𝕏</button>
       <button class="langbtn" id="btnLang">English</button>
     </div>
   </div>
 
   <div class="quickrow">
+    <button class="quickbtn onlinebtn" id="btnOnline" style="display:none"></button>
     <button class="quickbtn" id="btnPlaceStart"></button>
     <button class="quickbtn" id="btnQuick"></button>
   </div>
   <p class="quickhint" id="quickHint"></p>
-  <section class="box" id="onlinePanel">
-    <h2 id="hOnline">🌐 オンライン対戦（部屋コード）</h2>
-    <div id="onlineBody"></div>
-  </section>
 
   <section class="plain setup-color">
     <h2 id="hColor">1. 自分の色</h2>
@@ -902,6 +926,11 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
     <h2 id="hRules">・各種説明</h2>
     <div id="rulesBody"></div>
   </section>
+
+  <footer class="authorfooter" id="authorFooter">
+    <div class="footerlogo" aria-hidden="true">🃏</div>
+    <div>Created by iHok ( <a href="https://x.com/ihokya" target="_blank" rel="noopener noreferrer">𝕏</a> / <a href="https://github.com/iHok" target="_blank" rel="noopener noreferrer">GitHub</a> ) with Muse.</div>
+  </footer>
 </div>
 
 <div id="battle">
@@ -1039,8 +1068,8 @@ function comboName(name){
 var T={
  ja:{subtitle:"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム",color:"1. 自分の色",mode:"2. 山札ルール",settings:"4. 設定変更",avatarLabel:"あなた",sound:"効果音",soundStyleLabel:"効果音の種類",soundOn:"🔊 有り",soundOff:"🔇 無し",music:"音楽",musicStyleLabel:"曲名",musicOn:"🎵 有り",musicOff:"🔇 無し",situation:"状況",sitOn:"オン",sitOff:"オフ",situationLabel:"状況",situationReset:"状況の音楽設定をリセット",situationResetQ:"各状況の音楽設定を初期値に戻し、状況をオフにしますか？",situationResetYes:"リセットする",inst:"音色",instLabel:"音色",tempo:"テンポ",tempoLabel:"テンポ",volume:"音量",cpuEasy:"弱い",cpuNormal:"普通",cpuHard:"強い",sfxVolume:"効果音の音量",musicVolume:"音楽の音量",place:"3. キャラ配置",avatarTitle:"自分の絵文字を選ぶ",
   decks:"保存デッキ",
-  quick:"🔀 シャッフルで開始",
-  placeStart:"⚔️ 配置デッキで開始",selectedStart:"開始",
+  quick:"🔀 シャッフル",
+  placeStart:"⚔️ 配置デッキ",selectedStart:"開始",
   quickHint:"シャッフルは、自分の配置とジョーカーの初期役割をランダムに決めて、そのまま対戦を始めます。色と山札ルールは下の選択を使います。",
   mix:"混合山札",mixSub:"全54枚を混ぜる",
   sep:"別山札",sepSub:"赤27・黒27で別々",random:"ランダム",randomSub:"開始時に決定",
@@ -1076,8 +1105,8 @@ var T={
   reviveTitle:"⚰️ 復活させるカードを選ぶ",reviveSub:"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。"},
  en:{subtitle:"A card battler combining poker with character effects",color:"1. Your color",mode:"2. Deck rule",settings:"4. Settings",avatarLabel:"You",sound:"Sound",soundStyleLabel:"Sound type",soundOn:"🔊 On",soundOff:"🔇 Off",music:"Music",musicStyleLabel:"Song",musicOn:"🎵 On",musicOff:"🔇 Off",situation:"Situation",sitOn:"On",sitOff:"Off",situationLabel:"Situation",situationReset:"Reset situation music settings",situationResetQ:"Reset every situation's music settings to the defaults and turn Situation off?",situationResetYes:"Reset",inst:"Instrument",instLabel:"Instrument",tempo:"Tempo",tempoLabel:"Tempo",volume:"Volume",cpuEasy:"Easy",cpuNormal:"Normal",cpuHard:"Hard",sfxVolume:"Sound volume",musicVolume:"Music volume",place:"3. Character placement",avatarTitle:"Choose your emoji",
   decks:"Saved decks",
-  quick:"🔀 Shuffle & start",
-  placeStart:"⚔️ Start with placement",selectedStart:"Start",
+  quick:"🔀 Shuffle",
+  placeStart:"⚔️ Placement",selectedStart:"Start",
   quickHint:"Shuffle randomizes your placement and the Joker's starting role, then starts the battle. Your color and deck rule selections below are used.",
   mix:"Mixed deck",mixSub:"All 54 cards mixed",
   sep:"Separate decks",sepSub:"27 red / 27 black, separate",random:"Random",randomSub:"Decided at start",
@@ -3494,6 +3523,7 @@ function renderSetup(){
   $("placeHint").textContent=t("placeHint");
   $("faceNote").textContent=t("faceNote");
   $("btnQuick").textContent=t("quick");
+  $("btnShareX").style.display=onlineAvailable()?"":"none";
   $("btnShareX").title=lang==="ja"?"Xにシェア":"Share on X";
   $("btnShareX").setAttribute("aria-label",$("btnShareX").title);
   $("btnPlaceStart").textContent=t("placeStart");
@@ -3506,6 +3536,8 @@ function renderSetup(){
   $("btnApplyDeck").textContent=t("applyDeck");
   $("deckHint").textContent=t("deckHint");
   $("hRules").textContent=t("rules");
+  $("btnContact").style.display=onlineAvailable()?"":"none";
+  $("btnContact").textContent=lang==="ja"?"問合せ":"Contact";
   var segM=$("segMode").children;
   segM[0].innerHTML='<span class="opttitle">'+t("mix")+"</span><small>"+t("mixSub")+"</small>";
   segM[1].innerHTML='<span class="opttitle">'+t("sep")+"</span><small>"+t("sepSub")+"</small>";
@@ -3626,7 +3658,11 @@ function renderRules(){
   var suits=suitsFor(placementColor());
   var suitSpan=function(x){return '<span class="suit-'+suitClass(x)+'">'+x+"</span>"};
   var frameEx=suitSpan(suits[0])+"1・"+suitSpan(suits[1])+"13、"+suitSpan(suits[0])+"2・"+suitSpan(suits[1])+"12、…、"+suitSpan(suits[0])+"13・"+suitSpan(suits[1])+"1";
-  var roleRows=ROLES.map(function(r){
+  /* Display order follows the Joker role list's effect sequence:
+     💥🏹🔨🛡️(守護者・鏡騎士) ✨/⬆️賢者 ✨僧侶 ☠️毒術師 破棄/盗む盗賊
+     ドロー錬金術師 🦇吸血騎士 🩸狂戦士 ⚰️死霊術師. ROLES itself
+     (placement/deck order) is unchanged. */
+  var roleRows=[1,4,10,2,11,9,3,6,8,7,5,13,12].map(function(id){var r=roleById(id);
     return "<tr><td>"+roleIcon(r)+"</td><td>"+roleName(r)+"</td><td class=\"fx\">"+roleFxHTML(r,ja)+"</td><td>"+(ja?r.descJa:r.descEn)+"</td></tr>";
   }).join("");
   var jokerRows=JOKER_ROLES.map(function(r){
@@ -3649,18 +3685,18 @@ function renderRules(){
     ["🏹",ja?"貫通":"Pierce",ja?"シールドを無視してHPへ。🧱完全防御中は無効。":"Straight to HP through shield; negated by 🧱Full guard."],
     ["🔨",ja?"破盾":"Shield-break",ja?"ダメージより先に処理します。シールドには2倍。割るのに必要な分は切り上げで、余りがHPへ。":"Resolved before damage. Double vs shield; excess hits HP."],
     ["🛡️",ja?"シールド":"Shield",ja?"上限30。ターンが変わっても残ります。":"Cap 30, persists across turns."],
+    ["⬆️",ja?"強化":"Buff",ja?"次のプレイで、各カードの効果説明の先頭にある効果のうち、基礎効果量が最も大きいものに上乗せします（同点は先に並んだカード）。上乗せは役の計算の後で、強化の数値分だけ増えます。新たに得る強化の量は役の計算でダメージと同じ式で増え、先頭が⬆️強化のカード（ジョーカーの踊り子）にも保持強化が乗ります。2番目以降に書かれた⬆️強化（賢者・錬金術師・護衛・参謀）には乗りません。対象が無いプレイでは残ります。":"Adds to the largest of the first-listed effects of the cards in your next play (ties go to the card listed first). The held amount is added after the combo calculation, raising the effect by exactly that number. A newly generated buff amount grows by the same combo formula as damage, and a held buff can land on a card whose first-listed effect is ⬆️Buff (the Joker Dancer). It never lands on a later-listed ⬆️Buff (Sage, Alchemist, Bodyguard, Tactician). Stays if no valid target."],
     ["✨",ja?"回復":"Heal",ja?"自分のHPを回復します（上限54）。🩸自傷と🦇吸血回復の後に処理します。":"Restores your HP (cap 54). Resolves after 🩸self-damage and 🦇drain heal."],
-    ["🦇",ja?"吸血回復":"Drain heal",ja?"吸血騎士は、その吸血騎士自身がHPに入れたダメージの半分（切り上げ）＋1を回復し、HPダメージが0なら回復しません。ジョーカーの寄生体は固定で🦇+2を回復します。":"The Vampire Knight heals 1 + ceil(half the HP damage it itself dealt), with no heal on 0 HP damage. The Joker Parasite heals a fixed 🦇+2."],
+    ["☠️-",ja?"毒消し":"Cure",ja?"自分の毒を減らします。✨回復の後に処理します。":"Reduces your own poison. Resolves after ✨heal."],
+    ["☠️",ja?"毒":"Poison",ja?"ターン開始時にシールド貫通でHPへ入り（HP1残り下限）、その後ceil(毒/3)減ります。":"At turn start hits HP through shield (floor 1), then drops by ceil(poison/3)."],
+    ["🗑️",ja?"破棄":"Discard",ja?"相手の手札をランダムに1枚捨てさせます。":"Discard a random card from the foe's hand."],
+    ["🤏",ja?"盗む":"Steal",ja?"相手の手札をランダムに1枚自分の手札にします。自分の手札が上限なら破棄します。":"Take a random card from the foe's hand; discard it instead if your hand is full."],
+    ["🃏",ja?"ドロー":"Draw",ja?"山札から引きます（手札上限8枚）。":"Draw from the deck (hand limit 8)."],
     ["✊",ja?"耐える":"Endure",ja?"次の相手ターンの間、ダメージでHPが1未満になりません。":"HP cannot drop below 1 during the next enemy turn."],
     ["🧱",ja?"完全防御":"Full guard",ja?"次の相手ターンの間、通常ダメージと貫通を全て無効化。毒は通過し、破盾はシールドがある時だけ有効。":"Negates normal damage and pierce next enemy turn. Poison passes; shield-break works only while shield remains."],
-    ["☠️",ja?"毒":"Poison",ja?"ターン開始時にシールド貫通でHPへ入り（HP1残り下限）、その後ceil(毒/3)減ります。":"At turn start hits HP through shield (floor 1), then drops by ceil(poison/3)."],
-    ["☠️-",ja?"毒消し":"Cure",ja?"自分の毒を減らします。✨回復の後に処理します。":"Reduces your own poison. Resolves after ✨heal."],
-    ["⬆️",ja?"強化":"Buff",ja?"次のプレイで、各カードの効果説明の先頭にある効果のうち、基礎効果量が最も大きいものに上乗せします（同点は先に並んだカード）。上乗せは役の計算の後で、強化の数値分だけ増えます。新たに得る強化の量は役の計算でダメージと同じ式で増え、先頭が⬆️強化のカード（ジョーカーの踊り子）にも保持強化が乗ります。2番目以降に書かれた⬆️強化（賢者・錬金術師・護衛・参謀）には乗りません。対象が無いプレイでは残ります。":"Adds to the largest of the first-listed effects of the cards in your next play (ties go to the card listed first). The held amount is added after the combo calculation, raising the effect by exactly that number. A newly generated buff amount grows by the same combo formula as damage, and a held buff can land on a card whose first-listed effect is ⬆️Buff (the Joker Dancer). It never lands on a later-listed ⬆️Buff (Sage, Alchemist, Bodyguard, Tactician). Stays if no valid target."],
+    ["🦇",ja?"吸血回復":"Drain heal",ja?"吸血騎士は、その吸血騎士自身がHPに入れたダメージの半分（切り上げ）＋1を回復し、HPダメージが0なら回復しません。ジョーカーの寄生体は固定で🦇+2を回復します。":"The Vampire Knight heals 1 + ceil(half the HP damage it itself dealt), with no heal on 0 HP damage. The Joker Parasite heals a fixed 🦇+2."],
     ["🩸",ja?"自傷":"Self-damage",ja?"シールド無視で自分のHPへ。役で軽減されます。自傷ではHPが1残ります。":"Ignores your shield; combos reduce it and it cannot reduce HP below 1."],
-    ["⚰️",ja?"復活":"Revive",ja?"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。対象が無い時（先行1ターン目など）は山札から1枚引きます。":"Choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand. Jokers and Necromancers with Revive are not eligible. If there is none (e.g. the first player's turn 1), draw 1 from the deck instead."],
-    ["🃏",ja?"ドロー":"Draw",ja?"山札から引きます（手札上限8枚）。":"Draw from the deck (hand limit 8)."],
-    ["🗑️",ja?"破棄":"Discard",ja?"相手の手札をランダムに1枚捨てさせます。":"Discard a random card from the foe's hand."],
-    ["🤏",ja?"盗む":"Steal",ja?"相手の手札をランダムに1枚自分の手札にします。自分の手札が上限なら破棄します。":"Take a random card from the foe's hand; discard it instead if your hand is full."]
+    ["⚰️",ja?"復活":"Revive",ja?"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。対象が無い時（先行1ターン目など）は山札から1枚引きます。":"Choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand. Jokers and Necromancers with Revive are not eligible. If there is none (e.g. the first player's turn 1), draw 1 from the deck instead."]
   ].map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("");
   /* ・各種説明: one click-to-open item per topic. */
   var sections=[
@@ -4441,6 +4477,11 @@ function scheduleEndModal(){
     openEndModal();
   },g.surrendered?60:850);
 }
+function contactLinkHTML(){
+  if(typeof onlineAvailable!=="function"||!onlineAvailable())return "";
+  return '<a class="endcontact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer">'+
+    (lang==="ja"?"問合せ":"Contact")+"</a>";
+}
 function openEndModal(){
   if(!G||!G.over)return;
   G.endModalShown=true;
@@ -4451,19 +4492,31 @@ function openEndModal(){
     var v=ONLINE.view;
     var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
     var myRematch=v&&v.players[ONLINE.seat]&&v.players[ONLINE.seat].rematch;
-    openModal('<div class="endpanel"><div class="big">'+omsg+'</div>'+
-      (oppRematch&&!myRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。","Your opponent wants a rematch.")+"</p>":"")+
+    openModal('<div class="endpanel">'+contactLinkHTML()+'<div class="big">'+omsg+'</div>'+
+      (oppRematch&&!myRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。"+(oppRematch==="shuffle"?"（シャッフル）":""),
+        "Your opponent wants a rematch."+(oppRematch==="shuffle"?" (shuffle)":""))+"</p>":"")+
       (myRematch&&!oppRematch?'<p class="hint">'+onlineText("相手の再戦希望を待っています…","Waiting for your opponent to accept a rematch…")+"</p>":"")+
       '<div class="endbtns">'+
       '<button class="primary" id="btnOnlineRematch"'+(myRematch?" disabled":"")+">"+
         onlineText("再戦（色・先手交代）","Rematch (swap color & first)")+"</button>"+
+      '<button class="primary" id="btnOnlineRematchShuffle"'+(myRematch?" disabled":"")+">🔀 "+
+        t("rematchShuffle")+"</button>"+
       '<button id="btnSaveThis"'+(G.endDeckSaved.you?" disabled":"")+">"+
         (G.endDeckSaved.you?t("savedDeckBtn"):t("saveThis"))+"</button>"+
-      '<button id="btnBackSetup">'+onlineText("部屋を出る","Leave room")+"</button></div>"+
+      '<button id="btnBackSetup">'+onlineText("やめる","Quit")+"</button></div>"+
       '<div class="endsecondary"><button id="btnEndDetail">'+t("detail")+"</button>"+
       '<button id="btnEndDecks">'+t("viewDecks")+"</button>"+
       '<button id="btnEndClose">'+t("viewBoard")+"</button></div></div>");
-    $("btnOnlineRematch").onclick=function(){onlineSend({type:"rematch"});this.disabled=true};
+    var voteRematch=function(shuffle){
+      var vv=ONLINE.view;
+      if(!vv||vv.phase==="closed"){onlineOpponentGone();return}
+      ONLINE.rematchRequested=true;
+      onlineSend({type:"rematch",shuffle:!!shuffle});
+      $("btnOnlineRematch").disabled=true;
+      $("btnOnlineRematchShuffle").disabled=true;
+    };
+    $("btnOnlineRematch").onclick=function(){voteRematch(false)};
+    $("btnOnlineRematchShuffle").onclick=function(){voteRematch(true)};
     $("btnSaveThis").onclick=function(){
       saveDeck();G.endDeckSaved.you=true;this.disabled=true;
       this.textContent=t("savedDeckBtn");
@@ -4476,7 +4529,7 @@ function openEndModal(){
   }
   var msg=G.surrendered?t("surrendered")+"　"+t("lose"):
     G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
-  openModal('<div class="endpanel"><div class="big">'+msg+'</div>'+
+  openModal('<div class="endpanel">'+contactLinkHTML()+'<div class="big">'+msg+'</div>'+
     '<div class="endbtns">'+
     '<button class="primary" id="btnRematchSame">'+t("rematchSame")+"</button>"+
     '<button class="primary" id="btnRematchShuffle">🔀 '+t("rematchShuffle")+"</button>"+
@@ -5708,9 +5761,9 @@ function renderReplayBar(){
     '<button id="btnReplayPrev"'+(REPLAY.step<=0?" disabled":"")+">◀</button>"+
     '<button id="btnReplayNext"'+
       (REPLAY.step>=REPLAY.snapshots.length-1?" disabled":"")+">▶</button>"+
-    '<button id="btnReplayShare" title="'+(ja?"Xにシェア":"Share on X")+'">𝕏</button>'+
+    (onlineAvailable()?'<button id="btnReplayShare" title="'+(ja?"Xにシェア":"Share on X")+'">𝕏</button>':"")+
     '<button id="btnReplayExit">'+(ja?"配置に戻る":"Back to setup")+"</button>";
-  $("btnReplayShare").onclick=function(){
+  if($("btnReplayShare"))$("btnReplayShare").onclick=function(){
     var win=window.open("about:blank","_blank");
     replayEncode(REPLAY.data).then(function(enc){
       var url="https://mirrorxdeck.pages.dev/?replay="+enc;
@@ -5837,8 +5890,8 @@ function queueConnect(){
     try{msg=JSON.parse(ev.data)}catch(e){return}
     if(msg.type==="waiting"){
       queueStatus(onlineText(
-        "相手を探しています…（"+(msg.position||1)+"番目）CPU対戦をしながら待てます。見つかったら今の配置で即開始します。",
-        "Searching for an opponent (position "+(msg.position||1)+"). You can play the CPU while waiting; the battle starts at once with your current placement."));
+        "相手を探しています…（"+(msg.position||1)+"番目）CPU戦をしながら待てます。見つかったら今の配置で即開始します。",
+        "Searching for an opponent (position "+(msg.position||1)+"). You can play a CPU battle while waiting; the battle starts at once with your current placement."));
     }else if(msg.type==="matched"){
       QUEUE.matched=msg;
       queueOnMatched(msg);
@@ -5888,8 +5941,223 @@ function queueOnMatched(msg){
       $("setup").style.display="";
     }
     tutorialEnd(false);
+    ONLINE.suppressModalOnce=true; /* battle starts at once */
     onlineEnter(msg.code,msg.seat,msg.token);
   },3000);
+}
+
+/* Minimal QR Code encoder (Model 2, byte mode, EC level M,
+   versions 1-10) — self-contained, no external service.
+   Returns {size, modules} with modules[y][x] = 0/1, or null. */
+var QR_M_TABLE=[ /* [totalCodewords, ecPerBlock, [[blocks,dataPerBlock],...]] */
+ [26,10,[[1,16]]],[44,16,[[1,28]]],[70,26,[[1,44]]],[100,18,[[2,32]]],
+ [134,24,[[2,43]]],[172,16,[[4,27]]],[196,18,[[4,31]]],
+ [242,22,[[2,38],[2,39]]],[292,22,[[3,36],[2,37]]],[346,26,[[4,43],[1,44]]]];
+var QR_ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],
+ [6,24,42],[6,26,46],[6,28,50]];
+var QR_REMAINDER=[0,7,7,7,7,7,0,0,0,0];
+var qrExp=[],qrLog=[];
+(function(){var x=1;for(var i=0;i<255;i++){qrExp[i]=x;qrLog[x]=i;x<<=1;if(x&0x100)x^=0x11d}for(var j=255;j<512;j++)qrExp[j]=qrExp[j-255]})();
+function qrMul(a,b){return a&&b?qrExp[qrLog[a]+qrLog[b]]:0}
+function qrRsDivisor(deg){
+  var res=[];for(var i=0;i<deg-1;i++)res.push(0);res.push(1);
+  var root=1;
+  for(var i=0;i<deg;i++){
+    for(var j=0;j<res.length;j++){
+      res[j]=qrMul(res[j],root);
+      if(j+1<res.length)res[j]^=res[j+1];
+    }
+    root=qrMul(root,2);
+  }
+  return res;
+}
+function qrRsRemainder(data,div){
+  var res=div.map(function(){return 0});
+  data.forEach(function(b){
+    var factor=b^res.shift();res.push(0);
+    div.forEach(function(coef,i){res[i]^=qrMul(coef,factor)});
+  });
+  return res;
+}
+function qrEncode(text){
+  var bytes=[];
+  var utf8=unescape(encodeURIComponent(text));
+  for(var i=0;i<utf8.length;i++)bytes.push(utf8.charCodeAt(i));
+  var version=0,dataCw=0;
+  for(var v=1;v<=10;v++){
+    var t=QR_M_TABLE[v-1];
+    dataCw=t[2].reduce(function(n,g){return n+g[0]*g[1]},0);
+    var headerBits=4+(v<=9?8:16);
+    if(headerBits+bytes.length*8<=dataCw*8){version=v;break}
+  }
+  if(!version)return null;
+  /* bit stream */
+  var bits=[];
+  function put(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1)}
+  put(4,4);put(bytes.length,version<=9?8:16);
+  bytes.forEach(function(b){put(b,8)});
+  var cap=dataCw*8;
+  put(0,Math.min(4,cap-bits.length));
+  while(bits.length%8)bits.push(0);
+  var pads=[0xec,0x11],pi=0;
+  while(bits.length<cap){put(pads[pi++%2],8)}
+  var data=[];
+  for(var i=0;i<bits.length;i+=8){
+    var b=0;for(var j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);
+  }
+  /* split into blocks, compute ECC, interleave */
+  var table=QR_M_TABLE[version-1],ecLen=table[1];
+  var blocks=[],pos=0;
+  table[2].forEach(function(g){
+    for(var k=0;k<g[0];k++){
+      var block=data.slice(pos,pos+g[1]);pos+=g[1];
+      blocks.push({data:block,ecc:qrRsRemainder(block,qrRsDivisor(ecLen))});
+    }
+  });
+  var out=[];
+  var maxData=Math.max.apply(null,blocks.map(function(b){return b.data.length}));
+  for(var i=0;i<maxData;i++)blocks.forEach(function(b){if(i<b.data.length)out.push(b.data[i])});
+  for(var i=0;i<ecLen;i++)blocks.forEach(function(b){out.push(b.ecc[i])});
+  var finalBits=[];
+  out.forEach(function(b){for(var j=7;j>=0;j--)finalBits.push((b>>>j)&1)});
+  for(var i=0;i<QR_REMAINDER[version-1];i++)finalBits.push(0);
+  /* matrix */
+  var size=version*4+17;
+  var mod=[],fn=[];
+  for(var y=0;y<size;y++){mod.push(new Array(size).fill(0));fn.push(new Array(size).fill(false))}
+  function set(x,y,val){if(x>=0&&x<size&&y>=0&&y<size){mod[y][x]=val;fn[y][x]=true}}
+  function finder(cx,cy){
+    for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){
+      var d=Math.max(Math.abs(dx),Math.abs(dy));
+      set(cx+dx,cy+dy,(d!==2&&d!==4)?1:0);
+    }
+  }
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  for(var i=0;i<size;i++){
+    if(!fn[6][i])set(i,6,i%2===0?1:0);
+    if(!fn[i][6])set(6,i,i%2===0?1:0);
+  }
+  var centers=QR_ALIGN[version-1];
+  centers.forEach(function(cy){centers.forEach(function(cx){
+    /* skip only the three finder-corner overlaps; alignment
+       patterns centered on the timing lines are still drawn */
+    var first=centers[0],last=centers[centers.length-1];
+    if((cx===first||cx===last)&&(cy===first||cy===last)&&
+       !(cx===last&&cy===last))return;
+    for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)
+      set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1?1:0);
+  })});
+  /* reserve format info areas */
+  for(var i=0;i<9;i++){if(!fn[8][i])set(i,8,0);if(!fn[i][8])set(8,i,0)}
+  for(var i=0;i<8;i++){if(!fn[8][size-1-i])set(size-1-i,8,0);if(!fn[size-1-i][8])set(8,size-1-i,0)}
+  set(8,size-8,1); /* dark module */
+  if(version>=7){
+    for(var i=0;i<18;i++){
+      set(size-11+i%3,Math.floor(i/3),0);
+      set(Math.floor(i/3),size-11+i%3,0);
+    }
+  }
+  /* data placement */
+  var bitIdx=0;
+  for(var right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(var vert=0;vert<size;vert++){
+      for(var j=0;j<2;j++){
+        var x=right-j;
+        var upward=((right+1)&2)===0;
+        var y=upward?size-1-vert:vert;
+        if(!fn[y][x]){
+          mod[y][x]=bitIdx<finalBits.length?finalBits[bitIdx++]:0;
+        }
+      }
+    }
+  }
+  function maskBit(mask,x,y){
+    switch(mask){
+      case 0:return (x+y)%2===0;
+      case 1:return y%2===0;
+      case 2:return x%3===0;
+      case 3:return (x+y)%3===0;
+      case 4:return (Math.floor(y/2)+Math.floor(x/3))%2===0;
+      case 5:return (x*y)%2+(x*y)%3===0;
+      case 6:return ((x*y)%2+(x*y)%3)%2===0;
+      case 7:return ((x+y)%2+(x*y)%3)%2===0;
+    }
+    return false;
+  }
+  function drawFormat(m,mask){
+    var data5=mask; /* EC level M indicator = 00 */
+    var rem=data5;
+    for(var i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)?0x537:0);
+    var bits15=((data5<<10)|rem)^0x5412;
+    function bit(i){return (bits15>>>i)&1}
+    for(var i=0;i<=5;i++)m[i][8]=bit(i);
+    m[7][8]=bit(6);m[8][8]=bit(7);m[8][7]=bit(8);
+    for(var i=9;i<15;i++)m[8][14-i]=bit(i);
+    for(var i=0;i<8;i++)m[8][size-1-i]=bit(i);
+    for(var i=8;i<15;i++)m[size-15+i][8]=bit(i);
+    m[size-8][8]=1;
+  }
+  function drawVersion(m){
+    if(version<7)return;
+    var rem=version;
+    for(var i=0;i<12;i++)rem=(rem<<1)^(((rem>>>11)&1)?0x1f25:0);
+    var bits18=(version<<12)|rem;
+    for(var i=0;i<18;i++){
+      var bit=(bits18>>>i)&1;
+      m[Math.floor(i/3)][size-11+i%3]=bit;
+      m[size-11+i%3][Math.floor(i/3)]=bit;
+    }
+  }
+  function penalty(m){
+    var score=0,x,y;
+    /* rule 1: runs */
+    function runs(line){
+      var s=0,run=1;
+      for(var i=1;i<=line.length;i++){
+        if(i<line.length&&line[i]===line[i-1])run++;
+        else{if(run>=5)s+=run-2;run=1}
+      }
+      return s;
+    }
+    for(y=0;y<size;y++){score+=runs(m[y]);
+      score+=runs(m.map(function(row){return row[y]}));}
+    /* rule 2: 2x2 blocks */
+    for(y=0;y<size-1;y++)for(x=0;x<size-1;x++)
+      if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])score+=3;
+    /* rule 3: finder-like patterns */
+    var pat1=[1,0,1,1,1,0,1,0,0,0,0],pat2=[0,0,0,0,1,0,1,1,1,0,1];
+    function patScore(line){
+      var s=0;
+      for(var i=0;i+11<=line.length;i++){
+        var a=true,b=true;
+        for(var j=0;j<11;j++){
+          if(line[i+j]!==pat1[j])a=false;
+          if(line[i+j]!==pat2[j])b=false;
+        }
+        if(a||b)s+=40;
+      }
+      return s;
+    }
+    for(y=0;y<size;y++){score+=patScore(m[y]);
+      score+=patScore(m.map(function(row){return row[y]}));}
+    /* rule 4: balance */
+    var dark=0;
+    m.forEach(function(row){row.forEach(function(c){dark+=c})});
+    var percent=dark*100/(size*size);
+    score+=Math.floor(Math.abs(percent-50)/5)*10;
+    return score;
+  }
+  var best=null,bestScore=Infinity;
+  for(var mask=0;mask<8;mask++){
+    var m=mod.map(function(row){return row.slice()});
+    for(var y=0;y<size;y++)for(var x=0;x<size;x++)
+      if(!fn[y][x]&&maskBit(mask,x,y))m[y][x]^=1;
+    drawFormat(m,mask);drawVersion(m);
+    var sc=penalty(m);
+    if(sc<bestScore){bestScore=sc;best=m}
+  }
+  return {size:size,modules:best,version:version};
 }
 
 /* ================= online room play =================
@@ -5901,7 +6169,40 @@ function queueOnMatched(msg){
 var ONLINE_API="https://mirrorxdeck-match.ihokya.workers.dev";
 var ONLINE={active:false,code:null,seat:null,token:null,ws:null,view:null,
   reconnectTimer:null,reconnectDelay:1000,lastSubmitted:null,lastLogLen:0,
-  endModalShownFor:null,opSeq:0,closed:false,clockOffset:0};
+  endModalShownFor:null,opSeq:0,closed:false,clockOffset:0,
+  modalOpen:false,qrShown:false,rematchRequested:false,oppGoneTimer:null};
+/* The online button/modal only exists in the Cloudflare-hosted
+   version (and localhost for development); the Muse shared copy
+   hides it. */
+function onlineAvailable(){
+  var h=location.hostname||"";
+  return h==="mirrorxdeck.pages.dev"||/\.pages\.dev$/.test(h)||
+    h==="localhost"||h==="127.0.0.1";
+}
+function openOnlineModal(){
+  if(!onlineAvailable())return;
+  ONLINE.modalOpen=true;
+  openModal('<div class="onlinemodal"><h2 id="hOnline"></h2>'+
+    '<div id="onlineBody"></div></div>');
+  renderOnlinePanel();
+}
+function closeOnlineModal(){
+  ONLINE.modalOpen=false;ONLINE.qrShown=false;
+  closeModal();
+}
+/* Bottom 閉じる: confirm first; closing ends recruiting / queueing.
+   Hidden while preparing or ready with an opponent present. */
+function onlineModalClose(){
+  var recruiting=QUEUE.active||
+    (ONLINE.active&&ONLINE.view&&ONLINE.view.phase==="waiting");
+  if(recruiting&&!confirm(onlineText(
+      "閉じると募集・待ちも終了します。閉じますか？",
+      "Closing also ends recruiting / waiting. Close anyway?")))return;
+  if(QUEUE.active)queueCancel();
+  if(ONLINE.active&&ONLINE.view&&ONLINE.view.phase==="waiting")onlineLeave();
+  closeOnlineModal();
+  renderSetup();
+}
 function onlineJa(){return lang==="ja"}
 function onlineText(ja,en){return onlineJa()?ja:en}
 function opponentName(){return onlineText("相手","Opponent")}
@@ -5911,7 +6212,7 @@ function loseText(){
 }
 function opponentAvatar(){
   var v=ONLINE.view;
-  if(v&&v.players[1-ONLINE.seat])return v.players[1-ONLINE.seat].avatar||"🙂";
+  if(v&&v.players[1-ONLINE.seat])return esc(v.players[1-ONLINE.seat].avatar||"🙂");
   return "🙂";
 }
 function onlineTokenKey(code){return "mirrorxdeck-room-"+code}
@@ -5952,7 +6253,8 @@ function onlineCreateRoom(){
   setup.placeColor=setup.color;
   saveLocal();renderSetup();
   onlineSetStatus(onlineText("部屋を作成中…","Creating room…"));
-  onlineFetch("/rooms",{mode:setup.mode,color:setup.color,avatar:setup.avatar})
+  onlineFetch("/rooms",{mode:setup.mode,color:setup.color,avatar:setup.avatar,
+      order:setup.order.slice(),jokerRole:setup.jokerRole})
     .then(function(data){onlineEnter(data.code,data.seat,data.token)})
     .catch(function(e){onlineSetStatus(onlineErrorText(e.message))});
 }
@@ -5966,7 +6268,8 @@ function onlineJoinRoom(code){
   try{stored=localStorage.getItem(onlineTokenKey(code))}catch(e){}
   if(stored){onlineEnter(code,null,stored);return}
   onlineSetStatus(onlineText("部屋に入っています…","Joining room…"));
-  onlineFetch("/rooms/"+code+"/join",{avatar:setup.avatar})
+  onlineFetch("/rooms/"+code+"/join",{avatar:setup.avatar,
+      order:setup.order.slice(),jokerRole:setup.jokerRole})
     .then(function(data){onlineEnter(data.code,data.seat,data.token)})
     .catch(function(e){onlineSetStatus(onlineErrorText(e.message))});
 }
@@ -5980,8 +6283,11 @@ function onlineEnter(code,seat,token){
     url.searchParams.set("room",code);
     history.replaceState(null,"",url.toString());
   }catch(e){}
+  ONLINE.rematchRequested=false;
   onlineConnect();
-  renderOnlinePanel();
+  if(ONLINE.suppressModalOnce){ONLINE.suppressModalOnce=false;renderOnlinePanel()}
+  else if(onlineAvailable())openOnlineModal();
+  else renderOnlinePanel();
   syncDebugButtons();
 }
 function onlineConnect(){
@@ -6032,6 +6338,8 @@ function onlineSend(msg){
   return true;
 }
 function onlineLeave(){
+  if(ONLINE.oppGoneTimer){clearTimeout(ONLINE.oppGoneTimer);ONLINE.oppGoneTimer=null}
+  ONLINE.modalOpen=false;ONLINE.qrShown=false;ONLINE.rematchRequested=false;
   closeModal();
   if(ONLINE.active&&ONLINE.ws&&ONLINE.ws.readyState===1)
     onlineSend({type:"leave"});
@@ -6053,6 +6361,20 @@ function onlineLeave(){
   renderSetup();
   syncDebugButtons();
 }
+/* Rematch was requested but the opponent has already left: say so,
+   then return to the placement screen after a few seconds. */
+function onlineOpponentGone(){
+  if(ONLINE.oppGoneTimer)return;
+  openModal("<h2>"+onlineText("相手がいません。",
+    "Your opponent is gone.")+"</h2>"+
+    '<p class="hint">'+onlineText(
+      "相手が部屋を出たため、再戦できません。配置画面に戻ります。",
+      "Your opponent left the room, so no rematch. Returning to the placement screen.")+"</p>");
+  ONLINE.oppGoneTimer=setTimeout(function(){
+    ONLINE.oppGoneTimer=null;
+    onlineLeave();
+  },3000);
+}
 function onlineSetStatus(text){
   var el=$("onlineStatus");
   if(el)el.textContent=text||"";
@@ -6063,11 +6385,34 @@ function onlineInviteURL(){
   return location.origin+location.pathname+"?room="+ONLINE.code;
 }
 function renderOnlinePanel(){
-  var panel=$("onlinePanel");
-  if(!panel)return;
-  $("hOnline").textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
+  /* Top-row online button: Cloudflare version only. */
+  var ob=$("btnOnline");
+  if(ob){
+    ob.style.display=onlineAvailable()?"":"none";
+    ob.textContent=onlineText("🌐 オンライン","🌐 Online")+
+      ((QUEUE.active||ONLINE.active)?"…":"");
+    ob.onclick=openOnlineModal;
+  }
   var body=$("onlineBody");
   var v=ONLINE.view;
+  /* Lock/unlock the CPU-battle start paths and host-chosen settings
+     even while the modal is closed. Queueing keeps CPU battles open. */
+  ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=ONLINE.active;
+  });
+  ["segColor","segMode"].forEach(function(id){
+    var seg=$(id);if(!seg)return;
+    Array.prototype.forEach.call(seg.children,function(b){
+      b.disabled=ONLINE.active;
+    });
+  });
+  if(ONLINE.active&&v&&(v.phase==="waiting"||v.phase==="placement"))
+    onlineSubmitPlacement(false);
+  if(!body)return; /* modal closed: placement edits still sync */
+  var h=$("hOnline");
+  if(h)h.textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
+  var closeRow='<div class="btnrow"><button class="btn big" id="btnOnlineClose">'+
+    onlineText("閉じる","Close")+"</button></div>";
   if(!ONLINE.active){
     body.innerHTML=
       '<div class="btnrow" style="margin-top:0">'+
@@ -6085,49 +6430,77 @@ function renderOnlinePanel(){
       '<div class="btnrow" style="margin-top:0">'+
       (QUEUE.active
         ?'<button class="btn big" id="btnQueueCancel">'+
-          onlineText("自動マッチングをやめる","Cancel auto match")+"</button>"
+          onlineText("自動マッチングをやめる","Cancel auto match")+"</button>"+
+         '<button class="btn primary big" id="btnQueueCpu">🤖'+
+          onlineText("CPU戦","CPU battle")+"</button>"
         :'<button class="btn primary big" id="btnQueueJoin">'+
           onlineText("⚡ 自動マッチング（混合）","⚡ Auto match (Mixed)")+"</button>")+
       "</div>"+
-      '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>";
-    ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
-      var b=$(id);if(b)b.disabled=false;
-    });
-    Array.prototype.forEach.call($("segColor").children,function(b){b.disabled=false});
-    Array.prototype.forEach.call($("segMode").children,function(b){b.disabled=false});
+      '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>"+
+      closeRow;
     $("btnCreateRoom").onclick=onlineCreateRoom;
     $("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
     if($("btnQueueJoin"))$("btnQueueJoin").onclick=queueJoin;
     if($("btnQueueCancel"))$("btnQueueCancel").onclick=queueCancel;
+    if($("btnQueueCpu"))$("btnQueueCpu").onclick=function(){
+      closeOnlineModal();
+      startBattle(false); /* queue stays alive during the CPU battle */
+    };
+    $("btnOnlineClose").onclick=onlineModalClose;
     if(QUEUE.active)queueSendPlacement();
     return;
   }
   var opp=v?v.players[1-ONLINE.seat]:null;
   var me=v?v.players[ONLINE.seat]:null;
+  var phase=v?v.phase:null;
   var phaseText="";
   if(!v)phaseText=onlineText("接続中…","Connecting…");
-  else if(v.phase==="waiting")
+  else if(phase==="waiting")
     phaseText=onlineText("相手の入室を待っています。招待URLか部屋コードを送ってください。",
       "Waiting for your opponent. Send them the invite URL or room code.");
-  else if(v.phase==="placement"){
+  else if(phase==="placement"){
     if(me&&me.ready&&opp&&opp.ready)phaseText=onlineText("対戦開始…","Starting…");
     else if(me&&me.ready)phaseText=onlineText("準備完了。相手の準備を待っています。",
       "Ready. Waiting for your opponent to get ready.");
-    else if(opp&&opp.ready)phaseText=onlineText("相手は準備完了しています。配置を決めて「準備完了」を押してください。",
-      "Your opponent is ready. Finish your placement and press Ready.");
-    else phaseText=onlineText("配置を決めて「準備完了」を押してください。相手の配置は見えません。",
-      "Set your placement and press Ready. Your opponent's placement stays hidden.");
+    else if(opp&&opp.ready)phaseText=onlineText("相手は準備完了しています。「準備完了」を押してください。",
+      "Your opponent is ready. Press Ready.");
+    else phaseText=onlineText("「準備完了」を押してください。相手の配置は見えません。",
+      "Press Ready. Your opponent's placement stays hidden.");
   }
-  else if(v.phase==="battle")phaseText=onlineText("対戦中です。","Battle in progress.");
-  else if(v.phase==="finished")phaseText=onlineText("対戦終了。再戦は結果画面からどうぞ。",
+  else if(phase==="battle")phaseText=onlineText("対戦中です。","Battle in progress.");
+  else if(phase==="finished")phaseText=onlineText("対戦終了。再戦は結果画面からどうぞ。",
     "Battle over. Use the result panel for a rematch.");
-  else if(v.phase==="closed")phaseText=onlineText("部屋は閉じられました。","The room was closed.");
-  var readyBtn="";
-  if(v&&v.phase==="placement"){
-    readyBtn=me&&me.ready
-      ?'<button class="btn big" id="btnOnlineReady">'+onlineText("準備を取り消す","Cancel ready")+"</button>"
-      :'<button class="btn primary big" id="btnOnlineReady">'+onlineText("準備完了","Ready")+"</button>";
+  else if(phase==="closed")phaseText=onlineText("部屋は閉じられました。","The room was closed.");
+  var buttons="";
+  if(phase==="waiting"||!v){
+    /* Recruiting: 𝕏で募集 / URLをコピー / QR / やめる */
+    buttons='<button class="btn big" id="btnRecruitX">'+
+        onlineText("𝕏で募集","𝕏 Recruit")+"</button>"+
+      '<button class="btn big" id="btnCopyInvite">'+
+        onlineText("URLをコピー","Copy URL")+"</button>"+
+      '<button class="btn big" id="btnInviteQR">QR</button>'+
+      '<button class="btn big" id="btnLeaveRoom">'+
+        onlineText("やめる","Quit")+"</button>"+
+      '<button class="btn big" id="btnEditPlacement">'+
+        onlineText("配置を編集","Edit placement")+"</button>";
+  }else if(phase==="placement"){
+    /* No URL copy while preparing; no quit once ready. */
+    buttons=(me&&me.ready
+      ?'<button class="btn big" id="btnOnlineReady">'+
+        onlineText("準備を取り消す","Cancel ready")+"</button>"
+      :'<button class="btn primary big" id="btnOnlineReady">'+
+        onlineText("準備完了","Ready")+"</button>")+
+      (me&&me.ready?""
+        :'<button class="btn big" id="btnLeaveRoom">'+
+          onlineText("やめる","Quit")+"</button>"+
+         '<button class="btn big" id="btnEditPlacement">'+
+          onlineText("配置を編集","Edit placement")+"</button>");
+  }else if(phase!=="closed"){
+    buttons='<button class="btn big" id="btnLeaveRoom">'+
+      onlineText("やめる","Quit")+"</button>";
   }
+  /* Close button: hidden while preparing/ready with an opponent. */
+  var showClose=phase!=="placement";
   body.innerHTML=
     '<p class="hint" style="font-size:14px">'+
       onlineText("部屋コード：","Room code: ")+"<b>"+esc(ONLINE.code)+"</b>　"+
@@ -6137,12 +6510,12 @@ function renderOnlinePanel(){
         (opp.connected?"":onlineText("（切断中）"," (disconnected)")):"")+
     "</p>"+
     '<p class="hint">'+esc(phaseText)+"</p>"+
-    '<div class="btnrow" style="margin-top:0">'+readyBtn+
-      ((!v||v.phase==="waiting")
-        ?'<button class="btn big" id="btnRecruitX">'+onlineText("𝕏で対戦募集","𝕏 Recruit opponent")+"</button>":"")+
-      '<button class="btn big" id="btnCopyInvite">'+onlineText("招待URLをコピー","Copy invite URL")+"</button>"+
-      '<button class="btn big" id="btnLeaveRoom">'+onlineText("部屋を出る","Leave room")+"</button></div>"+
-    '<p class="hint" id="onlineStatus"></p>';
+    '<div class="btnrow" style="margin-top:0">'+buttons+"</div>"+
+    (ONLINE.qrShown&&phase==="waiting"
+      ?'<div class="qrwrap"><canvas id="inviteQR" width="232" height="232"></canvas>'+
+       '<p class="hint">'+esc(onlineInviteURL())+"</p></div>":"")+
+    '<p class="hint" id="onlineStatus"></p>'+
+    (showClose?closeRow:"");
   if($("btnOnlineReady"))$("btnOnlineReady").onclick=function(){
     if(me&&me.ready)onlineSend({type:"unready"});
     else{onlineSubmitPlacement(true);onlineSend({type:"ready"})}
@@ -6153,25 +6526,46 @@ function renderOnlinePanel(){
       :"Looking for an opponent! Play #MirrorXDeck with me — room code: "+ONLINE.code;
     shareOnX(text,onlineInviteURL());
   };
-  $("btnCopyInvite").onclick=function(){
+  if($("btnCopyInvite"))$("btnCopyInvite").onclick=function(){
     var url=onlineInviteURL();
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(url).then(function(){
-        onlineSetStatus(onlineText("招待URLをコピーしました："+url,"Invite URL copied: "+url));
+        onlineSetStatus(onlineText("URLをコピーしました："+url,"URL copied: "+url));
       },function(){onlineSetStatus(url)});
     else onlineSetStatus(url);
   };
-  $("btnLeaveRoom").onclick=onlineLeave;
-  if(v&&v.phase==="placement")onlineSubmitPlacement(false);
-  /* Lock the CPU-battle start paths and host-chosen settings. */
-  ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
-    var b=$(id);if(b)b.disabled=true;
-  });
-  Array.prototype.forEach.call($("segColor").children,function(b){b.disabled=true});
-  Array.prototype.forEach.call($("segMode").children,function(b){b.disabled=true});
+  if($("btnInviteQR"))$("btnInviteQR").onclick=function(){
+    ONLINE.qrShown=!ONLINE.qrShown;
+    renderOnlinePanel();
+  };
+  if(ONLINE.qrShown&&phase==="waiting")drawInviteQR();
+  if($("btnLeaveRoom"))$("btnLeaveRoom").onclick=onlineLeave;
+  if($("btnEditPlacement"))$("btnEditPlacement").onclick=function(){
+    /* Back to the placement screen; recruiting / the room goes on,
+       edits sync to the server, and 🌐 オンライン reopens this. */
+    closeOnlineModal();
+    renderSetup();
+  };
+  if($("btnOnlineClose"))$("btnOnlineClose").onclick=onlineModalClose;
+  if(v&&phase==="placement")onlineSubmitPlacement(false);
+}
+function drawInviteQR(){
+  var canvas=$("inviteQR");
+  if(!canvas)return;
+  var qr=qrEncode(onlineInviteURL());
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(!qr)return;
+  var quiet=2,cell=Math.floor(canvas.width/(qr.size+quiet*2));
+  var off=Math.floor((canvas.width-cell*qr.size)/2);
+  ctx.fillStyle="#000";
+  for(var y=0;y<qr.size;y++)for(var x=0;x<qr.size;x++)
+    if(qr.modules[y][x])
+      ctx.fillRect(off+x*cell,off+y*cell,cell,cell);
 }
 function onlineSubmitPlacement(force){
-  if(!ONLINE.active||!ONLINE.view||ONLINE.view.phase!=="placement")return;
+  if(!ONLINE.active||!ONLINE.view||
+     (ONLINE.view.phase!=="placement"&&ONLINE.view.phase!=="waiting"))return;
   var key=setup.order.join(",")+"/"+setup.jokerRole;
   if(!force&&ONLINE.lastSubmitted===key)return;
   ONLINE.lastSubmitted=key;
@@ -6185,6 +6579,10 @@ function onlineOnState(view){
   if(view.serverNow)ONLINE.clockOffset=view.serverNow-Date.now();
   if(view.phase==="closed"){
     ONLINE.closed=true;onlineClearToken();
+    var oppLeft=view.closeReason&&
+      (view.closeReason==="left:"+(1-view.seat)||
+       view.closeReason==="disconnect:"+(1-view.seat));
+    if(oppLeft&&ONLINE.rematchRequested){onlineOpponentGone();return}
     onlineSetStatus(onlineText("部屋は閉じられました。","The room was closed."));
     if(G&&G.online){/* keep final board visible */}
     renderOnlinePanel();
@@ -6198,11 +6596,22 @@ function onlineOnState(view){
   if(view.phase==="waiting"||view.phase==="placement"){
     if(G&&G.online){G=null;$("battle").style.display="none";
       document.body.classList.remove("battling");$("setup").style.display=""}
+    /* Entering placement (join / rematch): adopt the server-side
+       own placement — a shuffled rematch deck is pre-filled here. */
+    if(view.phase==="placement"&&prevPhase!=="placement"&&view.ownPlacement){
+      setup.order=view.ownPlacement.order.slice();
+      setup.jokerRole=view.ownPlacement.jokerRole;
+      ONLINE.lastSubmitted=setup.order.join(",")+"/"+setup.jokerRole;
+      ONLINE.rematchRequested=false;
+      saveLocal();
+      if(onlineAvailable()&&!ONLINE.modalOpen)openOnlineModal();
+    }
     renderSetup();
     onlineSubmitPlacement(false);
     return;
   }
   if(view.phase==="battle"||view.phase==="finished"){
+    if(ONLINE.modalOpen)closeOnlineModal();
     onlineBuildBattle(view,prevPhase);
   }
 }
@@ -6429,7 +6838,8 @@ function onlinePlay(sel,revivePicks){
 function onlineInit(){
   var code=null;
   try{code=new URL(location.href).searchParams.get("room")}catch(e){}
-  if(code&&/^[A-Za-z0-9]{6}$/.test(code))onlineJoinRoom(code.toUpperCase());
+  if(code&&onlineAvailable()&&/^[A-Za-z0-9]{6}$/.test(code))
+    onlineJoinRoom(code.toUpperCase());
   setInterval(function(){
     if(!ONLINE.active)return;
     onlineUpdateBattleBar();

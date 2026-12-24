@@ -80,6 +80,9 @@ export class RoomCore {
     };
     this.s.phase = "placement";
     this.s.phaseAt = this.now;
+    // Room-code flow: the host has been waiting with their placement
+    // set, so they count as ready as soon as the opponent joins.
+    if (!autoStart && host.order) host.ready = true;
     // Auto-matching: both placements arrived with the queue join,
     // so skip the placement/ready phase and start at once.
     if (autoStart && this.s.players.every((x) => x && x.order))
@@ -134,7 +137,7 @@ export class RoomCore {
       case "play_cards": r = this.playCards(seat, msg); break;
       case "pass": r = this.playCards(seat, { ...msg, cardIds: [] }); break;
       case "surrender": r = this.surrender(seat); break;
-      case "rematch": r = this.rematch(seat); break;
+      case "rematch": r = this.rematch(seat, msg); break;
       case "leave": r = this.leave(seat); break;
       case "ping": r = { ok: true }; break;
       default: return { error: "unknown_type" };
@@ -149,12 +152,16 @@ export class RoomCore {
   }
 
   submitPlacement(seat, msg) {
-    if (this.s.phase !== "placement") return { error: "not_placement" };
+    // Also while waiting: the host may keep editing their placement
+    // while recruiting; it locks once they become ready on join.
+    if (this.s.phase !== "placement" && this.s.phase !== "waiting")
+      return { error: "not_placement" };
     if (!validOrder(msg.order)) return { error: "bad_order" };
     const jr = msg.jokerRole;
     if (!Number.isInteger(jr) || jr < 1 || jr > 13) return { error: "bad_joker_role" };
     const p = this.s.players[seat];
-    p.ready = false; // editing after Ready cancels it
+    if (p.ready) return { error: "already_ready" }; // locked once ready
+    p.ready = false;
     p.order = msg.order.slice();
     p.jokerRole = jr;
     if (msg.avatar) p.avatar = cleanAvatar(msg.avatar);
@@ -411,16 +418,23 @@ export class RoomCore {
     s.turnRemainingMs = null;
     return { ok: true };
   }
-  rematch(seat) {
+  rematch(seat, msg = {}) {
     const s = this.s;
     if (s.phase !== "finished") return { error: "not_finished" };
-    s.players[seat].rematch = true;
+    // Each player picks same placement or a shuffled one; mixed
+    // combinations are fine (opponent same, me shuffled).
+    s.players[seat].rematch = msg.shuffle ? "shuffle" : "same";
     if (s.players.every((p) => p && p.rematch)) {
-      // Swap colors and first player; placements stay as submitted
-      // (clients show them under the new color and may edit).
+      // Swap colors and first player. Same-deck voters keep their
+      // placement; shuffle voters get a random placement and Joker
+      // role pre-filled (clients adopt it and may still edit).
       for (const p of s.players) {
         p.color = p.color === "red" ? "black" : "red";
         p.ready = false;
+        if (p.rematch === "shuffle") {
+          p.order = shuffleArr([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+          p.jokerRole = 1 + Math.floor(Math.random() * 13);
+        }
         p.rematch = false;
       }
       s.nextFirstSeat = s.firstSeat === null ? null : otherSeat(s.firstSeat);
@@ -515,6 +529,12 @@ export class RoomCore {
       } : null),
       turnDeadline: s.turnDeadline,
       turnRemainingMs: s.turnRemainingMs,
+      // Own placement only (never the opponent's), so a shuffled
+      // rematch deck can be adopted by the client.
+      ownPlacement: s.players[seat] && s.players[seat].order
+        ? { order: s.players[seat].order.slice(),
+            jokerRole: s.players[seat].jokerRole }
+        : null,
       battle: null,
     };
     const b = s.battle;
