@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  RoomCore, TURN_LIMIT_MS, DISCONNECT_GRACE_MS,
+  RoomCore, CLOCK_INITIAL_MS, CLOCK_INCREMENT_MS, DISCONNECT_GRACE_MS,
 } from "../src/room.js";
 import { validPlay } from "../src/game.js";
 
@@ -103,15 +103,31 @@ test("invalid combo (kicker) is rejected", () => {
   }
 });
 
-test("turn timeout auto-passes (54s)", () => {
+test("Fischer clock: 162s, +5s per move, timeout auto-passes", () => {
+  assert.equal(CLOCK_INITIAL_MS, 162_000);
+  assert.equal(CLOCK_INCREMENT_MS, 5_000);
   const { room, clock } = makeRoom();
   startBattle(room);
   const cur = room.state.battle.current;
-  clock.advance(TURN_LIMIT_MS + 1);
+  assert.deepEqual(room.viewFor(0).clocks.map((c) => c.remainingMs),
+    [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS]);
+  clock.advance(12_000); // think 12s, then move: -12 +5
+  const r = room.handle(cur, { type: "play_cards", cardIds: legalPlay(room, cur) });
+  assert.equal(r.ok, true);
+  assert.equal(room.state.clocks[cur], CLOCK_INITIAL_MS - 7_000);
+  // Opponent lets the whole clock run out: auto-pass, not a loss,
+  // and the +5s increment leaves 5s for their next turn.
+  const opp = 1 - cur;
+  clock.advance(CLOCK_INITIAL_MS + 1);
   assert.equal(room.tick(), true);
-  assert.equal(room.state.battle.current, 1 - cur);
+  assert.equal(room.state.phase, "battle");
+  assert.equal(room.state.battle.current, cur);
+  assert.equal(room.state.clocks[opp], CLOCK_INCREMENT_MS);
   const last = room.state.battle.log.filter((e) => e.kind === "play").at(-1);
   assert.equal(last.timeout, true);
+  assert.equal(last.actor, opp);
+  // Replay records the timeout pass.
+  assert.equal(room.state.battle.replay.a.at(-1)[4], 1);
 });
 
 test("disconnect pauses turn timer; grace expiry forfeits (2min)", () => {
@@ -122,7 +138,7 @@ test("disconnect pauses turn timer; grace expiry forfeits (2min)", () => {
   clock.advance(10_000);
   room.setConnected(cur, false);
   assert.equal(room.state.turnDeadline, null);
-  assert.ok(room.state.turnRemainingMs <= TURN_LIMIT_MS - 10_000 + 50);
+  assert.ok(room.state.turnRemainingMs <= CLOCK_INITIAL_MS - 10_000 + 50);
   clock.advance(60_000);
   room.tick();
   assert.equal(room.state.phase, "battle"); // still within grace, timer paused
@@ -159,6 +175,7 @@ test("surrender and rematch swap color and first player", () => {
   room.handle(1, { type: "ready" });
   assert.equal(room.state.phase, "battle");
   assert.equal(room.state.firstSeat, 1 - firstBefore);
+  assert.deepEqual(room.state.clocks, [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS]);
 });
 
 test("separate decks and revive window validation", () => {
@@ -296,13 +313,9 @@ test("non-turn player disconnect: grace expiry forfeits, remaining wins", () => 
   const cur = room.state.battle.current;
   const opp = 1 - cur;
   room.setConnected(opp, false); // not their turn
-  // Turn timer keeps running for the remaining player; even after it
-  // auto-passes to the disconnected side, grace expiry forfeits.
-  clock.advance(TURN_LIMIT_MS + 1);
-  room.tick();
-  assert.equal(room.state.phase, "battle");
-  assert.equal(room.state.battle.current, opp);
-  clock.advance(DISCONNECT_GRACE_MS);
+  // The remaining player's clock keeps running, but the 2-minute
+  // grace expires before the 162s clock, so disconnect forfeits.
+  clock.advance(DISCONNECT_GRACE_MS + 1);
   assert.equal(room.tick(), true);
   assert.equal(room.state.phase, "finished");
   assert.equal(room.state.battle.winner, cur);

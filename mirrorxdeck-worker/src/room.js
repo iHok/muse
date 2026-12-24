@@ -8,7 +8,8 @@ import {
   setG, setLang, setSeed, getSeedState, setSeedState, resetCardSeq, shuffleArr,
 } from "./game.js";
 
-export const TURN_LIMIT_MS = 54_000;
+export const CLOCK_INITIAL_MS = 162_000; // Fischer: 162s each
+export const CLOCK_INCREMENT_MS = 5_000; // +5s after each move
 export const DISCONNECT_GRACE_MS = 120_000; // 2 minutes
 export const WAITING_TTL_MS = 30 * 60_000;
 export const PLACEMENT_TTL_MS = 10 * 60_000;
@@ -60,6 +61,7 @@ export class RoomCore {
       ],
       battle: null, firstSeat: null, nextFirstSeat: null,
       turnDeadline: null, turnRemainingMs: null,
+      clocks: [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS],
       lastOpIds: [[], []],
       closeReason: null,
     };
@@ -223,6 +225,7 @@ export class RoomCore {
       f: first, s: seed, a: [],
     };
     s.battle = battle;
+    s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
     s.phase = "battle";
     this.armDisconnectClocks();
     s.phaseAt = this.now;
@@ -255,13 +258,42 @@ export class RoomCore {
   armTurnTimer() {
     const b = this.s.battle;
     const cur = this.s.players[b.current];
+    if (!Array.isArray(this.s.clocks))
+      this.s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
+    const remain = Math.max(0, this.s.clocks[b.current]);
     if (cur.connected) {
-      this.s.turnDeadline = this.now + TURN_LIMIT_MS;
+      this.s.turnDeadline = this.now + remain;
       this.s.turnRemainingMs = null;
     } else {
       this.s.turnDeadline = null;
-      this.s.turnRemainingMs = TURN_LIMIT_MS;
+      this.s.turnRemainingMs = remain;
     }
+  }
+  // Charge elapsed thinking time to `seat` and add the Fischer
+  // increment (uncapped). Timeout pass: clock hit 0, then +5s, so
+  // the player's next turn starts with 5 seconds.
+  chargeClock(seat, timeout) {
+    if (!Array.isArray(this.s.clocks))
+      this.s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
+    let remain;
+    if (timeout) remain = 0;
+    else if (this.s.turnDeadline !== null)
+      remain = Math.max(0, this.s.turnDeadline - this.now);
+    else if (this.s.turnRemainingMs !== null)
+      remain = Math.max(0, this.s.turnRemainingMs);
+    else remain = Math.max(0, this.s.clocks[seat]);
+    this.s.clocks[seat] = remain + CLOCK_INCREMENT_MS;
+  }
+  clockRemainingMs(seat) {
+    if (!Array.isArray(this.s.clocks)) return CLOCK_INITIAL_MS;
+    const b = this.s.battle;
+    if (b && !b.over && this.s.phase === "battle" && b.current === seat) {
+      if (this.s.turnDeadline !== null)
+        return Math.max(0, this.s.turnDeadline - this.now);
+      if (this.s.turnRemainingMs !== null)
+        return Math.max(0, this.s.turnRemainingMs);
+    }
+    return Math.max(0, this.s.clocks[seat]);
   }
 
   playCards(seat, msg) {
@@ -301,6 +333,7 @@ export class RoomCore {
       if (new Set(msg.revivePickIds).size !== msg.revivePickIds.length)
         return { error: "bad_revive_picks" };
     }
+    this.chargeClock(seat, !!msg.timeout);
     this.resolvePlay(seat, cards, revivePicks, !!msg.timeout);
     return { ok: true };
   }
@@ -493,7 +526,7 @@ export class RoomCore {
       }
     }
     if (s.phase === "closed") { if (changed) this.bump(); return changed; }
-    // Turn timeout: auto-pass if legal, else random 1 card.
+    // Clock timeout: auto-pass if legal, else random 1 card (not a loss).
     if (s.phase === "battle" && s.battle && !s.battle.over &&
         s.turnDeadline !== null && this.now >= s.turnDeadline) {
       const seat = s.battle.current;
@@ -551,6 +584,11 @@ export class RoomCore {
       } : null),
       turnDeadline: s.turnDeadline,
       turnRemainingMs: s.turnRemainingMs,
+      clocks: [0, 1].map((i) => ({
+        remainingMs: this.clockRemainingMs(i),
+        running: s.phase === "battle" && !!s.battle && !s.battle.over &&
+          s.battle.current === i && s.turnDeadline !== null,
+      })),
       // Own placement only (never the opponent's), so a shuffled
       // rematch deck can be adopted by the client.
       ownPlacement: s.players[seat] && s.players[seat].order

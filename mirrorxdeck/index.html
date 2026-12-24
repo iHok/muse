@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#052019">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ミラクデク">
+<link rel="manifest" id="pwaManifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%83%8F%3C%2Ftext%3E%3C%2Fsvg%3E">
 <title>ミラクデク</title>
 <meta name="description" content="ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム。好きなキャラを好きな数字に置いて、数値とキャラの役を同時に作ろう。CPU対戦・オンライン対戦対応。 / MirrorXDeck — a card battler combining poker hands with character effects. Place your favorite characters on your favorite numbers and build number and character combos at once. Play vs CPU or online.">
 <meta property="og:type" content="website">
@@ -132,7 +138,7 @@ section.box h2{font-size:13.5px;margin:1px 0 5px}
    half and long lines wrap instead (taller row, accepted). */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .slot{display:flex;flex-direction:column;min-width:0;background:var(--card);color:var(--cardink);border:2px solid transparent;border-radius:9px;padding:5px 6px 3px;text-align:left;width:100%;min-height:70px;position:relative}
-.slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px #7a5a12}
+.slot.sel{border-color:var(--gold);background:#fff3c4;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.45);transform:translateY(-2px)}
 .slot .eff{font-size:12px;line-height:1.42;color:#3c4a40;margin-bottom:3px}
 .slot .effrow{display:flex;align-items:baseline}
 .slot .ranklab{flex:none;width:2.62em;font-size:13px;font-weight:800;white-space:nowrap}
@@ -153,7 +159,6 @@ section.box h2{font-size:13.5px;margin:1px 0 5px}
    of spilling past the frame edge */
 .slot.joker .jokertap{font-size:9.8px;letter-spacing:-.02em;color:#5a6b5e;margin-top:1px;overflow-wrap:anywhere}
 .slot.joker .role{border-top-color:#a9bede}
-#selInfo:empty{display:none}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12.5px}
 .btn:disabled{opacity:.45;cursor:default}
@@ -164,6 +169,9 @@ section.box h2{font-size:13.5px;margin:1px 0 5px}
 .btn.danger{background:#5c2723;border-color:#8a443d}
 select,input[type=text],input[type=number]{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px;min-height:34px}
 .deckrow{display:flex;gap:6px;margin-top:6px;align-items:stretch}
+.deckcoderow{display:flex;gap:6px;margin-top:4px;flex-wrap:nowrap}
+.deckcoderow input{flex:1 1 auto;min-width:0;background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:7px 9px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.deckcoderow .btn{flex:0 0 auto;font-weight:800}
 .deckrow select{flex:1;min-width:0;min-height:44px;padding:8px;font-size:15px}
 .iconbtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;width:44px;min-height:44px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .iconbtn:disabled{opacity:.4}
@@ -175,7 +183,7 @@ select,input[type=text],input[type=number]{font:inherit;background:var(--chip);c
 .cpudeckbtn:not(.on){filter:grayscale(1);opacity:.55}
 .cpudeckbtn:disabled{opacity:.35}
 .deckstartbtn{flex:none;background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border:1px solid #c79a2e;border-radius:9px;padding:0 12px;min-height:44px;font-size:14.5px;font-weight:900;line-height:1.3;white-space:nowrap}
-.deckstartbtn:disabled{opacity:.42;cursor:default;filter:grayscale(.45)}
+.deckstartbtn:disabled{opacity:.35;cursor:default;filter:grayscale(1);background:#5a5a4a;color:#cfcfc4}
 details.rules{background:rgba(10,33,25,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 details.rules summary{font-weight:700;cursor:pointer;padding:4px 0;font-size:13px}
 .rules h3{font-size:12.5px;margin:10px 0 4px;color:var(--gold)}
@@ -229,7 +237,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .status.crit .hpnum,.status.crit .hpbar i{animation:none}
 }
 .chips{display:flex;gap:5px;flex-wrap:wrap;font-size:11.5px;min-height:20px;align-items:center;margin-top:4px}
-.chip{background:rgba(6,24,18,.45);border:1px solid #3a6a57;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip.clock{font-variant-numeric:tabular-nums;font-weight:800}.chip.clock.low{color:#ffd24d;border-color:#ffd24d}.chip.clock.crit{color:#ff7b6b;border-color:#ff7b6b;animation:clockBlink 1s steps(2) infinite}@keyframes clockBlink{50%{opacity:.45}}.chip{background:rgba(6,24,18,.45);border:1px solid #3a6a57;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .chip.buff{border-color:#5b5fc7;color:#a5b4fc}
 .chip.endure{border-color:#1f7a6d;color:#5eead4}
 .chip.full{border-color:#2f5fb8;color:#8fc1ff}
@@ -462,14 +470,13 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .rules table.effecttable td:first-child{white-space:nowrap;width:1%;text-align:center;font-size:14px}
 .rules table.effecttable td:nth-child(2){font-weight:700;white-space:nowrap;width:1%}
 .rules table.effecttable th:first-child{text-align:center}
-.rules table.effecttable{table-layout:fixed}
+.rules table.effecttable{table-layout:auto;width:100%}
 .rules table.effecttable td{overflow-wrap:anywhere;word-break:break-word}
-.rules table.effecttable td.fx{line-height:1.65;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.rules table.effecttable td.fx{line-height:1.65;width:1%;white-space:nowrap}
 @media (max-width:759px){
   .rules table.effecttable{font-size:11px}
   .rules table.effecttable td,.rules table.effecttable th{padding:3px 4px}
-  .rules table.effecttable td:first-child{width:2em}
-  .rules table.effecttable td:nth-child(2){width:4.6em;white-space:normal}
+  :root[lang="en"] .rules table.effecttable td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
 }
 .dsep-turn{display:flex;align-items:center;gap:9px;margin:11px 0 4px;color:var(--gold);
   font-weight:900;font-size:12.5px;letter-spacing:.1em;text-align:center}
@@ -677,7 +684,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   h1 .titleicon{font-size:18px}
   .subtitle{font-size:12.5px;margin-bottom:12px}
   .langbtn{font-size:12.5px;padding:5px 14px}
-  .sharebtn{font-size:12.5px;padding:5px 14px}
+.versionline{color:var(--sub);font-size:10.5px;margin-top:2px}
+.sharebtn{font-size:12.5px;padding:5px 14px}
   .quickbtn{padding:13px;font-size:16px;border-radius:11px}
   .quickhint{font-size:11.5px;margin:6px 2px 0}
   .seg button{min-height:50px}
@@ -739,6 +747,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 @media (min-width:1080px){
   .wrap{max-width:1200px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   .toprow{grid-column:1/-1}
+  .subtitle{grid-column:1/-1}
   .quickrow{align-self:center}
   .quickhint{align-self:center;margin:0;font-size:12px;line-height:1.6}
   .setup-color,.setup-mode{margin-top:18px}
@@ -853,12 +862,18 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
       <p class="facenote" id="faceNote"></p>
     </div>
     <p class="hint" id="placeHint">枠を2つタップで交換できます（長押しでキャラの説明）</p>
-    <p class="hint" id="selInfo"></p>
     <div class="grid" id="placeGrid"></div>
     <div class="btnrow">
       <button class="btn big" id="btnShuffle"></button>
       <button class="btn primary big" id="btnStart"></button>
     </div>
+    <div class="deckcoderow">
+      <input id="deckCodeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="deck code">
+      <button class="btn" id="btnCopyDeckCode"></button>
+      <button class="btn" id="btnImportDeckCode"></button>
+      <button class="btn" id="btnShareDeck"></button>
+    </div>
+    <p class="hint" id="deckCodeMsg"></p>
   </section>
 
   <section class="box setup-decks">
@@ -951,6 +966,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   <footer class="authorfooter" id="authorFooter">
     <div class="footerlogo" aria-hidden="true">🃏</div>
     <div>Created by iHok ( <a href="https://x.com/ihokya" target="_blank" rel="noopener noreferrer">𝕏</a> / <a href="https://github.com/iHok" target="_blank" rel="noopener noreferrer">GitHub</a> ) with <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" title="Invite code: 6EIMR2">Muse</a> (invite code: 6EIMR2).</div>
+    <div class="versionline" id="versionLine"></div>
   </footer>
 </div>
 
@@ -1001,8 +1017,8 @@ var ROLES=[
   descJa:"数字に比例したダメージ。安定した攻撃役。",descEn:"Damage scaling with the number. A steady attacker."},
  {id:2,icon:"🛡️",ja:"守護者",en:"Guardian",formulaJa:"🛡️n+3＋4〜10は✊耐える／11〜13は🧱完全防御（1〜3は追加なし）",
   formulaEn:"🛡️n+3 + ✊Endure on 4-10 / 🧱Full guard on 11-13 (nothing extra on 1-3)",
-  fxJa:["🛡️n+3","1〜3","　追加なし","4〜10","　✊耐える","11〜13","　🧱完全防御"],
-  fxEn:["🛡️n+3","1-3","　nothing extra","4-10","　✊Endure","11-13","　🧱Full guard"],
+  fxJa:["🛡️n+3","4〜10","　✊耐える","11〜13","　🧱完全防御"],
+  fxEn:["🛡️n+3","4-10","　✊Endure","11-13","　🧱Full guard"],
   descJa:"n+3のシールドに加え、4〜10は次の相手ターンの間ダメージでHPが1未満にならない✊耐える、11〜13は通常ダメージと貫通を全て無効化する🧱完全防御（毒は通過、破盾はシールドがある時だけ有効）。1〜3はシールドのみ。",
   descEn:"Shield of n+3 plus, on 4-10, ✊Endure (HP cannot drop below 1 during the next enemy turn), or on 11-13, 🧱Full guard (negates normal damage and pierce; poison passes, shield-break works only while shield remains). On 1-3, shield only."},
  {id:3,icon:"✨",ja:"僧侶",en:"Priest",formulaJa:"✨n+3＋☠️-ceil(0.4(n+3))",formulaEn:"✨n+3 + ☠️-ceil(0.4(n+3))",
@@ -1017,14 +1033,14 @@ var ROLES=[
   descEn:"Poisons the foe for ☠️ceil(0.5n). At their turn start it hits HP through shield, then drops by ceil(poison/3). Poison cannot reduce HP below 1."},
  {id:7,icon:"⚗️",ja:"錬金術師",en:"Alchemist",formulaJa:"🛡️ceil(0.25n)＋8〜13は1枚ドロー／他は⬆️強化ceil(0.25n)（7は♥・♠側がドロー）",
   formulaEn:"🛡️ceil(0.25n) + draw on 8-13 / ⬆️buff ceil(0.25n) otherwise (♥/♠ 7 draws)",
-  fxJa:["🛡️ceil(0.25n)","低","　⬆️ceil(0.25n)","または","高","　🃏ドロー1"],
-  fxEn:["🛡️ceil(0.25n)","Low","　⬆️ceil(0.25n)","or","High","　🃏draw 1"],
+  fxJa:["🛡️ceil(0.25n)","低⬆️ceil(0.25n)","または","高🃏ドロー1"],
+  fxEn:["🛡️ceil(0.25n)","Low ⬆️ceil(0.25n)","or","High 🃏draw 1"],
   descJa:"小さいシールドと、手札効果。8〜13はドロー、1〜6は次のプレイへの強化。7はマークの強い方（♥／♠側）がドローで、もう片方が強化。",
   descEn:"Small shield plus a hand effect: draw on 8-13, buff for your next play on 1-6. Of the 7s, the stronger suit (♥/♠) draws and the other buffs."},
  {id:8,icon:"🗡️",ja:"盗賊",en:"Thief",formulaJa:"💥ceil(0.2n)（1〜3干渉なし／4〜10破棄／11〜13は盗むのみ）",
   formulaEn:"💥ceil(0.2n) (1-3 no interference / 4-10 discard / 11-13 steal only)",
-  fxJa:["💥ceil(0.2n)","1〜3","　干渉なし","4〜10","　破棄","11〜13","　盗むのみ"],
-  fxEn:["💥ceil(0.2n)","1-3","　no interference","4-10","　discard","11-13","　steal only"],
+  fxJa:["💥ceil(0.2n)","4〜10","　破棄","11〜13","　盗むのみ"],
+  fxEn:["💥ceil(0.2n)","4-10","　discard","11-13","　steal only"],
   descJa:"4〜10は相手の手札をランダムに1枚破棄する（1〜3は干渉なし）。11〜13は通常ダメージなしで代わりに1枚盗む（自分の手札が上限なら破棄）。",
   descEn:"On 4-10, discards a random card from the foe's hand (no interference on 1-3). On 11-13, no normal damage; instead steal a card (discard if your hand is full)."},
  {id:9,icon:"📖",ja:"賢者",en:"Sage",formulaJa:"✨ceil(0.4n)＋⬆️強化ceil(0.6n)",formulaEn:"✨ceil(0.4n) + ⬆️Buff ceil(0.6n)",
@@ -1040,8 +1056,8 @@ var ROLES=[
   descJa:"守りながら攻撃するバランス型。",descEn:"Attacks while defending."},
  {id:12,icon:"🪦",ja:"死霊術師",en:"Necromancer",formulaJa:"💥ceil(0.25n)＋8〜13は⚰️復活／他は☠️毒ceil(0.25n)（7は♥・♠側が⚰️）",
   formulaEn:"💥ceil(0.25n) + ⚰️Revive on 8-13 / ☠️poison ceil(0.25n) otherwise (♥/♠ 7 revives)",
-  fxJa:["💥ceil(0.25n)","低","　☠️ceil(0.25n)","または","高","　⚰️復活"],
-  fxEn:["💥ceil(0.25n)","Low","　☠️ceil(0.25n)","or","High","　⚰️Revive"],
+  fxJa:["💥ceil(0.25n)","低☠️ceil(0.25n)","または","高⚰️復活"],
+  fxEn:["💥ceil(0.25n)","Low ☠️ceil(0.25n)","or","High ⚰️Revive"],
   descJa:"小さいダメージに加え、8〜13は⚰️復活：1つ前の自分のターンから現在までに捨てられたカード（別山札でも相手の捨札を含む）から1枚選んで手札に戻す（ジョーカーと、復活持ちの死霊術師は対象外。対象が無い時は山札から1枚引く）。1〜6は相手に毒を付ける。7はマークの強い方（♥／♠側）が⚰️復活で、もう片方が毒。",
   descEn:"Small damage plus, on 8-13, ⚰️Revive: choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand (Jokers and Necromancers with Revive are not eligible; draw 1 from the deck if there is none). On 1-6, poison the foe. Of the 7s, the stronger suit (♥/♠) revives and the other poisons."},
  {id:13,icon:"🪓",ja:"狂戦士",en:"Berserker",formulaJa:"💥(n+1)+ceil(0.4n)＋🩸自傷ceil(0.3n)+1",
@@ -1088,7 +1104,7 @@ function comboName(name){
 }
 var T={
  ja:{subtitle:"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム",color:"1. 自分の色",mode:"2. 山札ルール",settings:"4. 設定変更",avatarLabel:"あなた",sound:"効果音",soundStyleLabel:"効果音の種類",soundOn:"🔊 有り",soundOff:"🔇 無し",music:"音楽",musicStyleLabel:"曲名",musicOn:"🎵 有り",musicOff:"🔇 無し",situation:"状況",sitOn:"オン",sitOff:"オフ",situationLabel:"状況",situationReset:"状況の音楽設定をリセット",situationResetQ:"各状況の音楽設定を初期値に戻し、状況をオフにしますか？",situationResetYes:"リセットする",inst:"音色",instLabel:"音色",tempo:"テンポ",tempoLabel:"テンポ",volume:"音量",cpuEasy:"弱い",cpuNormal:"普通",cpuHard:"強い",sfxVolume:"効果音の音量",musicVolume:"音楽の音量",place:"3. キャラ配置",avatarTitle:"自分の絵文字を選ぶ",
-  decks:"保存デッキ",
+  decks:"保存デッキ",deckCodeCopy:"コピー",deckCodeImport:"読込",deckShare:"共有",deckCodePh:"デッキコード",deckCodeCopied:"コピーしました ✓",deckCodeApplied:"デッキを適用しました ✓",deckCodeInvalid:"コードが正しくありません",
   quick:"🔀 シャッフル",
   placeStart:"⚔️ 配置デッキ",selectedStart:"開始",
   quickHint:"シャッフルは、自分の配置とジョーカーの初期役割をランダムに決めて、そのまま対戦を始めます。色と山札ルールは下の選択を使います。",
@@ -1098,7 +1114,7 @@ var T={
   faceNote:"( )内は絵札ボーナス",
   placeHint:"枠を2つタップで交換できます（長押しでキャラの説明）",selected:function(n){return n+"を選択中"},
   shuffle:"配置シャッフル",start:"対戦開始▶︎",saveDeck:"新規保存",overwriteDeck:"上書き保存",applyDeck:"選択を読込",
-  noDeck:"（保存なし）",deckHint:"保存デッキを選んで読込・上書き保存・開始できます。🤖をオンにすると、選択中のデッキがCPU側に適用されます。次回は最後に使ったデッキ（なければ1番目）が初期選択です。",cpuDeckToggle:"CPUに保存デッキを適用",
+  noDeck:"（保存なし）",deckHint:"🤖をオンにすると、選択中のデッキがCPU側に適用されます。次回は最後に使ったデッキ（なければ1番目）が初期選択です。",cpuDeckToggle:"CPUに保存デッキを適用",
   rules:"・各種説明",skinTone:"肌色を選ぶ",jokerTap:"プレイ中は、ダブルタップで役割変更",jokerWild:"数値マーク万能",
   you:"あなた",cpu:"CPU",turn:function(n){return "ターン"+n},surrender:"🏳️ 降参",detail:"📜 詳細",
   play:function(n){return n+"枚を出す"},pass:"パス",invalid:"役が不成立です",pickCards:"カードを選んでください（未選択＝パス）",
@@ -1125,7 +1141,7 @@ var T={
   shieldChip:function(n){return "🛡️"+n},hp1:"✊耐えるでHP1残り",hp1First:"✊耐える（ターン1）でHP1残り",hp1Self:"🩸自傷ではHP1残り",fullBlocked:"🧱完全防御で無効",
   reviveTitle:"⚰️ 復活させるカードを選ぶ",reviveSub:"1つ前の自分のターンから現在までに捨てられたカードから1枚選んで手札に戻します（別山札でも相手の捨札を含みます）。ジョーカーと、復活持ちの死霊術師は対象外です。"},
  en:{subtitle:"A card battler combining poker with character effects",color:"1. Your color",mode:"2. Deck rule",settings:"4. Settings",avatarLabel:"You",sound:"Sound",soundStyleLabel:"Sound type",soundOn:"🔊 On",soundOff:"🔇 Off",music:"Music",musicStyleLabel:"Song",musicOn:"🎵 On",musicOff:"🔇 Off",situation:"Situation",sitOn:"On",sitOff:"Off",situationLabel:"Situation",situationReset:"Reset situation music settings",situationResetQ:"Reset every situation's music settings to the defaults and turn Situation off?",situationResetYes:"Reset",inst:"Instrument",instLabel:"Instrument",tempo:"Tempo",tempoLabel:"Tempo",volume:"Volume",cpuEasy:"Easy",cpuNormal:"Normal",cpuHard:"Hard",sfxVolume:"Sound volume",musicVolume:"Music volume",place:"3. Character placement",avatarTitle:"Choose your emoji",
-  decks:"Saved decks",
+  decks:"Saved decks",deckCodeCopy:"Copy",deckCodeImport:"Load",deckShare:"Share",deckCodePh:"Deck code",deckCodeCopied:"Copied ✓",deckCodeApplied:"Deck applied ✓",deckCodeInvalid:"Invalid code",
   quick:"🔀 Shuffle",
   placeStart:"⚔️ Placement",selectedStart:"Start",
   quickHint:"Shuffle randomizes your placement and the Joker's starting role, then starts the battle. Your color and deck rule selections below are used.",
@@ -1135,7 +1151,7 @@ var T={
   faceNote:"( ) = face-card bonus",
   placeHint:"Tap two frames to swap them (long-press for the character description)",selected:function(n){return n+" selected"},
   shuffle:"Shuffle placement",start:"Start battle ▶︎",saveDeck:"Save new",overwriteDeck:"Overwrite",applyDeck:"Load selected",
-  noDeck:"(none saved)",deckHint:"Pick a saved deck to load it, overwrite it with the current placement, or start with it. Turn 🤖 on to apply the selected deck to the CPU side. Next time, the last deck used (or the first) is preselected.",cpuDeckToggle:"Apply saved deck to CPU",
+  noDeck:"(none saved)",deckHint:"Turn 🤖 on to apply the selected deck to the CPU side. Next time, the last deck used (or the first) is preselected.",cpuDeckToggle:"Apply saved deck to CPU",
   rules:"・Explanations",skinTone:"Choose skin tone",jokerTap:"In battle, double-tap to change role",jokerWild:"Wild num/suit",
   you:"You",cpu:"CPU",turn:function(n){return "Turn "+n},surrender:"🏳️ Give up",detail:"📜 Log",
   play:function(n){return "Play "+n},pass:"Pass",invalid:"No combo formed",pickCards:"Pick cards (none = pass)",
@@ -2006,7 +2022,7 @@ function cardBadge(kind,cb){
 
 /* ================= game state ================= */
 var setup={mode:"mix",color:"red",placeColor:"red",modeRandom:false,colorRandom:false,order:shuffleArr([1,2,3,4,5,6,7,8,9,10,11,12,13]),
-  jokerRole:1+Math.floor(Math.random()*13),selFrame:-1,decks:[],deckSel:"",cpuSavedDeck:false,avatar:"👱",avatarTone:"",sound:false,soundStyle:"card1",music:false,musicSong:"calm",musicInst:"piano",musicTempo:"normal",musicSituation:false,musicSituationPreview:"normal",
+  jokerRole:1+Math.floor(Math.random()*13),selFrame:-1,decks:[],deckSel:"",cpuSavedDeck:false,avatar:"👱",avatarTone:"",sound:false,soundStyle:"card1",soundStyleSwapped:true,music:false,musicSong:"calm",musicInst:"piano",musicTempo:"normal",musicSituation:false,musicSituationPreview:"normal",
   /* Per-状況 music settings (正常/注意/ピンチ/勝利/敗北), each
      starting at the plain defaults: 音楽 無し・静か・ピアノ・通常.
      A setting's `set` flag marks a situation the player edited
@@ -2151,10 +2167,12 @@ function noiseHit(dur,vol,delay,freq,type,slideTo,q,attack){
   src.connect(f);f.connect(g);g.connect(audioDest||sfxGain);
   src.start(t0);src.stop(t0+dur+0.05);
 }
-/* Sound types (the pulldown right of 有り): "card3" is the
+/* Sound types (the pulldown right of 有り): "card1" is the
    original card-handling set (filtered-noise flicks, riffles and
-   slaps), kept as-is; "card1" (soft, felt-like low thuds) and
-   "card2" (muted paper) are calmer takes on it. In all three,
+   slaps), kept as-is (it was カード3 until the 2026-12-25 swap,
+   and is now the default); "card3" (soft, felt-like low thuds,
+   formerly カード1) and "card2" (muted paper) are calmer takes
+   on it. In all three,
    win / lose / draw are pitched phrases, not card sounds.
    "electronic" is the original electronic set; "wood" and "bell"
    share the same melodies on different instruments; "drum" is
@@ -2168,18 +2186,18 @@ var SOUND_STYLES=[
  {id:"bell",ja:"鈴の音",en:"Bells"},
  {id:"drum",ja:"太鼓",en:"Drums"}];
 function soundStyleId(){
-  if(setup.soundStyle==="card")return "card3"; /* pre-rename saves */
+  if(setup.soundStyle==="card")return "card1"; /* pre-rename saves: the old "card" set is now カード1 */
   for(var i=0;i<SOUND_STYLES.length;i++)
     if(SOUND_STYLES[i].id===setup.soundStyle)return setup.soundStyle;
   return "card1";
 }
 /* --- card handling: paper noise (result sounds excepted) ---
-   variant "card3" is the original bright set; "card1" keeps only
+   variant "card1" is the original bright set; "card3" keeps only
    the low, felt-like part (slow attack, lowpass, half volume)
    and "card2" is the same paper sounds muted and slowed. */
 function paperHit(delay,vol,dur,from,to,variant){
   dur=dur||0.08;from=from||1600;to=to||700;
-  if(variant==="card1"){
+  if(variant==="card3"){
     if(from<to)noiseHit(dur*1.6,vol*0.5,delay,Math.min(from,550),
       "lowpass",Math.min(to,950),0.7,0.035);
     else noiseHit(dur*1.6,vol*0.5,delay,Math.min(from,900),
@@ -2197,7 +2215,7 @@ function cardFlick(delay,vol,up,variant){
   paperHit(delay,vol,0.075,up?900:3000,up?3400:850,variant);
 }
 function cardTap(delay,vol,variant){
-  if(variant==="card1"){
+  if(variant==="card3"){
     noiseHit(0.07,vol*0.55,delay,650,"lowpass",300,1,0.02);
     tone(120,0.07,"sine",vol*0.4,delay,75,0.008);return;
   }
@@ -2210,7 +2228,7 @@ function cardTap(delay,vol,variant){
 }
 function cardSlap(delay,vol,variant){
   paperHit(delay,vol*0.8,0.07,2400,700,variant);
-  if(variant==="card1"){
+  if(variant==="card3"){
     noiseHit(0.12,vol*0.55,delay,520,"lowpass",220,1,0.02);
     tone(92,0.12,"sine",vol*0.5,delay,58,0.008);return;
   }
@@ -2222,7 +2240,7 @@ function cardSlap(delay,vol,variant){
   tone(104,0.1,"sine",vol*0.75,delay,56,0.003);
 }
 function cardRiffle(delay,count,vol,interval,variant){
-  if(variant&&variant!=="card3")interval*=1.3;
+  if(variant&&variant!=="card1")interval*=1.3;
   for(var i=0;i<count;i++)
     paperHit(delay+i*interval,vol*(0.75+0.125*(i%3)),0.05,
       1500+((i*613)%1700),900+((i*389)%1200),variant);
@@ -2230,14 +2248,14 @@ function cardRiffle(delay,count,vol,interval,variant){
 /* Win / lose / draw in the card types are NOT card sounds: a
    paper riffle read as shuffling, so the result is a short
    pitched phrase instead (soft sine with a quiet octave, no
-   noise at all). card1 is the quietest, card3 a touch brighter,
+   noise at all). card3 is the quietest, card1 a touch brighter,
    matching how the three card types differ elsewhere. */
 function cardResultTone(freq,delay,vol,dur,variant){
-  tone(freq,dur,variant==="card3"?"triangle":"sine",vol,delay,null,0.01);
+  tone(freq,dur,variant==="card1"?"triangle":"sine",vol,delay,null,0.01);
   tone(freq*2,dur*0.6,"sine",vol*0.22,delay,null,0.008);
 }
 function cardResultSfx(name,variant){
-  var vol=variant==="card1"?0.1:variant==="card2"?0.115:0.13;
+  var vol=variant==="card3"?0.1:variant==="card2"?0.115:0.13;
   var notes,i;
   if(name==="win"){
     notes=[523,659,784,1047];
@@ -2266,7 +2284,7 @@ function cardSfx(name,arg,variant){
       /* A flowing slide (すっ), not a play sound: one long noise
          swell with a slow attack and no tap at the end, quieter
          and duller than the combo accent. */
-      if(variant==="card1")noiseHit(0.38,0.05,0,650,"lowpass",380,0.7,0.1);
+      if(variant==="card3")noiseHit(0.38,0.05,0,650,"lowpass",380,0.7,0.1);
       else if(variant==="card2")noiseHit(0.36,0.07,0,1000,"bandpass",550,0.65,0.09);
       else noiseHit(0.32,0.09,0,1600,"bandpass",700,0.7,0.08);
       break;
@@ -3278,7 +3296,7 @@ function saveLocal(){
        from before per-状況 settings still loads that one. */
     var normal=musicSettingFor("normal");
     localStorage.setItem(LS_KEY,JSON.stringify({mode:setup.mode,color:setup.color,modeRandom:setup.modeRandom,colorRandom:setup.colorRandom,order:setup.order,
-      jokerRole:setup.jokerRole,decks:setup.decks,deckSel:setup.deckSel,lang:lang,langChosen:langChosen,avatar:setup.avatar,avatarTone:setup.avatarTone,sound:setup.sound,soundStyle:setup.soundStyle,music:normal.music,musicSong:normal.song,musicInst:normal.inst,musicTempo:normal.tempo,musicSettings:setup.musicSettings,musicSituation:setup.musicSituation,musicSituationPreview:setup.musicSituationPreview,musicStyle:normal.song+"-"+normal.inst,sfxVolume:setup.sfxVolume,musicVolume:setup.musicVolume,cpuLevel:setup.cpuLevel}));
+      jokerRole:setup.jokerRole,decks:setup.decks,deckSel:setup.deckSel,lang:lang,langChosen:langChosen,avatar:setup.avatar,avatarTone:setup.avatarTone,sound:setup.sound,soundStyle:setup.soundStyle,soundStyleSwapped:setup.soundStyleSwapped,music:normal.music,musicSong:normal.song,musicInst:normal.inst,musicTempo:normal.tempo,musicSettings:setup.musicSettings,musicSituation:setup.musicSituation,musicSituationPreview:setup.musicSituationPreview,musicStyle:normal.song+"-"+normal.inst,sfxVolume:setup.sfxVolume,musicVolume:setup.musicVolume,cpuLevel:setup.cpuLevel}));
   }catch(e){}
 }
 function loadLocal(){
@@ -3306,9 +3324,24 @@ function loadLocal(){
       lang=d.lang;langChosen=true;
     }
     if(d.avatar)setup.avatar=d.avatar;
-    /* The old "card" set is now カード3; keep that selection. */
-    setup.soundStyle=d.soundStyle==="card"?"card3":
-      typeof d.soundStyle==="string"?d.soundStyle:"card1";
+    /* カード1/カード3 swap (2026-12-25): the preset definitions
+       under the two keys were exchanged and カード1 (the former
+       カード3 sound) is the default. Migrate a pre-swap save once
+       so the sound the player had keeps playing under its new
+       name (card3 -> card1, card1 -> card3; the even older "card"
+       set is the former カード3, so it becomes card1). The flag
+       is written back on the next save; unset stays the new
+       default card1. */
+    setup.soundStyleSwapped=true;
+    if(d.soundStyleSwapped===true){
+      setup.soundStyle=typeof d.soundStyle==="string"?d.soundStyle:"card1";
+    }else if(d.soundStyle==="card3"||d.soundStyle==="card"){
+      setup.soundStyle="card1";
+    }else if(d.soundStyle==="card1"){
+      setup.soundStyle="card3";
+    }else{
+      setup.soundStyle=typeof d.soundStyle==="string"?d.soundStyle:"card1";
+    }
     setup.music=d.music===true;
     /* Song and instrument used to be one combined pulldown
        ("calm-piano", or just "piano" before songs existed, which
@@ -3369,6 +3402,94 @@ function loadLocal(){
   }catch(e){}
 }
 
+
+/* ================= version / PWA / deck share code ================= */
+var VERSION="2026.12.25.0115";
+var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
+/* PWA manifest: static manifest.webmanifest (Japanese name) is the
+   fallback; when JS runs, swap in a blob manifest whose name
+   follows the UI language. Icon is the 🃏 SVG (icon.svg). */
+var manifestLang=null;
+function applyManifest(){
+  if(manifestLang===lang)return;manifestLang=lang;
+  try{
+    var ja=lang==="ja";
+    var m={name:ja?"ミラクデク":"MirrorXDeck",
+      short_name:ja?"ミラクデク":"MirrorXDeck",
+      description:ja?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム":
+        "A card battler combining poker with character effects",
+      lang:ja?"ja":"en",start_url:".",scope:".",display:"standalone",
+      background_color:"#052019",theme_color:"#052019",
+      icons:[{src:new URL("icon.svg",location.href).href,
+        sizes:"any",type:"image/svg+xml",purpose:"any"}]};
+    var link=document.getElementById("pwaManifest");
+    if(link)link.href=URL.createObjectURL(
+      new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+    var at=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if(at)at.setAttribute("content",m.short_name);
+  }catch(e){}
+}
+/* Deck share code: placement order (permutation of role ids 1-13,
+   factorial number system) + joker role (1-13) + color
+   (red/black/random) + mode (mix/sep/random), packed into one
+   BigInt, base36 uppercase with a 2-char checksum, e.g.
+   MD1-XXXXXXX-YY. ?deck=CODE applies it on load. */
+function deckCodeChecksum(str){
+  var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%1296;
+  return ("0"+h.toString(36).toUpperCase()).slice(-2);
+}
+function encodeDeckCode(d){
+  var avail=[1,2,3,4,5,6,7,8,9,10,11,12,13],perm=0n;
+  for(var i=0;i<13;i++){
+    var idx=avail.indexOf(d.order[i]);if(idx<0)return null;
+    perm=perm*BigInt(13-i)+BigInt(idx);avail.splice(idx,1);
+  }
+  var color=d.colorRandom?2:(d.color==="black"?1:0);
+  var mode=d.modeRandom?2:(d.mode==="sep"?1:0);
+  var v=((perm*13n+BigInt(d.jokerRole-1))*3n+BigInt(color))*3n+BigInt(mode);
+  var body=v.toString(36).toUpperCase();
+  return "MD1-"+body+"-"+deckCodeChecksum(body);
+}
+function decodeDeckCode(code){
+  if(typeof code!=="string")return null;
+  var m=code.trim().toUpperCase().replace(/\s+/g,"")
+    .match(/^MD1-?([0-9A-Z]+)-?([0-9A-Z]{2})$/);
+  if(!m||deckCodeChecksum(m[1])!==m[2])return null;
+  var v=0n;
+  for(var i=0;i<m[1].length;i++){
+    var c=parseInt(m[1][i],36);if(isNaN(c))return null;
+    v=v*36n+BigInt(c);
+  }
+  var mode=Number(v%3n);v/=3n;
+  var color=Number(v%3n);v/=3n;
+  var jokerRole=Number(v%13n)+1;v/=13n;
+  var fact=1n;for(var k=2;k<=13;k++)fact*=BigInt(k);
+  if(v>=fact)return null;
+  var avail=[1,2,3,4,5,6,7,8,9,10,11,12,13],order=[],rem=v;
+  for(var n=13;n>=1;n--){
+    var f=1n;for(var k2=2;k2<n;k2++)f*=BigInt(k2);
+    var idx=Number(rem/f);rem%=f;
+    order.push(avail.splice(idx,1)[0]);
+  }
+  return{order:order,jokerRole:jokerRole,
+    color:color===1?"black":"red",colorRandom:color===2,
+    mode:mode===1?"sep":"mix",modeRandom:mode===2};
+}
+function currentDeckCode(){
+  return encodeDeckCode({order:setup.order,jokerRole:setup.jokerRole,
+    color:setup.color,colorRandom:setup.colorRandom,
+    mode:setup.mode,modeRandom:setup.modeRandom});
+}
+function applyDeckCode(code){
+  var d=decodeDeckCode(code);if(!d)return false;
+  setup.order=d.order;setup.jokerRole=d.jokerRole;
+  setup.color=d.color;setup.colorRandom=d.colorRandom;
+  setup.mode=d.mode;setup.modeRandom=d.modeRandom;
+  setup.placeColor=d.colorRandom?"red":d.color;
+  setup.selFrame=-1;saveLocal();renderSetup();
+  return true;
+}
+
 /* ================= setup UI ================= */
 function $(id){return document.getElementById(id)}
 function placementColor(){return setup.placeColor==="black"?"black":"red"}
@@ -3414,6 +3535,13 @@ function slotHTML(frame){
   return '<div class="eff">'+eff+'</div><div class="role">'+roleIcon(role)+" "+roleName(role)+'</div>';
 }
 function renderSetup(){
+  /* Rebuilding the placement grid (and rules/deck preview) below
+     removes the clicked/focused button and momentarily shrinks the
+     page, which made PC browsers clamp the scroll position and jump
+     toward the top after clicking a placement frame while scrolled
+     down. Remember the position and restore it at the end. */
+  var keepScroll=$("setup")&&$("setup").style.display!=="none";
+  var keepX=window.scrollX,keepY=window.scrollY;
   document.documentElement.lang=lang;
   document.title=lang==="ja"?"ミラクデク":"MirrorXDeck";
   $("title").textContent=lang==="ja"?"ミラクデク":"MirrorXDeck";
@@ -3541,6 +3669,14 @@ function renderSetup(){
     };
   });
   $("hPlace").textContent=t("place");$("hDecks").textContent=t("decks");
+  $("btnCopyDeckCode").textContent=t("deckCodeCopy");
+  $("btnImportDeckCode").textContent=t("deckCodeImport");$("btnShareDeck").textContent=t("deckShare");
+  $("deckCodeInput").placeholder=t("deckCodePh");
+  if(document.activeElement!==$("deckCodeInput")){
+    var _dc=currentDeckCode();if(_dc)$("deckCodeInput").value=_dc;
+  }
+  $("versionLine").textContent="v"+VERSION;
+  applyManifest();
   $("placeHint").textContent=t("placeHint");
   $("faceNote").textContent=t("faceNote");
   $("btnQuick").textContent=t("quick");
@@ -3559,7 +3695,7 @@ function renderSetup(){
   $("deckHint").textContent=t("deckHint");
   $("hRules").textContent=t("rules");
   $("btnContact").style.display=onlineAvailable()?"":"none";
-  $("btnContact").textContent="📩";$("btnContact").title=lang==="ja"?"問合せ":"Contact";
+  $("btnContact").href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform?usp=pp_url&entry.1346257859="+encodeURIComponent("【v"+VERSION+"】\n");$("btnContact").textContent="📩";$("btnContact").title=lang==="ja"?"問合せ":"Contact";
   var segM=$("segMode").children;
   segM[0].innerHTML='<span class="opttitle">'+t("mix")+"</span><small>"+t("mixSub")+"</small>";
   segM[1].innerHTML='<span class="opttitle">'+t("sep")+"</span><small>"+t("sepSub")+"</small>";
@@ -3574,8 +3710,7 @@ function renderSetup(){
   segC[0].className=!setup.colorRandom&&setup.color==="red"?"on":"";
   segC[1].className=!setup.colorRandom&&setup.color==="black"?"on":"";
   segC[2].className=setup.colorRandom?"on":"";
-  $("selInfo").textContent=setup.selFrame>=0?t("selected")(roleName(roleById(setup.order[setup.selFrame]))):"";
-  var grid=$("placeGrid");grid.innerHTML="";
+  var grid=$("placeGrid");var gridFrag=document.createDocumentFragment();
   var layout=placementLayout();
   layout.forEach(function(frame){
     var b=document.createElement("button");
@@ -3607,11 +3742,22 @@ function renderSetup(){
         attachLongPress(b,function(){openRoleDesc(setup.order[f])});
       })(frame);
     }
-    grid.appendChild(b);
+    gridFrag.appendChild(b);
   });
+  grid.innerHTML="";grid.appendChild(gridFrag);
   renderDeckSelect();
   renderRules();
   if(typeof renderOnlinePanel==="function")renderOnlinePanel();
+  if(keepScroll&&(window.scrollX!==keepX||window.scrollY!==keepY)){
+    window.scrollTo(keepX,keepY);
+    /* Focus removal can make the browser adjust scroll after this
+       handler returns; restore once more on the next frame. */
+    requestAnimationFrame(function(){
+      if($("setup")&&$("setup").style.display!=="none"&&
+         (window.scrollX!==keepX||window.scrollY!==keepY))
+        window.scrollTo(keepX,keepY);
+    });
+  }
 }
 function renderDeckSelect(){
   var sel=$("deckSelect");sel.innerHTML="";
@@ -4391,6 +4537,8 @@ function statusHTML(p){
     (lang==="ja"?"捨札":"Discard ")+
     '<span class="decknum">'+p.discard.length+"</span></button></span>";
   chips+='<span class="chip">'+t("hand")(p.hand.length)+"/8</span>";
+  if(G.online&&p.clockMs!==undefined&&p.clockMs!==null)
+    chips+='<span class="chip clock" id="clock-'+p.key+'">⏱'+clockText(p.clockMs)+"</span>";
   if(p.key==="cpu"&&p.hand.length){
     var backs="";p.hand.forEach(function(c){
       var ownerColor=c.owner==="you"?G.you.color:G.cpu.color;
@@ -4860,7 +5008,9 @@ function openDetail(fromEnd){
   $("btnCopyLog").onclick=function(){copyLog(fromEnd)};
   $("detailClose").onclick=fromEnd?function(){openEndModal()}:closeModal;
   var dt=$("detailText");
-  dt.scrollTop=dt.scrollHeight;
+  /* From the result modal start at the first turn; from the
+     battle screen keep showing the latest turn. */
+  dt.scrollTop=fromEnd?0:dt.scrollHeight;
 }
 function placementText(p){
   var suits=suitsFor(p.color),lines=[];
@@ -5281,6 +5431,32 @@ function init(){
     /* Initially-random (from the preselected deck) shows red. */
     setup.placeColor=setup.colorRandom?"red":(setup.color==="black"?"black":"red");
   }
+  try{
+    var deckParam=new URL(location.href).searchParams.get("deck");
+    if(deckParam){var dd=decodeDeckCode(deckParam);
+      if(dd){setup.order=dd.order;setup.jokerRole=dd.jokerRole;
+        setup.color=dd.color;setup.colorRandom=dd.colorRandom;
+        setup.mode=dd.mode;setup.modeRandom=dd.modeRandom;
+        setup.placeColor=dd.colorRandom?"red":dd.color;saveLocal();}}
+  }catch(e){}
+  $("btnCopyDeckCode").onclick=function(){
+    var code=currentDeckCode();if(!code)return;
+    var input=$("deckCodeInput");input.value=code;
+    var done=function(){$("deckCodeMsg").textContent=t("deckCodeCopied")+" "+code};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(done,function(){input.select();done()});
+    else{input.select();try{document.execCommand("copy")}catch(e){}done()}
+  };
+  $("btnShareDeck").onclick=function(){
+    var code=currentDeckCode();if(!code)return;
+    var url=PUBLIC_BASE+"?deck="+code;
+    var text=lang==="ja"?"『#ミラクデク』 デッキコード："+code:"My #MirrorXDeck deck code: "+code;
+    shareGeneric(text,url,$("btnShareDeck"));
+  };
+  $("btnImportDeckCode").onclick=function(){
+    var ok=applyDeckCode($("deckCodeInput").value);
+    $("deckCodeMsg").textContent=ok?t("deckCodeApplied"):t("deckCodeInvalid");
+  };
   $("btnLang").onclick=function(){lang=lang==="ja"?"en":"ja";langChosen=true;saveLocal();renderSetup()};
   /* Browsers only let audio start from a user gesture: create /
      resume the context on any tap or key press. */
@@ -5598,7 +5774,7 @@ function init(){
       e.preventDefault();
   },{passive:false});
   $("btnShareX").onclick=function(){
-    var url="https://mirrorxdeck.pages.dev/?start=mix";
+    var url=PUBLIC_BASE+"?start=mix";
     var text=lang==="ja"
       ?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム『#ミラクデク』"
       :"#MirrorXDeck — a card battle game mixing poker combos and character effects";
@@ -5705,7 +5881,7 @@ function replayDecode(str){
 }
 function replayURL(data){
   return replayEncode(data).then(function(enc){
-    return location.origin+location.pathname+"?replay="+enc;
+    return PUBLIC_BASE+"?replay="+enc;
   });
 }
 function currentReplayData(){
@@ -5819,12 +5995,12 @@ function renderReplayBar(){
     '<button id="btnReplayPrev"'+(REPLAY.step<=0?" disabled":"")+">◀</button>"+
     '<button id="btnReplayNext"'+
       (REPLAY.step>=REPLAY.snapshots.length-1?" disabled":"")+">▶</button>"+
-    (onlineAvailable()?'<button id="btnReplayShare" title="'+(ja?"共有":"Share")+'">'+(ja?"📤 共有":"📤 Share")+"</button>":"")+
+    '<button id="btnReplayShare" title="'+(ja?"共有":"Share")+'">'+(ja?"📤 共有":"📤 Share")+"</button>"+
     '<button id="btnReplayExit">'+(ja?"配置に戻る":"Back to setup")+"</button>";
   if($("btnReplayShare"))$("btnReplayShare").onclick=function(){
     var btn=$("btnReplayShare");
     replayEncode(REPLAY.data).then(function(enc){
-      var url="https://mirrorxdeck.pages.dev/?replay="+enc;
+      var url=PUBLIC_BASE+"?replay="+enc;
       var text=ja?"『#ミラクデク』 リプレイ":"#MirrorXDeck Replay";
       shareGeneric(text,url,btn);
     });
@@ -6535,14 +6711,15 @@ function onlineSetStatus(text){
   if(bar&&text)bar.textContent=text;
 }
 function onlineInviteURL(){
-  return location.origin+location.pathname+"?room="+ONLINE.code;
+  return PUBLIC_BASE+"?room="+ONLINE.code;
 }
 function renderOnlinePanel(){
   /* Top-row online button: Cloudflare version only. */
   var ob=$("btnOnline");
   if(ob){
     ob.style.display=onlineAvailable()?"":"none";
-    ob.textContent=ONLINE.active?onlineText("入室待ち…","Waiting…"):
+    ob.textContent=ONLINE.active?(ONLINE.view&&ONLINE.view.phase==="placement"?
+        onlineText("🌐準備待ち…","🌐 Ready…"):onlineText("🌐入室待ち…","🌐 Waiting…")):
       onlineText("🌐 オンライン","🌐 Online")+(QUEUE.active?"…":"");
     ob.onclick=openOnlineModal;
   }
@@ -6550,9 +6727,11 @@ function renderOnlinePanel(){
   var v=ONLINE.view;
   /* Lock/unlock the CPU-battle start paths and host-chosen settings
      even while the modal is closed. Queueing keeps CPU battles open. */
-  ["btnPlaceStart","btnQuick","btnStart","btnSelectedStart"].forEach(function(id){
+  ["btnPlaceStart","btnQuick","btnStart"].forEach(function(id){
     var b=$(id);if(b)b.disabled=ONLINE.active;
   });
+  var selDeck=setup.decks.filter(function(d){return d.id===setup.deckSel})[0];
+  $("btnSelectedStart").disabled=ONLINE.active||!selDeck;
   ["segColor","segMode"].forEach(function(id){
     var seg=$(id);if(!seg)return;
     Array.prototype.forEach.call(seg.children,function(b){
@@ -6566,9 +6745,9 @@ function renderOnlinePanel(){
   if(h)h.textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
   var rules=$("onlineRules");
   if(rules)rules.innerHTML=onlineText(
-    "1ターン54秒、無操作で2分経つと切断されます<br>"+
+    "持ち時間162秒、1手ごとに5秒回復。通信が切れた状態が2分続くと切断されます<br>"+
     "山札と色のルールは、部屋作成側の設定が適用されます",
-    "54 seconds per turn; 2 minutes without action disconnects you.<br>"+
+    "162 seconds each, +5 seconds per move. If your connection stays down for 2 minutes, you are disconnected.<br>"+
     "Deck and color rules follow the room creator's settings.");
   var closeRow='<div class="btnrow"><button class="btn big" id="btnOnlineClose">'+
     onlineText("閉じる","Close")+"</button></div>";
@@ -6810,6 +6989,17 @@ function onlineDetailNameSwap(line,actorIsYou){
     .replace(/\byour\b/g,"\u0002").replace(/\bopponent's\b/g,"your")
     .replace(/\u0002/g,"opponent's");
 }
+function clockText(ms){
+  var sec=Math.max(0,Math.ceil(ms/1000));
+  return sec+"秒";
+}
+function onlineClockMs(view,seat){
+  var c=view.clocks&&view.clocks[seat];
+  if(!c)return null;
+  if(c.running)
+    return Math.max(0,c.remainingMs-((Date.now()+ONLINE.clockOffset)-view.serverNow));
+  return c.remainingMs;
+}
 function onlineBuildBattle(view,prevPhase){
   var seat=view.seat,oppSeat=1-seat,b=view.battle;
   var prevSelected=G&&G.online?G.selected:{};
@@ -6819,6 +7009,8 @@ function onlineBuildBattle(view,prevPhase){
   });
   var you=onlinePlayerFrom(view,seat,true,prevSelected,prevJokerRoles);
   var cpu=onlinePlayerFrom(view,oppSeat,false,null,null);
+  you.clockMs=onlineClockMs(view,seat);
+  cpu.clockMs=onlineClockMs(view,oppSeat);
   var over=b.over;
   var result=!over?null:b.draw?"draw":(b.winner===seat?"win":"lose");
   var surrendered=b.surrenderedBy===seat;
@@ -7005,14 +7197,13 @@ function onlineInit(){
     if(!ONLINE.active)return;
     onlineUpdateBattleBar();
     var v=ONLINE.view;
-    if(v&&v.phase==="battle"&&G&&G.online&&!G.over){
-      var label=$("turnLabel");
-      var secs=null;
-      if(v.turnDeadline)secs=Math.max(0,Math.ceil((v.turnDeadline-(Date.now()+ONLINE.clockOffset))/1000));
-      else if(v.turnRemainingMs!==null&&v.turnRemainingMs!==undefined)
-        secs=Math.ceil(v.turnRemainingMs/1000);
-      if(label&&secs!==null)
-        label.textContent=turnLabelText(G.turn)+" ⏱"+secs;
+    if(v&&(v.phase==="battle"||v.phase==="finished")&&G&&G.online){
+      [["you",ONLINE.seat],["cpu",1-ONLINE.seat]].forEach(function(pair){
+        var el=$("clock-"+pair[0]);if(!el)return;
+        var ms=onlineClockMs(v,pair[1]);if(ms===null)return;
+        el.textContent="⏱"+clockText(ms);
+        el.className="chip clock"+(ms<=10000?" crit":ms<=30000?" low":"");
+      });
     }
   },250);
 }
