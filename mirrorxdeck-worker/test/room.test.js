@@ -114,7 +114,8 @@ test("turn timeout auto-passes (54s)", () => {
   assert.equal(last.timeout, true);
 });
 
-test("disconnect pauses turn timer; grace expiry forfeits (1m48s)", () => {
+test("disconnect pauses turn timer; grace expiry forfeits (2min)", () => {
+  assert.equal(DISCONNECT_GRACE_MS, 120_000);
   const { room, clock } = makeRoom();
   startBattle(room);
   const cur = room.state.battle.current;
@@ -287,4 +288,85 @@ test("host placement edits while waiting apply and lock on join", () => {
   assert.equal(room.state.phase, "battle");
   assert.deepEqual(room.state.battle.replay.o[0], edited);
   assert.deepEqual(room.state.battle.replay.o[1], edited);
+});
+
+test("non-turn player disconnect: grace expiry forfeits, remaining wins", () => {
+  const { room, clock } = makeRoom();
+  startBattle(room);
+  const cur = room.state.battle.current;
+  const opp = 1 - cur;
+  room.setConnected(opp, false); // not their turn
+  // Turn timer keeps running for the remaining player; even after it
+  // auto-passes to the disconnected side, grace expiry forfeits.
+  clock.advance(TURN_LIMIT_MS + 1);
+  room.tick();
+  assert.equal(room.state.phase, "battle");
+  assert.equal(room.state.battle.current, opp);
+  clock.advance(DISCONNECT_GRACE_MS);
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "finished");
+  assert.equal(room.state.battle.winner, cur);
+  assert.equal(room.state.battle.surrenderedBy, opp);
+  const last = room.state.battle.log.at(-1);
+  assert.equal(last.kind, "surrender");
+  assert.equal(last.reason, "disconnect");
+  // The forfeit-causing disconnect must not immediately close the
+  // finished room (result modal / rematch stay available).
+  clock.advance(60_000);
+  room.tick();
+  assert.equal(room.state.phase, "finished");
+  assert.ok(room.nextAlarmAt() > clock.now);
+});
+
+test("never-connected player in auto-match battle forfeits after grace", () => {
+  let now = 4_000_000;
+  const room = RoomCore.create(
+    { code: "AUTO12", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0", order: ORDER, jokerRole: 1 }, now);
+  room.join({ avatar: "🦊", tokenHash: "h1",
+    order: [...ORDER].reverse(), jokerRole: 2, autoStart: true });
+  assert.equal(room.state.phase, "battle"); // starts before sockets open
+  room.setConnected(0, true); // only seat 0 ever connects
+  now += DISCONNECT_GRACE_MS + 1; room.now = now;
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "finished");
+  assert.equal(room.state.battle.winner, 0);
+  assert.equal(room.state.battle.surrenderedBy, 1);
+});
+
+test("placement disconnect before start closes room, opponent notified via closeReason", () => {
+  const { room, clock } = makeRoom(); // placement phase, both connected
+  room.setConnected(1, false);
+  clock.advance(DISCONNECT_GRACE_MS + 1);
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "closed");
+  assert.equal(room.state.closeReason, "disconnect:1");
+  assert.equal(room.viewFor(0).closeReason, "disconnect:1");
+});
+
+test("never-connected guest in placement also expires", () => {
+  let now = 5_000_000;
+  const room = RoomCore.create(
+    { code: "NEVER1", mode: "mix", hostColor: "red", avatar: "🎩",
+      tokenHash: "h0", order: ORDER, jokerRole: 1 }, now);
+  room.setConnected(0, true);
+  room.join({ avatar: "🦊", tokenHash: "h1", order: ORDER, jokerRole: 2 });
+  assert.equal(room.state.phase, "placement");
+  now += DISCONNECT_GRACE_MS + 1; room.now = now;
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "closed");
+  assert.equal(room.state.closeReason, "disconnect:1");
+});
+
+test("disconnect after finish closes room for rematch waiter", () => {
+  const { room, clock } = makeRoom();
+  startBattle(room);
+  room.handle(room.state.battle.current, { type: "surrender" });
+  assert.equal(room.state.phase, "finished");
+  clock.advance(10_000);
+  room.setConnected(1, false); // disconnect begins after the finish
+  clock.advance(DISCONNECT_GRACE_MS + 1);
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "closed");
+  assert.equal(room.state.closeReason, "disconnect:1");
 });

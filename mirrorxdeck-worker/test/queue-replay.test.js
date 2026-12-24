@@ -174,3 +174,16 @@ test("replay record re-simulates an online battle exactly", () => {
       finalBattle.players[i].hand.map(keyOf).sort((x, y) => x - y));
   }
 });
+
+test("auto-match also works with separate decks (random mode)", () => {
+  const now = 9_500_000;
+  const room = RoomCore.create(
+    { code: "AUTO43", mode: "sep", hostColor: "black", avatar: "🎩",
+      tokenHash: "h0", order: ORDER_A, jokerRole: 3 }, now);
+  room.join({ avatar: "🦊", tokenHash: "h1", order: ORDER_B,
+    jokerRole: 5, autoStart: true });
+  assert.equal(room.state.phase, "battle");
+  assert.equal(room.state.mode, "sep");
+  assert.equal(room.state.battle.mode, "sep");
+  assert.equal(room.viewFor(0).battle.sharedDeckCount, null);
+});

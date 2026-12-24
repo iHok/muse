@@ -243,8 +243,8 @@ export class Room {
 }
 
 // Random matchmaking: one Queue Durable Object holds the waiting
-// list. Two waiting players get a fresh room (mixed deck, random
-// colors, random first player; placements submitted at queue join
+// list. Two waiting players get a fresh room (random deck mode,
+// random colors, random first player; placements at queue join
 // start the battle immediately) and each receives code/seat/token.
 export class Queue {
   constructor(ctx, env) {
@@ -310,6 +310,7 @@ export class Queue {
   }
   async createMatch([a, b]) {
     const hostColor = Math.random() < 0.5 ? "red" : "black";
+    const mode = Math.random() < 0.5 ? "mix" : "sep";
     for (let attempt = 0; attempt < 8; attempt++) {
       const code = randomCode();
       const tokens = [randomToken(), randomToken()];
@@ -317,7 +318,7 @@ export class Queue {
       const init = await stub.fetch("https://room/init", {
         method: "POST",
         body: JSON.stringify({
-          code, mode: "mix", hostColor,
+          code, mode, hostColor,
           avatar: a.avatar, tokenHash: await hashToken(tokens[0]),
           order: a.placement && a.placement.order,
           jokerRole: a.placement && a.placement.jokerRole,

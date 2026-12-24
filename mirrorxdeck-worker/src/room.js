@@ -9,7 +9,7 @@ import {
 } from "./game.js";
 
 export const TURN_LIMIT_MS = 54_000;
-export const DISCONNECT_GRACE_MS = 108_000; // 1m48s
+export const DISCONNECT_GRACE_MS = 120_000; // 2 minutes
 export const WAITING_TTL_MS = 30 * 60_000;
 export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
@@ -80,6 +80,7 @@ export class RoomCore {
     };
     this.s.phase = "placement";
     this.s.phaseAt = this.now;
+    this.armDisconnectClocks();
     // Room-code flow: the host has been waiting with their placement
     // set, so they count as ready as soon as the opponent joins.
     if (!autoStart && host.order) host.ready = true;
@@ -97,7 +98,6 @@ export class RoomCore {
   setConnected(seat, connected) {
     const p = this.s.players[seat];
     if (!p) return;
-    const was = p.connected;
     p.connected = connected;
     if (connected) {
       p.disconnectedAt = null;
@@ -108,7 +108,7 @@ export class RoomCore {
         this.s.turnDeadline = this.now + this.s.turnRemainingMs;
         this.s.turnRemainingMs = null;
       }
-    } else if (was && p.disconnectedAt === null) {
+    } else if (p.disconnectedAt === null) {
       p.disconnectedAt = this.now;
       // Pause the turn clock while the player to move is away.
       if (this.s.phase === "battle" && this.s.battle &&
@@ -121,6 +121,16 @@ export class RoomCore {
     this.bump();
   }
   bump() { this.s.version++; }
+  // Start the disconnect grace clock for players who have never
+  // connected (e.g. auto-match battle starts before either socket
+  // opens, or a guest joins over HTTP and never opens the socket).
+  // Without this disconnectedAt stays null and no forfeit ever fires,
+  // leaving the remaining player stuck.
+  armDisconnectClocks() {
+    for (const p of this.s.players)
+      if (p && !p.connected && p.disconnectedAt === null)
+        p.disconnectedAt = this.now;
+  }
 
   // Returns {error} or {ok:true}. opId dedupes retried sends.
   handle(seat, msg) {
@@ -214,6 +224,7 @@ export class RoomCore {
     };
     s.battle = battle;
     s.phase = "battle";
+    this.armDisconnectClocks();
     s.phaseAt = this.now;
     s.players.forEach((p) => { p.ready = false; p.rematch = false; });
     this.beginTurn();
@@ -441,6 +452,7 @@ export class RoomCore {
       s.battle = null;
       s.phase = "placement";
       s.phaseAt = this.now;
+      this.armDisconnectClocks();
     }
     return { ok: true };
   }
@@ -456,19 +468,28 @@ export class RoomCore {
     const s = this.s;
     if (!s || s.phase === "closed") return false;
     let changed = false;
-    // Disconnect grace: forfeit in battle, close otherwise.
-    for (let seat = 0; seat < 2; seat++) {
+    // Disconnect grace: forfeit in battle (whoever's turn it is),
+    // close otherwise. If both are gone, the one who disconnected
+    // first forfeits.
+    const expired = [0, 1].filter((seat) => {
       const p = s.players[seat];
-      if (p && !p.connected && p.disconnectedAt !== null &&
-          this.now - p.disconnectedAt > DISCONNECT_GRACE_MS) {
-        if (s.phase === "battle" && s.battle && !s.battle.over) {
-          this.surrender(seat, "disconnect");
-          changed = true;
-        } else if (s.phase === "placement" || s.phase === "finished") {
-          s.phase = "closed";
-          s.closeReason = "disconnect:" + seat;
-          changed = true;
-        }
+      return p && !p.connected && p.disconnectedAt !== null &&
+        this.now - p.disconnectedAt > DISCONNECT_GRACE_MS &&
+        // A finished room only closes for a disconnect that began
+        // after the finish; the forfeit-causing disconnect must not
+        // close the room (and kill rematch) right after the result.
+        !(s.phase === "finished" && p.disconnectedAt < s.phaseAt);
+    }).sort((a, b) =>
+      s.players[a].disconnectedAt - s.players[b].disconnectedAt);
+    if (expired.length) {
+      const seat = expired[0];
+      if (s.phase === "battle" && s.battle && !s.battle.over) {
+        this.surrender(seat, "disconnect");
+        changed = true;
+      } else if (s.phase === "placement" || s.phase === "finished") {
+        s.phase = "closed";
+        s.closeReason = "disconnect:" + seat;
+        changed = true;
       }
     }
     if (s.phase === "closed") { if (changed) this.bump(); return changed; }
@@ -502,7 +523,8 @@ export class RoomCore {
     if (s.turnDeadline !== null) times.push(s.turnDeadline);
     for (const p of s.players) {
       if (p && !p.connected && p.disconnectedAt !== null &&
-          s.phase !== "waiting")
+          s.phase !== "waiting" &&
+          !(s.phase === "finished" && p.disconnectedAt < s.phaseAt))
         times.push(p.disconnectedAt + DISCONNECT_GRACE_MS + 1);
     }
     const ttl = s.phase === "waiting" ? WAITING_TTL_MS

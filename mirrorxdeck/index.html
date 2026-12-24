@@ -37,7 +37,7 @@ body{background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--i
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100dvh}
 button{font:inherit;cursor:pointer;min-height:32px}
 .wrap{max-width:720px;margin:0 auto;padding:10px 10px 20px}
-h1{font-size:19px;margin:1px 0;letter-spacing:.04em;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}
+h1{white-space:nowrap;font-size:19px;margin:1px 0;letter-spacing:.04em;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}
 h1 .titleicon{font-size:15px;line-height:1}
 .subtitle{color:var(--sub);font-size:11px;margin:0 0 8px}
 .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
@@ -112,9 +112,8 @@ section.plain h2{font-size:13px;margin:0 0 5px}
 .authorfooter a{color:var(--sub)}
 .endpanel{position:relative;padding-top:14px}
 .endcontact{position:absolute;top:0;right:0;font-size:11.5px;color:var(--sub)}
-.placehintrow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:nowrap}
 .placehintrow .hint{color:var(--gold);font-size:10.5px;margin:0 0 5px}
-.placehintrow .facenote{color:var(--sub);font-size:10px;margin:0 0 5px;white-space:nowrap}
+.placehintrow{display:flex;align-items:baseline;gap:8px}.placehintrow .facenote{color:var(--sub);font-size:10px;margin:0;white-space:nowrap}
 section.box{background:rgba(10,33,25,.55);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
 section.box h2{font-size:13.5px;margin:1px 0 5px}
 .hint{color:var(--sub);font-size:11.5px;margin:3px 0 6px}
@@ -463,7 +462,15 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .rules table.effecttable td:first-child{white-space:nowrap;width:1%;text-align:center;font-size:14px}
 .rules table.effecttable td:nth-child(2){font-weight:700;white-space:nowrap;width:1%}
 .rules table.effecttable th:first-child{text-align:center}
-.rules table.effecttable td.fx{line-height:1.65;min-width:118px;word-break:keep-all}
+.rules table.effecttable{table-layout:fixed}
+.rules table.effecttable td{overflow-wrap:anywhere;word-break:break-word}
+.rules table.effecttable td.fx{line-height:1.65;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:759px){
+  .rules table.effecttable{font-size:11px}
+  .rules table.effecttable td,.rules table.effecttable th{padding:3px 4px}
+  .rules table.effecttable td:first-child{width:2em}
+  .rules table.effecttable td:nth-child(2){width:4.6em;white-space:normal}
+}
 .dsep-turn{display:flex;align-items:center;gap:9px;margin:11px 0 4px;color:var(--gold);
   font-weight:900;font-size:12.5px;letter-spacing:.1em;text-align:center}
 .dsep-turn::before,.dsep-turn::after{content:"";flex:1;border-top:2.5px solid var(--gold)}
@@ -771,12 +778,20 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .slot .effrow{min-width:0}
   .slot.joker .jokertap{display:inline-block;margin:0 0 0 18px;font-size:11px}
 }
-.sharebtn{background:#000;color:#fff;border:1px solid #444;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:900;flex:none;margin-top:1px}
+.sharebtn{background:rgba(6,24,18,.5);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:900;flex:none;margin-top:1px}
 .tutorialbar{background:rgba(43,94,167,.97);color:#fff;border:1px solid #7db3e8;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;margin:6px 0 0;display:flex;gap:8px;align-items:center;flex:none}
 .tutorialbar .ttext{flex:1}
 .tutorialbar button{background:#eaf3ff;border:1px solid #7db3e8;border-radius:7px;padding:5px 10px;font-weight:800;color:#173a63}
+/* Tutorial guidance is brightness only (no frame: frames already
+   mean combo kinds). Targets stay bright, the rest dim; step 3
+   pulses the Play button instead. */
+.hcard.tut-bright{filter:brightness(1.09)}
+.hcard.tut-dim{filter:brightness(.52) saturate(.65)}
+.playrow #btnPlay.tut-play{animation:tutPulse 1s ease-in-out infinite}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(125,179,232,.0)}50%{box-shadow:0 0 0 5px rgba(125,179,232,.85)}}
+@media (prefers-reduced-motion:reduce){.playrow #btnPlay.tut-play{animation:none;box-shadow:0 0 0 4px rgba(125,179,232,.85)}}
 .replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;color:var(--gold);margin-bottom:6px;display:flex;gap:6px;align-items:center;justify-content:flex-start}
-.replaybar #btnReplayShare{margin-left:auto;background:#000;color:#fff;border-color:#444}
+.replaybar #btnReplayShare{margin-left:auto}
 .replaybar button{background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-weight:800}
 .replaybar button:disabled{opacity:.4}
 .quickbtn.onlinebtn{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;border-color:#157347}
@@ -784,6 +799,12 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .qrwrap canvas{background:#fff;border-radius:10px;padding:10px;max-width:100%;height:auto}
 .onlinebar{background:rgba(10,33,25,.7);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--gold);margin-bottom:6px}
 .onlinemodal input{background:rgba(18,60,45,.75);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px;font-size:15px;font-weight:700;letter-spacing:.15em}
+/* Online modal is a full-width panel, not a dialog button row:
+   override the PC .modal .btnrow max-width/margin-left:auto that
+   pushed its buttons to the right half. */
+.onlinemodal{width:100%}
+.modal .onlinemodal .btnrow{max-width:none;margin-left:0;width:100%;justify-content:flex-start}
+.onlinemodal h2,.onlinemodal .hint{width:100%;text-align:left}
 </style>
 </head>
 <body>
@@ -791,15 +812,15 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   <div class="toprow">
     <div>
       <h1 id="appTitle"><span class="titleicon">🃏</span><span id="title">ミラクデク</span></h1>
-      <p class="subtitle" id="subtitle">ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム</p>
     </div>
     <div class="topbtns">
       <button class="langbtn" id="btnDebugSetup" style="display:none" title="デバッグ">🛠</button>
-      <a class="langbtn contactbtn" id="btnContact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer" style="display:none">問合せ</a>
-      <button class="sharebtn" id="btnShareX" title="X">𝕏</button>
+      <a class="langbtn contactbtn" id="btnContact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer" style="display:none">📩</a>
+      <button class="sharebtn" id="btnShareX" title="共有">📤</button>
       <button class="langbtn" id="btnLang">English</button>
     </div>
   </div>
+  <p class="subtitle" id="subtitle">ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム</p>
 
   <div class="quickrow">
     <button class="quickbtn onlinebtn" id="btnOnline" style="display:none"></button>
@@ -827,11 +848,11 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   </section>
 
   <section class="plain setup-place">
-    <h2 id="hPlace">3. キャラ配置</h2>
     <div class="placehintrow">
-      <p class="hint" id="placeHint">枠を2つタップで交換できます（長押しでキャラの説明）</p>
+      <h2 id="hPlace">3. キャラ配置</h2>
       <p class="facenote" id="faceNote"></p>
     </div>
+    <p class="hint" id="placeHint">枠を2つタップで交換できます（長押しでキャラの説明）</p>
     <p class="hint" id="selInfo"></p>
     <div class="grid" id="placeGrid"></div>
     <div class="btnrow">
@@ -929,7 +950,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 
   <footer class="authorfooter" id="authorFooter">
     <div class="footerlogo" aria-hidden="true">🃏</div>
-    <div>Created by iHok ( <a href="https://x.com/ihokya" target="_blank" rel="noopener noreferrer">𝕏</a> / <a href="https://github.com/iHok" target="_blank" rel="noopener noreferrer">GitHub</a> ) with Muse.</div>
+    <div>Created by iHok ( <a href="https://x.com/ihokya" target="_blank" rel="noopener noreferrer">𝕏</a> / <a href="https://github.com/iHok" target="_blank" rel="noopener noreferrer">GitHub</a> ) with <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" title="Invite code: 6EIMR2">Muse</a> (invite code: 6EIMR2).</div>
   </footer>
 </div>
 
@@ -980,15 +1001,15 @@ var ROLES=[
   descJa:"数字に比例したダメージ。安定した攻撃役。",descEn:"Damage scaling with the number. A steady attacker."},
  {id:2,icon:"🛡️",ja:"守護者",en:"Guardian",formulaJa:"🛡️n+3＋4〜10は✊耐える／11〜13は🧱完全防御（1〜3は追加なし）",
   formulaEn:"🛡️n+3 + ✊Endure on 4-10 / 🧱Full guard on 11-13 (nothing extra on 1-3)",
-  fxJa:["🛡️n+3","1〜3は追加なし","4〜10 ✊耐える","11〜13 🧱完全防御"],
-  fxEn:["🛡️n+3","1-3 nothing extra","4-10 ✊Endure","11-13 🧱Full guard"],
+  fxJa:["🛡️n+3","1〜3","　追加なし","4〜10","　✊耐える","11〜13","　🧱完全防御"],
+  fxEn:["🛡️n+3","1-3","　nothing extra","4-10","　✊Endure","11-13","　🧱Full guard"],
   descJa:"n+3のシールドに加え、4〜10は次の相手ターンの間ダメージでHPが1未満にならない✊耐える、11〜13は通常ダメージと貫通を全て無効化する🧱完全防御（毒は通過、破盾はシールドがある時だけ有効）。1〜3はシールドのみ。",
   descEn:"Shield of n+3 plus, on 4-10, ✊Endure (HP cannot drop below 1 during the next enemy turn), or on 11-13, 🧱Full guard (negates normal damage and pierce; poison passes, shield-break works only while shield remains). On 1-3, shield only."},
  {id:3,icon:"✨",ja:"僧侶",en:"Priest",formulaJa:"✨n+3＋☠️-ceil(0.4(n+3))",formulaEn:"✨n+3 + ☠️-ceil(0.4(n+3))",
   descJa:"大きく回復し、自分の毒も消す。",descEn:"Heals a lot and cures your poison."},
  {id:4,icon:"🏹",ja:"弓兵",en:"Archer",formulaJa:"🏹貫通ceil(0.9n)",formulaEn:"🏹Pierce ceil(0.9n)",
   descJa:"シールドを無視してHPへ直接ダメージ。ただし完全防御中は無効。",descEn:"Damage straight to HP, ignoring shield, but negated by full guard."},
- {id:5,icon:"🧛",skin:1,ja:"吸血騎士",en:"Vampire Knight",formulaJa:"💥ceil(0.8n)＋🦇1+ceil(HPダメージ/2)",formulaEn:"💥ceil(0.8n) + 🦇1+ceil(HP damage/2)",
+ {id:5,icon:"🧛",skin:1,ja:"吸血騎士",en:"Vampire Knight",formulaJa:"💥ceil(0.8n)＋🦇1+ceil(0.4n)",formulaEn:"💥ceil(0.8n) + 🦇1+ceil(0.4n)",
   descJa:"ダメージを与え、その吸血騎士自身がHPに入れたダメージ（絵札ボーナス分を含む）の半分（切り上げ）＋1を🦇吸血回復する。シールドや完全防御で全て防がれ、HPダメージが0なら回復しない。役・強化・ジョーカー係数はダメージ側に掛かり、回復量はその結果から決まる。",
   descEn:"Deals damage and heals 🦇 by 1 + ceil(half the HP damage that Vampire Knight itself dealt, including its face bonus). No heal if fully blocked by shield or full guard (0 HP damage). Combos, buffs and the Joker factor apply to the damage; the heal follows from the result."},
  {id:6,icon:"☠️",ja:"毒術師",en:"Poisoner",formulaJa:"☠️+ceil(0.5n)",formulaEn:"☠️+ceil(0.5n)",
@@ -996,31 +1017,31 @@ var ROLES=[
   descEn:"Poisons the foe for ☠️ceil(0.5n). At their turn start it hits HP through shield, then drops by ceil(poison/3). Poison cannot reduce HP below 1."},
  {id:7,icon:"⚗️",ja:"錬金術師",en:"Alchemist",formulaJa:"🛡️ceil(0.25n)＋8〜13は1枚ドロー／他は⬆️強化ceil(0.25n)（7は♥・♠側がドロー）",
   formulaEn:"🛡️ceil(0.25n) + draw on 8-13 / ⬆️buff ceil(0.25n) otherwise (♥/♠ 7 draws)",
-  fxJa:["🛡️ceil(0.25n)","低 ⬆️ceil(0.25n) または","高 🃏ドロー1"],
-  fxEn:["🛡️ceil(0.25n)","Low ⬆️ceil(0.25n) or","High 🃏draw 1"],
+  fxJa:["🛡️ceil(0.25n)","低","　⬆️ceil(0.25n)","または","高","　🃏ドロー1"],
+  fxEn:["🛡️ceil(0.25n)","Low","　⬆️ceil(0.25n)","or","High","　🃏draw 1"],
   descJa:"小さいシールドと、手札効果。8〜13はドロー、1〜6は次のプレイへの強化。7はマークの強い方（♥／♠側）がドローで、もう片方が強化。",
   descEn:"Small shield plus a hand effect: draw on 8-13, buff for your next play on 1-6. Of the 7s, the stronger suit (♥/♠) draws and the other buffs."},
  {id:8,icon:"🗡️",ja:"盗賊",en:"Thief",formulaJa:"💥ceil(0.2n)（1〜3干渉なし／4〜10破棄／11〜13は盗むのみ）",
   formulaEn:"💥ceil(0.2n) (1-3 no interference / 4-10 discard / 11-13 steal only)",
-  fxJa:["💥ceil(0.2n)","1〜3は干渉なし","4〜10は破棄","11〜13は盗むのみ"],
-  fxEn:["💥ceil(0.2n)","1-3 no interference","4-10 discard","11-13 steal only"],
+  fxJa:["💥ceil(0.2n)","1〜3","　干渉なし","4〜10","　破棄","11〜13","　盗むのみ"],
+  fxEn:["💥ceil(0.2n)","1-3","　no interference","4-10","　discard","11-13","　steal only"],
   descJa:"4〜10は相手の手札をランダムに1枚破棄する（1〜3は干渉なし）。11〜13は通常ダメージなしで代わりに1枚盗む（自分の手札が上限なら破棄）。",
   descEn:"On 4-10, discards a random card from the foe's hand (no interference on 1-3). On 11-13, no normal damage; instead steal a card (discard if your hand is full)."},
  {id:9,icon:"📖",ja:"賢者",en:"Sage",formulaJa:"✨ceil(0.4n)＋⬆️強化ceil(0.6n)",formulaEn:"✨ceil(0.4n) + ⬆️Buff ceil(0.6n)",
   descJa:"回復しながら、次の自分のプレイへの強化を貯める。保持している強化は先に書かれた回復側に乗るので、強化に強化が乗ることはない。",
   descEn:"Heals while banking a buff for your next play. A held buff lands on the heal listed first, so a buff never stacks onto a buff."},
- {id:10,icon:"🔨",ja:"破盾士",en:"Shieldbreaker",formulaJa:"🔨ceil(0.5n+2)（シールドには2倍）",
-  formulaEn:"🔨ceil(0.5n+2) (double vs shield)",
-  fxJa:["🔨ceil(0.5n+2)","（シールドには2倍）"],
-  fxEn:["🔨ceil(0.5n+2)","(double vs shield)"],
+ {id:10,icon:"🔨",ja:"破盾士",en:"Shieldbreaker",formulaJa:"🔨ceil(0.5n+2)（🛡️には2倍）",
+  formulaEn:"🔨ceil(0.5n+2) (×2 vs 🛡️)",
+  fxJa:["🔨ceil(0.5n+2)","（🛡️には2倍）"],
+  fxEn:["🔨ceil(0.5n+2)","(×2 vs 🛡️)"],
   descJa:"ダメージより先に処理し、シールドを2倍の効率で割り、余りはHPへ。完全防御中はシールドがある時だけ有効。",
   descEn:"Resolved before damage: breaks shield at double efficiency; the rest hits HP. Against full guard it works only while shield remains."},
  {id:11,icon:"🪞",ja:"鏡騎士",en:"Mirror Knight",formulaJa:"🛡️ceil(0.4n)＋💥ceil(0.75n)",formulaEn:"🛡️ceil(0.4n) + 💥ceil(0.75n)",
   descJa:"守りながら攻撃するバランス型。",descEn:"Attacks while defending."},
  {id:12,icon:"🪦",ja:"死霊術師",en:"Necromancer",formulaJa:"💥ceil(0.25n)＋8〜13は⚰️復活／他は☠️毒ceil(0.25n)（7は♥・♠側が⚰️）",
   formulaEn:"💥ceil(0.25n) + ⚰️Revive on 8-13 / ☠️poison ceil(0.25n) otherwise (♥/♠ 7 revives)",
-  fxJa:["💥ceil(0.25n)","低 ☠️ceil(0.25n) または","高 ⚰️復活"],
-  fxEn:["💥ceil(0.25n)","Low ☠️ceil(0.25n) or","High ⚰️Revive"],
+  fxJa:["💥ceil(0.25n)","低","　☠️ceil(0.25n)","または","高","　⚰️復活"],
+  fxEn:["💥ceil(0.25n)","Low","　☠️ceil(0.25n)","or","High","　⚰️Revive"],
   descJa:"小さいダメージに加え、8〜13は⚰️復活：1つ前の自分のターンから現在までに捨てられたカード（別山札でも相手の捨札を含む）から1枚選んで手札に戻す（ジョーカーと、復活持ちの死霊術師は対象外。対象が無い時は山札から1枚引く）。1〜6は相手に毒を付ける。7はマークの強い方（♥／♠側）が⚰️復活で、もう片方が毒。",
   descEn:"Small damage plus, on 8-13, ⚰️Revive: choose 1 card discarded from your previous turn up to now (including the foe's discard pile in separate decks) and return it to your hand (Jokers and Necromancers with Revive are not eligible; draw 1 from the deck if there is none). On 1-6, poison the foe. Of the 7s, the stronger suit (♥/♠) revives and the other poisons."},
  {id:13,icon:"🪓",ja:"狂戦士",en:"Berserker",formulaJa:"💥(n+1)+ceil(0.4n)＋🩸自傷ceil(0.3n)+1",
@@ -3524,7 +3545,8 @@ function renderSetup(){
   $("faceNote").textContent=t("faceNote");
   $("btnQuick").textContent=t("quick");
   $("btnShareX").style.display=onlineAvailable()?"":"none";
-  $("btnShareX").title=lang==="ja"?"Xにシェア":"Share on X";
+  $("btnShareX").textContent="📤";
+  $("btnShareX").title=lang==="ja"?"共有":"Share";
   $("btnShareX").setAttribute("aria-label",$("btnShareX").title);
   $("btnPlaceStart").textContent=t("placeStart");
   $("btnSelectedStart").textContent=t("selectedStart");
@@ -3537,7 +3559,7 @@ function renderSetup(){
   $("deckHint").textContent=t("deckHint");
   $("hRules").textContent=t("rules");
   $("btnContact").style.display=onlineAvailable()?"":"none";
-  $("btnContact").textContent=lang==="ja"?"問合せ":"Contact";
+  $("btnContact").textContent="📩";$("btnContact").title=lang==="ja"?"問合せ":"Contact";
   var segM=$("segMode").children;
   segM[0].innerHTML='<span class="opttitle">'+t("mix")+"</span><small>"+t("mixSub")+"</small>";
   segM[1].innerHTML='<span class="opttitle">'+t("sep")+"</span><small>"+t("sepSub")+"</small>";
@@ -4058,10 +4080,17 @@ function startBattle(shufflePlacement){
     /* A debug starting hand is exact: skip your first turn draw. */
     G.debugHand=true;
   }
-  var first=Math.random()<0.5?G.you:G.cpu;
+  /* Tutorial battle (first CPU battle): rigged a little — you go
+     first and your first turn-start draw matches the strongest
+     number in your starting hand, so at least a pair is there.
+     A debug starting hand stays exact and unrigged. */
+  var tutBattle=tutorialEligible()&&!G.debugHand;
+  if(tutBattle)tutorialRigFirstDraw(G.you.hand,deckOf(G.you));
+  var first=tutBattle?G.you:(Math.random()<0.5?G.you:G.cpu);
   G.replayData={v:1,m:battleMode,c:battleColor==="black"?1:0,
     o:[setup.order.slice(),cpuOrder.slice()],
     j:[setup.jokerRole,cpuJoker],f:first===G.you?0:1,s:replaySeed,a:[]};
+  if(tutBattle)G.replayData.t=1; /* replay re-applies the rig */
   if(G.debugHand)G.replayData=null;
   var second=other(first);
   second.buff+=4;second.endure=true;
@@ -4433,6 +4462,7 @@ function renderBattle(){
       (e.hpchange?'<div class="hpchange">'+e.hpchange+"</div>":"")+"</div>";
   }).join("");
   log.scrollTop=0;
+  tutorialCheckAdvance();
   renderHand();
   var sel=selectedCards();
   var playBtn=$("btnPlay");
@@ -4475,19 +4505,16 @@ function scheduleEndModal(){
     if($("modalBg").className.indexOf("open")>=0){setTimeout(tick,600);return}
     g.endModalPending=false;
     openEndModal();
-  },g.surrendered?60:850);
+  },(g.surrendered||g.oppDisconnectWin)?60:850);
 }
-function contactLinkHTML(){
-  if(typeof onlineAvailable!=="function"||!onlineAvailable())return "";
-  return '<a class="endcontact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer">'+
-    (lang==="ja"?"問合せ":"Contact")+"</a>";
-}
+function contactLinkHTML(){return ""}
 function openEndModal(){
   if(!G||!G.over)return;
   G.endModalShown=true;
   if(typeof ONLINE!=="undefined"&&ONLINE.active&&G.online){
     ONLINE.endModalShownFor=ONLINE.code+"-"+G.turn+"-over";
     var omsg=G.surrendered?t("surrendered")+"　"+loseText():
+      G.oppDisconnectWin?t("win")+onlineText("（相手の切断）"," (opponent disconnected)"):
       G.result==="win"?t("win"):G.result==="draw"?t("drawGame"):loseText();
     var v=ONLINE.view;
     var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
@@ -4503,7 +4530,7 @@ function openEndModal(){
         t("rematchShuffle")+"</button>"+
       '<button id="btnSaveThis"'+(G.endDeckSaved.you?" disabled":"")+">"+
         (G.endDeckSaved.you?t("savedDeckBtn"):t("saveThis"))+"</button>"+
-      '<button id="btnBackSetup">'+onlineText("やめる","Quit")+"</button></div>"+
+      '<button id="btnBackSetup">'+onlineText("配置に戻る","Back to setup")+"</button></div>"+
       '<div class="endsecondary"><button id="btnEndDetail">'+t("detail")+"</button>"+
       '<button id="btnEndDecks">'+t("viewDecks")+"</button>"+
       '<button id="btnEndClose">'+t("viewBoard")+"</button></div></div>");
@@ -4687,6 +4714,7 @@ function renderHand(){
      Unselected cards that cannot join the current selection get the
      faint gray inside and cannot be selected. */
   var analysis=sel.length>=2?combo(sel):null;
+  var tutIds=tutorialHighlightIds();
   G.you.hand.forEach(function(card){
     var b=document.createElement("button");
     var isSel=!!G.selected[card.id];
@@ -4698,7 +4726,7 @@ function renderHand(){
     var cant=!isSel&&sel.length>0&&!G.over&&!G.busy&&G.current===G.you&&
       !canJoinSelection(sel,card,G.you.hand);
     b.className="hcard"+(card.joker?" joker":"")+(isSel?" sel":"")+(kind?" sel-"+kind:"")+
-      (cant?" cant":"");
+      (cant?" cant":"")+(tutIds?(tutIds[card.id]?" tut-bright":" tut-dim"):"");
     b.disabled=G.over||G.busy||G.current!==G.you||cant||!!G.replay;
     var entries;
     if(resolved&&isSel){
@@ -4720,6 +4748,10 @@ function renderHand(){
         '<div class="ricon">'+roleIcon(role)+'</div><div class="'+rnameClass(roleName(role))+'">'+roleName(role)+'</div><div class="eff">'+eff+"</div>";
     }
     b.onclick=function(){
+      /* Guidance only: outside cards stay selectable, but tapping
+         one ends the highlight effect for the rest of the tutorial. */
+      var ids=tutorialHighlightIds();
+      if(ids&&!ids[card.id])TUTORIAL.highlight=false;
       if(card.joker&&G.selected[card.id]){playSfx("select");openJokerPicker(false,card);return}
       if(G.selected[card.id]){delete G.selected[card.id];playSfx("deselect")}
       else{
@@ -5570,7 +5602,7 @@ function init(){
     var text=lang==="ja"
       ?"ポーカーとキャラ（効果）を組み合わせた対戦カードゲーム『#ミラクデク』"
       :"#MirrorXDeck — a card battle game mixing poker combos and character effects";
-    shareOnX(text,url);
+    shareGeneric(text,url,$("btnShareX"));
   };
   renderSetup();
   var params=null;
@@ -5596,9 +5628,34 @@ function init(){
     }
   }
 }
-function shareOnX(text,url){
-  window.open("https://twitter.com/intent/tweet?text="+
-    encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank");
+/* Generic share: Web Share API sheet when available, otherwise
+   copy "text + URL" to the clipboard with visible feedback. */
+function shareGeneric(text,url,btn){
+  var title=lang==="ja"?"ミラクデク":"MirrorXDeck";
+  function copied(){
+    if(btn){
+      var old=btn.textContent;
+      btn.textContent=lang==="ja"?"コピーしました":"Copied ✓";
+      setTimeout(function(){btn.textContent=old},1600);
+    }else{
+      onlineSetStatus(onlineText("コピーしました："+text+" "+url,
+        "Copied: "+text+" "+url));
+    }
+  }
+  function fallback(){
+    var payload=text+"\n"+url;
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(payload).then(copied,function(){
+        if(!btn)onlineSetStatus(payload);
+      });
+    else if(!btn)onlineSetStatus(payload);
+  }
+  if(navigator.share){
+    navigator.share({title:title,text:text,url:url}).catch(function(e){
+      if(e&&e.name==="AbortError")return; /* user dismissed sheet */
+      fallback();
+    });
+  }else fallback();
 }
 function alert2(msg){
   openModal("<p>"+esc(msg)+'</p><div class="btnrow"><button class="btn" id="alertClose">'+t("close")+"</button></div>");
@@ -5702,6 +5759,7 @@ function replaySimulate(data){
   if(data.m==="mix")G.shared=shuffleArr(youDeck.concat(cpuDeck));
   else{G.you.deck=youDeck;G.cpu.deck=cpuDeck}
   for(var i=0;i<4;i++){drawCards(G.you,1);drawCards(G.cpu,1)}
+  if(data.t)tutorialRigFirstDraw(G.you.hand,deckOf(G.you));
   var first=data.f===0?G.you:G.cpu;
   var second=other(first);
   second.buff+=4;second.endure=true;
@@ -5761,16 +5819,14 @@ function renderReplayBar(){
     '<button id="btnReplayPrev"'+(REPLAY.step<=0?" disabled":"")+">◀</button>"+
     '<button id="btnReplayNext"'+
       (REPLAY.step>=REPLAY.snapshots.length-1?" disabled":"")+">▶</button>"+
-    (onlineAvailable()?'<button id="btnReplayShare" title="'+(ja?"Xにシェア":"Share on X")+'">𝕏</button>':"")+
+    (onlineAvailable()?'<button id="btnReplayShare" title="'+(ja?"共有":"Share")+'">'+(ja?"📤 共有":"📤 Share")+"</button>":"")+
     '<button id="btnReplayExit">'+(ja?"配置に戻る":"Back to setup")+"</button>";
   if($("btnReplayShare"))$("btnReplayShare").onclick=function(){
-    var win=window.open("about:blank","_blank");
+    var btn=$("btnReplayShare");
     replayEncode(REPLAY.data).then(function(enc){
       var url="https://mirrorxdeck.pages.dev/?replay="+enc;
       var text=ja?"『#ミラクデク』 リプレイ":"#MirrorXDeck Replay";
-      var share="https://twitter.com/intent/tweet?text="+
-        encodeURIComponent(text)+"&url="+encodeURIComponent(url);
-      if(win)win.location.href=share;else window.open(share,"_blank");
+      shareGeneric(text,url,btn);
     });
   };
   $("btnReplayPrev").onclick=function(){replayShow(REPLAY.step-1)};
@@ -5802,8 +5858,17 @@ function replayInit(){
 }
 
 /* ================= tutorial =================
-   First CPU battle only: light callouts, skippable, shown once. */
-var TUTORIAL={active:false,step:0};
+   First CPU battle only (never online/replay): light callouts,
+   skippable, shown once. The battle is rigged a little (see
+   startBattle): you go first and the first draw pairs with the
+   strongest number in hand. Steps advance on their own — select
+   a card, form a combo, play — and Next/Skip stay available.
+   Highlighting is guidance only: step 1 brightens cards that can
+   be part of a combo, step 2 cards that would form a combo with
+   the current selection, step 3 pulses the Play button. Outside
+   cards remain selectable; tapping one ends the highlight effect
+   for the rest of the tutorial. */
+var TUTORIAL={active:false,step:0,highlight:true};
 var TUTORIAL_STEPS=[
   ["カードをタップして選んでみましょう。","Tap a card to select it."],
   ["同じ数字や同じキャラのカードで「役」ができ、効果が強くなります。",
@@ -5811,20 +5876,101 @@ var TUTORIAL_STEPS=[
   ["「出す」ボタンで効果が発動します。相手のHPを0にすれば勝ちです。",
    "Press Play to trigger the effects. Reduce the foe's HP to 0 to win."],
 ];
+function tutorialEligible(){
+  try{return !localStorage.getItem("mirrorxdeck-tutorial-done")}
+  catch(e){return false}
+}
 function tutorialMaybeStart(){
-  if(G&&G.online)return;
-  try{if(localStorage.getItem("mirrorxdeck-tutorial-done"))return}catch(e){return}
-  TUTORIAL.active=true;TUTORIAL.step=0;
+  if(!G||G.online||G.replay)return;
+  if(!tutorialEligible())return;
+  TUTORIAL.active=true;TUTORIAL.step=0;TUTORIAL.highlight=true;
+}
+/* Move a card matching the strongest number in hand to the top of
+   the deck (the end drawCards pops from), preferring your own
+   card in the mixed deck. If that number has no copy left in the
+   deck, fall back to the next strongest so a pair still stands. */
+function tutorialRigFirstDraw(hand,deck){
+  var ranks=[];
+  hand.forEach(function(c){
+    if(!c.joker&&ranks.indexOf(c.rank)<0)ranks.push(c.rank);
+  });
+  ranks.sort(function(a,b){return b-a});
+  for(var r=0;r<ranks.length;r++){
+    var idx=-1;
+    for(var i=deck.length-1;i>=0;i--){
+      if(deck[i].joker||deck[i].rank!==ranks[r])continue;
+      if(deck[i].owner==="you"){idx=i;break}
+      if(idx<0)idx=i;
+    }
+    if(idx>=0){
+      var card=deck.splice(idx,1)[0];
+      deck.push(card);
+      return card;
+    }
+  }
+  return null;
+}
+/* Ids of hand cards that can belong to some valid combo (any
+   2-5 card subset): pairs, straight/flush parts, Joker combos.
+   A flush in hand therefore brightens every suited card. */
+function tutorialPossibleComboIds(hand){
+  var ids={},n=hand.length;
+  var max=Math.min(5,n);
+  (function rec(start,picked){
+    if(picked.length>=2&&combo(picked).valid)
+      picked.forEach(function(c){ids[c.id]=true});
+    if(picked.length>=max)return;
+    for(var i=start;i<n;i++){
+      picked.push(hand[i]);rec(i+1,picked);picked.pop();
+    }
+  })(0,[]);
+  return ids;
+}
+/* Ids of unselected cards that would form a combo right away
+   when added to the current selection. With nothing selected
+   (Next pressed first) it falls back to the step-1 targets. */
+function tutorialCompletingIds(sel,hand){
+  if(!sel.length)return tutorialPossibleComboIds(hand);
+  var ids={};
+  if(sel.length>=5)return ids;
+  hand.forEach(function(c){
+    if(sel.indexOf(c)>=0)return;
+    if(combo(sel.concat([c])).valid)ids[c.id]=true;
+  });
+  return ids;
+}
+/* Bright set for the current step (selected cards included), or
+   null when no dimming should happen: tutorial off, highlight
+   ended by an outside tap, step 3 (Play button instead), not
+   your turn, or no targets at all. */
+function tutorialHighlightIds(){
+  if(!TUTORIAL.active||!TUTORIAL.highlight||TUTORIAL.step>=2)return null;
+  if(!G||G.online||G.replay||G.over||G.current!==G.you)return null;
+  var sel=selectedCards();
+  var ids=TUTORIAL.step===0?tutorialPossibleComboIds(G.you.hand)
+    :tutorialCompletingIds(sel,G.you.hand);
+  sel.forEach(function(c){ids[c.id]=true});
+  return Object.keys(ids).length?ids:null;
 }
 function tutorialEnd(markDone){
   if(markDone){try{localStorage.setItem("mirrorxdeck-tutorial-done","1")}catch(e){}}
   TUTORIAL.active=false;
   var bar=$("tutorialBar");if(bar)bar.style.display="none";
+  var pb=$("btnPlay");if(pb)pb.classList.remove("tut-play");
 }
 function tutorialAdvance(){
   TUTORIAL.step++;
   if(TUTORIAL.step>=TUTORIAL_STEPS.length)tutorialEnd(true);
   else renderTutorial();
+}
+/* Auto-advance: step 1 on any selection, step 2 once the
+   selection forms a combo. Runs before the hand renders so the
+   highlight matches the step shown. */
+function tutorialCheckAdvance(){
+  if(!TUTORIAL.active||!G||G.online||G.replay)return;
+  var sel=selectedCards();
+  if(TUTORIAL.step===0&&sel.length)TUTORIAL.step=1;
+  if(TUTORIAL.step===1&&sel.length>=2&&combo(sel).valid)TUTORIAL.step=2;
 }
 function tutorialOnPlay(actor){
   if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===2)tutorialAdvance();
@@ -5832,8 +5978,17 @@ function tutorialOnPlay(actor){
 function renderTutorial(){
   var bar=$("tutorialBar");
   if(!bar)return;
-  if(!TUTORIAL.active||!G||G.online||G.replay){bar.style.display="none";return}
-  if(TUTORIAL.step===0&&selectedCards().length){tutorialAdvance();return}
+  var pb=$("btnPlay");
+  if(!TUTORIAL.active||!G||G.online||G.replay){
+    bar.style.display="none";
+    if(pb)pb.classList.remove("tut-play");
+    return;
+  }
+  if(pb){
+    if(TUTORIAL.step===2&&TUTORIAL.highlight&&!G.over)
+      pb.classList.add("tut-play");
+    else pb.classList.remove("tut-play");
+  }
   var ja=lang==="ja";
   bar.style.display="flex";
   bar.innerHTML='<span class="ttext">💡 '+
@@ -5889,14 +6044,7 @@ function queueConnect(){
     var msg;
     try{msg=JSON.parse(ev.data)}catch(e){return}
     if(msg.type==="waiting"){
-      queueStatus(onlineText(
-        "相手を探しています…（"+(msg.position||1)+"番目）CPU戦をしながら待てます。見つかったら今の配置で即開始します。",
-        "Searching for an opponent (position "+(msg.position||1)+"). You can play a CPU battle while waiting; the battle starts at once with your current placement."));
-    }else if(msg.type==="matched"){
-      QUEUE.matched=msg;
-      queueOnMatched(msg);
-    }else if(msg.type==="error"){
-      queueStatus(onlineErrorText(msg.error));
+      queueStatus("");
     }
   };
   ws.onclose=function(){
@@ -5915,6 +6063,7 @@ function queueScheduleReconnect(){
 }
 function queueCancel(){
   QUEUE.active=false;QUEUE.matched=null;QUEUE.sentPlacement="";
+  QUEUE.statusText=""; /* don't leave the searching text behind */
   if(QUEUE.moveTimer){clearTimeout(QUEUE.moveTimer);QUEUE.moveTimer=null}
   if(QUEUE.reconnectTimer){clearTimeout(QUEUE.reconnectTimer);QUEUE.reconnectTimer=null}
   if(QUEUE.ws){
@@ -6183,6 +6332,7 @@ function openOnlineModal(){
   if(!onlineAvailable())return;
   ONLINE.modalOpen=true;
   openModal('<div class="onlinemodal"><h2 id="hOnline"></h2>'+
+    '<p class="hint" id="onlineRules"></p>'+
     '<div id="onlineBody"></div></div>');
   renderOnlinePanel();
 }
@@ -6363,13 +6513,16 @@ function onlineLeave(){
 }
 /* Rematch was requested but the opponent has already left: say so,
    then return to the placement screen after a few seconds. */
-function onlineOpponentGone(){
+function onlineOpponentGone(preBattle){
   if(ONLINE.oppGoneTimer)return;
   openModal("<h2>"+onlineText("相手がいません。",
     "Your opponent is gone.")+"</h2>"+
-    '<p class="hint">'+onlineText(
+    '<p class="hint">'+(preBattle?onlineText(
+      "相手が切断したため、対戦を開始できません。配置画面に戻ります。",
+      "Your opponent disconnected, so the battle cannot start. Returning to the placement screen.")
+    :onlineText(
       "相手が部屋を出たため、再戦できません。配置画面に戻ります。",
-      "Your opponent left the room, so no rematch. Returning to the placement screen.")+"</p>");
+      "Your opponent left the room, so no rematch. Returning to the placement screen."))+"</p>");
   ONLINE.oppGoneTimer=setTimeout(function(){
     ONLINE.oppGoneTimer=null;
     onlineLeave();
@@ -6389,8 +6542,8 @@ function renderOnlinePanel(){
   var ob=$("btnOnline");
   if(ob){
     ob.style.display=onlineAvailable()?"":"none";
-    ob.textContent=onlineText("🌐 オンライン","🌐 Online")+
-      ((QUEUE.active||ONLINE.active)?"…":"");
+    ob.textContent=ONLINE.active?onlineText("入室待ち…","Waiting…"):
+      onlineText("🌐 オンライン","🌐 Online")+(QUEUE.active?"…":"");
     ob.onclick=openOnlineModal;
   }
   var body=$("onlineBody");
@@ -6411,10 +6564,17 @@ function renderOnlinePanel(){
   if(!body)return; /* modal closed: placement edits still sync */
   var h=$("hOnline");
   if(h)h.textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
+  var rules=$("onlineRules");
+  if(rules)rules.innerHTML=onlineText(
+    "1ターン54秒、無操作で2分経つと切断されます<br>"+
+    "山札と色のルールは、部屋作成側の設定が適用されます",
+    "54 seconds per turn; 2 minutes without action disconnects you.<br>"+
+    "Deck and color rules follow the room creator's settings.");
   var closeRow='<div class="btnrow"><button class="btn big" id="btnOnlineClose">'+
     onlineText("閉じる","Close")+"</button></div>";
   if(!ONLINE.active){
     body.innerHTML=
+      (QUEUE.active?"": /* queueing: hide room create/join */
       '<div class="btnrow" style="margin-top:0">'+
       '<button class="btn big" id="btnCreateRoom">'+
         onlineText("部屋を作る","Create room")+"</button>"+
@@ -6422,24 +6582,21 @@ function renderOnlinePanel(){
         'placeholder="'+onlineText("部屋コード","Room code")+'" '+
         'style="flex:1;min-width:0;text-transform:uppercase">'+
       '<button class="btn big" id="btnJoinRoom">'+
-        onlineText("部屋に入る","Join room")+"</button></div>"+
-      '<p class="hint">'+onlineText(
-        "部屋を作る人が山札ルールと自分の色を決めます。1ターン54秒、切断の猶予は1分48秒です。",
-        "The host chooses the deck rule and their color. 54 seconds per turn, 1m48s disconnect grace.")+"</p>"+
+        onlineText("部屋に入る","Join room")+"</button></div>")+
       '<p class="hint" id="onlineStatus"></p>'+
       '<div class="btnrow" style="margin-top:0">'+
       (QUEUE.active
         ?'<button class="btn big" id="btnQueueCancel">'+
           onlineText("自動マッチングをやめる","Cancel auto match")+"</button>"+
          '<button class="btn primary big" id="btnQueueCpu">🤖'+
-          onlineText("CPU戦","CPU battle")+"</button>"
+          onlineText("CPU戦で待つ","Wait in CPU battle")+"</button>"
         :'<button class="btn primary big" id="btnQueueJoin">'+
-          onlineText("⚡ 自動マッチング（混合）","⚡ Auto match (Mixed)")+"</button>")+
+          onlineText("⚡ 自動マッチング（山札・色ランダム）","⚡ Auto match (random deck/color)")+"</button>")+
       "</div>"+
       '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>"+
       closeRow;
-    $("btnCreateRoom").onclick=onlineCreateRoom;
-    $("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
+    if($("btnCreateRoom"))$("btnCreateRoom").onclick=onlineCreateRoom;
+    if($("btnJoinRoom"))$("btnJoinRoom").onclick=function(){onlineJoinRoom($("roomCodeInput").value)};
     if($("btnQueueJoin"))$("btnQueueJoin").onclick=queueJoin;
     if($("btnQueueCancel"))$("btnQueueCancel").onclick=queueCancel;
     if($("btnQueueCpu"))$("btnQueueCpu").onclick=function(){
@@ -6473,9 +6630,9 @@ function renderOnlinePanel(){
   else if(phase==="closed")phaseText=onlineText("部屋は閉じられました。","The room was closed.");
   var buttons="";
   if(phase==="waiting"||!v){
-    /* Recruiting: 𝕏で募集 / URLをコピー / QR / やめる */
+    /* Recruiting: 共有 / URLをコピー / QR / やめる */
     buttons='<button class="btn big" id="btnRecruitX">'+
-        onlineText("𝕏で募集","𝕏 Recruit")+"</button>"+
+        onlineText("📤 共有","📤 Share")+"</button>"+
       '<button class="btn big" id="btnCopyInvite">'+
         onlineText("URLをコピー","Copy URL")+"</button>"+
       '<button class="btn big" id="btnInviteQR">QR</button>'+
@@ -6524,7 +6681,7 @@ function renderOnlinePanel(){
     var text=onlineJa()
       ?"対戦相手募集中！『#ミラクデク』で対戦しませんか？部屋コード："+ONLINE.code
       :"Looking for an opponent! Play #MirrorXDeck with me — room code: "+ONLINE.code;
-    shareOnX(text,onlineInviteURL());
+    shareGeneric(text,onlineInviteURL(),null);
   };
   if($("btnCopyInvite"))$("btnCopyInvite").onclick=function(){
     var url=onlineInviteURL();
@@ -6542,7 +6699,7 @@ function renderOnlinePanel(){
   if($("btnLeaveRoom"))$("btnLeaveRoom").onclick=onlineLeave;
   if($("btnEditPlacement"))$("btnEditPlacement").onclick=function(){
     /* Back to the placement screen; recruiting / the room goes on,
-       edits sync to the server, and 🌐 オンライン reopens this. */
+       edits sync to the server, and オンライン reopens this. */
     closeOnlineModal();
     renderSetup();
   };
@@ -6583,6 +6740,7 @@ function onlineOnState(view){
       (view.closeReason==="left:"+(1-view.seat)||
        view.closeReason==="disconnect:"+(1-view.seat));
     if(oppLeft&&ONLINE.rematchRequested){onlineOpponentGone();return}
+    if(oppLeft&&!(G&&G.online&&G.over)){onlineOpponentGone(true);return}
     onlineSetStatus(onlineText("部屋は閉じられました。","The room was closed."));
     if(G&&G.online){/* keep final board visible */}
     renderOnlinePanel();
@@ -6664,12 +6822,15 @@ function onlineBuildBattle(view,prevPhase){
   var over=b.over;
   var result=!over?null:b.draw?"draw":(b.winner===seat?"win":"lose");
   var surrendered=b.surrenderedBy===seat;
+  var lastLog=b.log[b.log.length-1];
+  var oppDisconnectWin=over&&result==="win"&&lastLog&&
+    lastLog.kind==="surrender"&&lastLog.reason==="disconnect";
   var newG={mode:view.mode,turn:b.turn,over:over,busy:b.current!==seat,
     selected:{},logCards:[],detail:[],turnHands:{},finalHands:null,
     you:you,cpu:cpu,
     shared:Array.from({length:b.sharedDeckCount||0}),
     sharedDiscard:b.sharedDiscard||[],
-    result:result,surrendered:surrendered,debugHand:false,
+    result:result,surrendered:surrendered,oppDisconnectWin:oppDisconnectWin,debugHand:false,
     endModalShown:ONLINE.endModalShownFor===view.code+"-"+b.turn+"-"+(over?"over":""),
     endModalPending:false,endDeckSaved:G&&G.online?G.endDeckSaved:{you:false,cpu:false},
     online:true};
@@ -6859,7 +7020,7 @@ function onlineInit(){
 if(typeof document!=="undefined"&&document.getElementById("setup"))init();
 if(typeof module!=="undefined"&&module.exports){
   module.exports={components:components,jokerComponents:jokerComponents,combo:combo,validPlay:validPlay,canJoinSelection:canJoinSelection,canCompleteWith:canCompleteWith,
-    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES,JOKER_ROLES:JOKER_ROLES,jokerRoleScore:jokerRoleScore,pickJokerRole:pickJokerRole,splitDiscardPile:splitDiscardPile,replayEncode:replayEncode,replayDecode:replayDecode,replaySimulate:replaySimulate,cardKey:cardKey};
+    resolveEntries:resolveEntries,applyPlay:applyPlay,totalsOf:totalsOf,ROLES:ROLES,JOKER_ROLES:JOKER_ROLES,jokerRoleScore:jokerRoleScore,pickJokerRole:pickJokerRole,splitDiscardPile:splitDiscardPile,tutorialRigFirstDraw:tutorialRigFirstDraw,tutorialPossibleComboIds:tutorialPossibleComboIds,tutorialCompletingIds:tutorialCompletingIds,replayEncode:replayEncode,replayDecode:replayDecode,replaySimulate:replaySimulate,cardKey:cardKey};
 }
 </script>
 </body>
