@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   RoomCore, CLOCK_INITIAL_MS, CLOCK_INCREMENT_MS, DISCONNECT_GRACE_MS,
+  PROXY_AFTER_MS,
   isStaleVersion, MIN_CLIENT_VERSION,
 } from "../src/room.js";
 import { validPlay } from "../src/game.js";
@@ -131,27 +132,67 @@ test("Fischer clock: 162s, +5s per move, timeout auto-passes", () => {
   assert.equal(room.state.battle.replay.a.at(-1)[4], 1);
 });
 
-test("disconnect pauses turn timer; grace expiry forfeits (54s)", () => {
+test("battle disconnect freezes both clocks; CPU proxy after 13s, no forfeit", () => {
   assert.equal(DISCONNECT_GRACE_MS, 54_000);
+  assert.equal(PROXY_AFTER_MS, 13_000);
   const { room, clock } = makeRoom();
   startBattle(room);
   const cur = room.state.battle.current;
-  clock.advance(10_000);
+  const opp = 1 - cur;
+  clock.advance(10_000); // cur thinks 10s, then disconnects
   room.setConnected(cur, false);
+  assert.equal(room.state.clocksFrozen, true);
   assert.equal(room.state.turnDeadline, null);
-  assert.ok(room.state.turnRemainingMs <= CLOCK_INITIAL_MS - 10_000 + 50);
-  clock.advance(30_000);
+  const frozen = [...room.state.clocks];
+  assert.equal(frozen[cur], CLOCK_INITIAL_MS - 10_000);
+  assert.equal(frozen[opp], CLOCK_INITIAL_MS);
+  assert.deepEqual(room.viewFor(opp).clocks.map((c) => c.remainingMs), frozen);
+  assert.equal(room.viewFor(opp).clocksFrozen, true);
+  assert.equal(room.nextAlarmAt(), clock.now + PROXY_AFTER_MS + 1);
+  // Before 13s: no proxy hand, proxy move rejected.
+  clock.advance(PROXY_AFTER_MS - 1);
+  assert.equal(room.viewFor(opp).players[cur].proxyActive, false);
+  assert.equal(room.viewFor(opp).battle.players[cur].hand, null);
+  assert.equal(room.handle(opp,
+    { type: "proxy_play", cardIds: legalPlay(room, cur) }).error,
+    "proxy_not_eligible");
+  // At 13s: proxy active; hand only to the remaining player.
+  clock.advance(1);
+  const view = room.viewFor(opp);
+  assert.equal(view.players[cur].proxyActive, true);
+  assert.ok(Array.isArray(view.battle.players[cur].hand));
+  assert.equal(room.viewFor(cur).battle.players[opp].hand, null);
+  // Illegal proxy plays are rejected like normal plays.
+  assert.equal(room.handle(opp,
+    { type: "proxy_play", cardIds: [99999] }).error, "card_not_in_hand");
+  // Legal proxy move applies; clocks stay frozen (no +5s).
+  const turnBefore = room.state.battle.turn;
+  assert.equal(room.handle(opp,
+    { type: "proxy_play", cardIds: legalPlay(room, cur) }).ok, true);
+  assert.equal(room.state.battle.turn, turnBefore + 1);
+  assert.equal(room.state.battle.current, opp);
+  assert.deepEqual(room.state.clocks, frozen);
+  // The remaining player's own move also gets no increment while frozen,
+  // however long they think.
+  clock.advance(120_000);
   room.tick();
-  assert.equal(room.state.phase, "battle"); // still within grace, timer paused
-  room.setConnected(cur, true); // reconnect in time
-  assert.ok(room.state.turnDeadline > clock.now);
-  // Now disconnect past the grace period.
-  room.setConnected(cur, false);
-  clock.advance(DISCONNECT_GRACE_MS + 1);
-  room.tick();
-  assert.equal(room.state.phase, "finished");
-  assert.equal(room.state.battle.winner, 1 - cur);
-  assert.equal(room.state.battle.surrenderedBy, cur);
+  assert.equal(room.state.phase, "battle"); // never a disconnect forfeit
+  assert.equal(room.handle(opp,
+    { type: "play_cards", cardIds: legalPlay(room, opp) }).ok, true);
+  assert.deepEqual(room.state.clocks, frozen);
+  assert.equal(room.state.battle.current, cur);
+  // Reconnect: take over the current state, clocks resume from frozen.
+  room.setConnected(cur, true);
+  assert.equal(room.state.clocksFrozen, false);
+  assert.equal(room.state.turnDeadline, clock.now + frozen[cur]);
+  assert.deepEqual(
+    room.viewFor(cur).battle.players[cur].hand.map((c) => c.id),
+    room.state.battle.players[cur].hand.map((c) => c.id));
+  clock.advance(5_000);
+  assert.equal(room.handle(cur,
+    { type: "play_cards", cardIds: legalPlay(room, cur) }).ok, true);
+  assert.equal(room.state.clocks[cur],
+    frozen[cur] - 5_000 + CLOCK_INCREMENT_MS);
 });
 
 test("surrender and rematch swap color and first player", () => {
@@ -308,31 +349,63 @@ test("host placement edits while waiting apply and lock on join", () => {
   assert.deepEqual(room.state.battle.replay.o[1], edited);
 });
 
-test("non-turn player disconnect: grace expiry forfeits, remaining wins", () => {
+test("non-turn disconnect: clocks freeze, proxy waits for that side's turn", () => {
   const { room, clock } = makeRoom();
   startBattle(room);
   const cur = room.state.battle.current;
   const opp = 1 - cur;
   room.setConnected(opp, false); // not their turn
-  // The remaining player's clock keeps running, but the 54-second
-  // grace expires before the 162s clock, so disconnect forfeits.
-  clock.advance(DISCONNECT_GRACE_MS + 1);
-  assert.equal(room.tick(), true);
-  assert.equal(room.state.phase, "finished");
-  assert.equal(room.state.battle.winner, cur);
-  assert.equal(room.state.battle.surrenderedBy, opp);
-  const last = room.state.battle.log.at(-1);
-  assert.equal(last.kind, "surrender");
-  assert.equal(last.reason, "disconnect");
-  // The forfeit-causing disconnect must not immediately close the
-  // finished room (result modal / rematch stay available).
-  clock.advance(60_000);
-  room.tick();
-  assert.equal(room.state.phase, "finished");
-  assert.ok(room.nextAlarmAt() > clock.now);
+  assert.equal(room.state.clocksFrozen, true);
+  clock.advance(DISCONNECT_GRACE_MS + 60_000);
+  assert.equal(room.tick(), false); // no forfeit, nothing expires in battle
+  assert.equal(room.state.phase, "battle");
+  const view = room.viewFor(cur);
+  assert.equal(view.players[opp].proxyActive, true);
+  // Hand stays hidden until it is actually the proxy side's turn.
+  assert.equal(view.battle.players[opp].hand, null);
+  assert.equal(room.handle(cur,
+    { type: "proxy_play", cardIds: legalPlay(room, opp) }).error,
+    "not_your_turn");
+  // Remaining player moves (no clock charge/increment), then proxy plays.
+  assert.equal(room.handle(cur,
+    { type: "play_cards", cardIds: legalPlay(room, cur) }).ok, true);
+  assert.deepEqual(room.state.clocks,
+    [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS]);
+  assert.ok(Array.isArray(room.viewFor(cur).battle.players[opp].hand));
+  assert.equal(room.handle(cur,
+    { type: "proxy_play", cardIds: legalPlay(room, opp) }).ok, true);
+  assert.equal(room.state.battle.current, cur);
 });
 
-test("never-connected player in auto-match battle forfeits after grace", () => {
+test("both disconnected: play stops; first return proxies for the other", () => {
+  const { room, clock } = makeRoom();
+  startBattle(room);
+  const cur = room.state.battle.current;
+  const opp = 1 - cur;
+  room.setConnected(cur, false);
+  clock.advance(PROXY_AFTER_MS + 1_000);
+  room.setConnected(opp, false); // both gone: nobody can proxy
+  clock.advance(120_000);
+  assert.equal(room.tick(), false);
+  assert.equal(room.state.phase, "battle");
+  assert.equal(room.handle(opp,
+    { type: "proxy_play", cardIds: legalPlay(room, cur) }).error,
+    "proxy_not_eligible");
+  assert.equal(room.viewFor(opp).players[cur].proxyActive, false);
+  // Opp returns: clocks stay frozen (cur still away) and opp can
+  // immediately proxy for cur, who has been gone well over 13s.
+  room.setConnected(opp, true);
+  assert.equal(room.state.clocksFrozen, true);
+  assert.equal(room.viewFor(opp).players[cur].proxyActive, true);
+  assert.ok(Array.isArray(room.viewFor(opp).battle.players[cur].hand));
+  assert.equal(room.handle(opp,
+    { type: "proxy_play", cardIds: legalPlay(room, cur) }).ok, true);
+  // Cur returns later and takes over; clocks unfreeze.
+  room.setConnected(cur, true);
+  assert.equal(room.state.clocksFrozen, false);
+});
+
+test("never-connected player in auto-match battle is CPU-proxied, not forfeited", () => {
   let now = 4_000_000;
   const room = RoomCore.create(
     { code: "AUTO12", mode: "mix", hostColor: "red", avatar: "🎩",
@@ -341,11 +414,18 @@ test("never-connected player in auto-match battle forfeits after grace", () => {
     order: [...ORDER].reverse(), jokerRole: 2, autoStart: true });
   assert.equal(room.state.phase, "battle"); // starts before sockets open
   room.setConnected(0, true); // only seat 0 ever connects
-  now += DISCONNECT_GRACE_MS + 1; room.now = now;
-  assert.equal(room.tick(), true);
-  assert.equal(room.state.phase, "finished");
-  assert.equal(room.state.battle.winner, 0);
-  assert.equal(room.state.battle.surrenderedBy, 1);
+  now += PROXY_AFTER_MS; room.now = now;
+  assert.equal(room.viewFor(0).players[1].proxyActive, true);
+  now += DISCONNECT_GRACE_MS + 60_000; room.now = now;
+  assert.equal(room.tick(), false);
+  assert.equal(room.state.phase, "battle");
+  // Seat 0 moves if needed, then proxies seat 1's turn.
+  if (room.state.battle.current === 0)
+    assert.equal(room.handle(0,
+      { type: "play_cards", cardIds: legalPlay(room, 0) }).ok, true);
+  assert.ok(Array.isArray(room.viewFor(0).battle.players[1].hand));
+  assert.equal(room.handle(0,
+    { type: "proxy_play", cardIds: legalPlay(room, 1) }).ok, true);
 });
 
 test("guest disconnect in placement returns host to recruiting", () => {
@@ -370,7 +450,7 @@ test("guest leave in placement returns host to recruiting", () => {
 
 test("stale client version detection", () => {
   assert.equal(isStaleVersion(MIN_CLIENT_VERSION), false);
-  assert.equal(isStaleVersion("2026.12.25.2313"), true);
+  assert.equal(isStaleVersion("2026.12.26.0950"), true);
   assert.equal(isStaleVersion(undefined), true);
   assert.equal(isStaleVersion("9999.1.1.1"), false);
 });

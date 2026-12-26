@@ -93,3 +93,146 @@ test("client replay encode/decode + re-simulation", async () => {
   assert.ok(r.handsMatch && r.buffMatch);
   console.log("CLIENT_REPLAY_OK url_param_chars=" + r.encLen);
 });
+
+// Same-screen replay contexts, CPU proxy blindness/level, and the
+// online display rows (room header options, rematch notice).
+const driver2 = `
+;(async () => {
+  lang = "ja";
+  const out = {};
+  // Share hashtag spacing.
+  out.share = shareHeaderText();
+  // Room header: waiting keeps copy+meta, preparation drops copy,
+  // battle bar drops copy+meta.
+  ONLINE.active = true; ONLINE.code = "ABC234"; ONLINE.seat = 0;
+  const v0 = { mode: "mix", phase: "waiting",
+    players: [{ color: "red", connected: true },
+              { color: "black", connected: true }] };
+  out.headerWaiting = roomHeaderHTML(v0, v0.players[0]);
+  out.headerPrep = roomHeaderHTML(v0, v0.players[0], { copy: false });
+  out.headerBattle = roomHeaderHTML(v0, v0.players[0],
+    { copy: false, meta: false });
+  // Battle bar: finished + opponent shuffle-rematch wish.
+  ONLINE.view = { code: "ABC234", mode: "mix", phase: "finished",
+    seat: 0, serverNow: Date.now(),
+    players: [{ color: "red", connected: true, rematch: false },
+              { color: "black", connected: true, rematch: "shuffle",
+                avatar: "🦊" }],
+    clocks: [{ remainingMs: 162000, running: false },
+             { remainingMs: 150000, running: false }],
+    battle: { turn: 9, current: 0, over: true, log: [] } };
+  ONLINE.ws = { readyState: 1 };
+  onlineUpdateBattleBar();
+  out.barHeader = document.getElementById("onlineBattleBar").innerHTML;
+  out.barSpot = document.getElementById("onlineClockSpot").innerHTML;
+  // Online replay result modal first row.
+  G = { replay: true, over: true, surrendered: false, result: "win",
+        turn: 9, mode: "mix", endDeckSaved: { you: false, cpu: false },
+        you: mkPlayer("you", "red", setup.order, 1),
+        cpu: mkPlayer("cpu", "black", setup.order, 1) };
+  REPLAY.active = true; REPLAY.context = "online";
+  openEndModal();
+  out.onlineReplayModal =
+    document.getElementById("modalBox").innerHTML;
+  REPLAY.active = false; REPLAY.context = null;
+  ONLINE.active = false; ONLINE.view = null; ONLINE.ws = null;
+  // Queue-waiting CPU replay stays on this screen, queue intact.
+  setup.mode = "mix"; setup.color = "red";
+  setup.modeRandom = false; setup.colorRandom = false;
+  startBattle(false);
+  if (G.cpuTimer) { clearTimeout(G.cpuTimer); G.cpuTimer = null; }
+  const underlying = G;
+  G.over = true; G.result = "win"; G.busy = false;
+  QUEUE.active = true; QUEUE.cpuWait = true;
+  const hrefBefore = location.href;
+  openReplay();
+  out.queueReplay = { active: REPLAY.active, context: REPLAY.context,
+    queueActive: QUEUE.active, cpuWait: QUEUE.cpuWait,
+    hrefSame: location.href === hrefBefore,
+    isReplayBoard: G !== underlying && !!G.replay };
+  replayReturn();
+  out.queueReturn = { restored: G === underlying,
+    replayActive: REPLAY.active, queueActive: QUEUE.active };
+  QUEUE.active = false; QUEUE.cpuWait = false;
+  // CPU proxy: blind to the remaining player's hand, normal level
+  // even when the setting is hard.
+  setup.cpuLevel = "hard";
+  const proxyHand = [
+    { id: 11, rank: 10, suit: "♠", owner: "p1", joker: false,
+      role: 1, sevenMain: false, jokerRole: 0 },
+    { id: 12, rank: 10, suit: "♣", owner: "p1", joker: false,
+      role: 2, sevenMain: false, jokerRole: 0 },
+    { id: 13, rank: 3, suit: "♠", owner: "p1", joker: false,
+      role: 3, sevenMain: false, jokerRole: 0 },
+    { id: 14, rank: 5, suit: "♣", owner: "p1", joker: false,
+      role: 4, sevenMain: false, jokerRole: 0 },
+  ];
+  const view = { code: "ABC234", mode: "sep", phase: "battle", seat: 0,
+    players: [{ color: "red", connected: true },
+              { color: "black", connected: false, proxyActive: true,
+                disconnectedAt: 1 }],
+    battle: { turn: 5, current: 1, over: false, log: [1, 2, 3],
+      sharedDeckCount: null, sharedDiscard: null,
+      players: [
+        { hp: 40, shield: 2, poison: 0, buff: 0, endure: false,
+          fullGuard: false, handCount: 6, deckCount: 15,
+          discard: [],
+          hand: [{ id: 901 }, { id: 902 }] },
+        { hp: 35, shield: 0, poison: 1, buff: 3, endure: false,
+          fullGuard: false, handCount: 4, deckCount: 16,
+          discard: [], hand: proxyHand } ] } };
+  const levels = [], foeHands = [];
+  const realEstimate = estimatePlay;
+  estimatePlay = function(actor, foe, cards, lv) {
+    levels.push(lv);
+    foeHands.push(foe.hand.map(c => [c.id, c.rank]));
+    return realEstimate(actor, foe, cards, lv);
+  };
+  const gBefore = G;
+  let move;
+  try { move = chooseOnlineProxyMove(view); }
+  finally { estimatePlay = realEstimate; }
+  out.proxy = { move, levels: [...new Set(levels)],
+    foeHandSample: foeHands[0], gRestored: G === gBefore,
+    proxyIds: proxyHand.map(c => c.id) };
+  // Modal close while connecting (view null) ends waiting.
+  ONLINE.active = true; ONLINE.view = null; ONLINE.code = "ABC234";
+  let left = 0;
+  const realLeave = onlineLeave, realRenderSetup = renderSetup;
+  onlineLeave = function() { left++; ONLINE.active = false; };
+  renderSetup = function() {};
+  globalThis.confirm = () => true;
+  onlineModalClose();
+  onlineLeave = realLeave; renderSetup = realRenderSetup;
+  out.connectingCloseLeft = left;
+  return out;
+})()`;
+test("same-screen replay, proxy blindness, online display rows", async () => {
+  const r = await vm.runInContext(driver2, sandbox);
+  assert.ok(r.share.includes("『 #ミラクデク 』"), r.share);
+  assert.ok(r.headerWaiting.includes("コピー"));
+  assert.ok(!r.headerPrep.includes("コピー"));
+  assert.ok(r.headerPrep.includes("混合山札"));
+  assert.ok(!r.headerBattle.includes("コピー"));
+  assert.ok(!r.headerBattle.includes("混合山札"));
+  assert.ok(r.headerBattle.includes("ABC234"));
+  assert.ok(!r.barHeader.includes("コピー"), r.barHeader);
+  assert.ok(r.barSpot.includes("相手が再戦希望（シャッフル）"), r.barSpot);
+  assert.ok(r.onlineReplayModal.includes("対戦結果に戻る"));
+  assert.ok(r.onlineReplayModal.includes("配置に戻る"));
+  assert.ok(!r.onlineReplayModal.includes("シャッフルで再戦"));
+  assert.deepEqual(r.queueReplay, { active: true, context: "queue",
+    queueActive: true, cpuWait: true, hrefSame: true,
+    isReplayBoard: true });
+  assert.deepEqual(r.queueReturn, { restored: true,
+    replayActive: false, queueActive: true });
+  assert.ok(r.proxy.move.cardIds.every(id =>
+    r.proxy.proxyIds.includes(id)), JSON.stringify(r.proxy.move));
+  assert.deepEqual(r.proxy.levels, ["normal"]);
+  assert.equal(r.proxy.foeHandSample.length, 6);
+  assert.ok(r.proxy.foeHandSample.every(([id, rank]) =>
+    id < 0 && rank === 0), JSON.stringify(r.proxy.foeHandSample));
+  assert.equal(r.proxy.gRestored, true);
+  assert.equal(r.connectingCloseLeft, 1);
+  console.log("CLIENT_CONTEXT_OK");
+});

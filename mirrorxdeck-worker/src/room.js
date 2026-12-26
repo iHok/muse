@@ -10,13 +10,14 @@ import {
 
 export const CLOCK_INITIAL_MS = 162_000; // Fischer: 162s each
 export const CLOCK_INCREMENT_MS = 5_000; // +5s after each move
-export const DISCONNECT_GRACE_MS = 54_000; // 54 seconds
+export const DISCONNECT_GRACE_MS = 54_000; // 54 seconds (pre/post battle)
+export const PROXY_AFTER_MS = 13_000; // battle: CPU proxy after 13s disconnected
 export const WAITING_TTL_MS = 30 * 60_000;
 export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
 // Clients older than this are told to refresh before they wait or
 // play: server judging cannot fix a stale client's previews/text.
-export const MIN_CLIENT_VERSION = "2026.12.26.0950";
+export const MIN_CLIENT_VERSION = "2026.12.26.1112";
 export function isStaleVersion(v) {
   if (typeof v !== "string") return true;
   const a = v.split(".").map((x) => parseInt(x, 10));
@@ -75,6 +76,7 @@ export class RoomCore {
       battle: null, firstSeat: null, nextFirstSeat: null,
       turnDeadline: null, turnRemainingMs: null,
       clocks: [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS],
+      clocksFrozen: false,
       lastOpIds: [[], []],
       closeReason: null,
     };
@@ -116,35 +118,65 @@ export class RoomCore {
     p.connected = connected;
     if (connected) {
       p.disconnectedAt = null;
-      // Resume the turn clock if it was paused for this player.
-      if (this.s.phase === "battle" && this.s.battle &&
-          this.s.battle.current === seat && !this.s.battle.over &&
-          this.s.turnDeadline === null && this.s.turnRemainingMs !== null) {
-        this.s.turnDeadline = this.now + this.s.turnRemainingMs;
-        this.s.turnRemainingMs = null;
-      }
+      this.maybeUnfreezeClocks();
     } else if (p.disconnectedAt === null) {
       p.disconnectedAt = this.now;
-      // Pause the turn clock while the player to move is away.
-      if (this.s.phase === "battle" && this.s.battle &&
-          this.s.battle.current === seat && !this.s.battle.over &&
-          this.s.turnDeadline !== null) {
-        this.s.turnRemainingMs = Math.max(0, this.s.turnDeadline - this.now);
-        this.s.turnDeadline = null;
-      }
+      // Battle disconnect: both clocks stop completely (no Fischer
+      // increment either) until every player is back.
+      this.freezeClocks();
     }
     this.bump();
+  }
+  freezeClocks() {
+    const s = this.s;
+    if (s.phase !== "battle" || !s.battle || s.battle.over || s.clocksFrozen)
+      return;
+    if (!s.players.some((p) => p && !p.connected)) return;
+    if (!Array.isArray(s.clocks))
+      s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
+    const cur = s.battle.current;
+    let remain;
+    if (s.turnDeadline !== null)
+      remain = Math.max(0, s.turnDeadline - this.now);
+    else if (s.turnRemainingMs !== null)
+      remain = Math.max(0, s.turnRemainingMs);
+    else remain = Math.max(0, s.clocks[cur]);
+    s.clocks[cur] = remain;
+    s.clocksFrozen = true;
+    s.turnDeadline = null;
+    s.turnRemainingMs = remain;
+  }
+  maybeUnfreezeClocks() {
+    const s = this.s;
+    if (!s.clocksFrozen) return;
+    if (s.phase !== "battle" || !s.battle || s.battle.over) {
+      s.clocksFrozen = false;
+      return;
+    }
+    if (s.players.some((p) => p && !p.connected)) return;
+    s.clocksFrozen = false;
+    this.armTurnTimer();
+  }
+  proxyEligible(viewerSeat, targetSeat) {
+    const s = this.s;
+    const viewer = s.players[viewerSeat];
+    const target = s.players[targetSeat];
+    return s.phase === "battle" && !!s.battle && !s.battle.over &&
+      !!viewer && viewer.connected &&
+      !!target && !target.connected && target.disconnectedAt !== null &&
+      this.now - target.disconnectedAt >= PROXY_AFTER_MS;
   }
   bump() { this.s.version++; }
   // Start the disconnect grace clock for players who have never
   // connected (e.g. auto-match battle starts before either socket
   // opens, or a guest joins over HTTP and never opens the socket).
-  // Without this disconnectedAt stays null and no forfeit ever fires,
-  // leaving the remaining player stuck.
+  // Without this disconnectedAt stays null and neither the grace
+  // expiry nor CPU proxy ever fires, leaving the other player stuck.
   armDisconnectClocks() {
     for (const p of this.s.players)
       if (p && !p.connected && p.disconnectedAt === null)
         p.disconnectedAt = this.now;
+    this.freezeClocks();
   }
 
   // Returns {error} or {ok:true}. opId dedupes retried sends.
@@ -160,6 +192,7 @@ export class RoomCore {
       case "ready": r = this.setReady(seat, true); break;
       case "unready": r = this.setReady(seat, false); break;
       case "play_cards": r = this.playCards(seat, msg); break;
+      case "proxy_play": r = this.proxyPlay(seat, msg); break;
       case "pass": r = this.playCards(seat, { ...msg, cardIds: [] }); break;
       case "surrender": r = this.surrender(seat); break;
       case "rematch": r = this.rematch(seat, msg); break;
@@ -239,7 +272,14 @@ export class RoomCore {
     };
     s.battle = battle;
     s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
+    s.clocksFrozen = false;
+    s.turnDeadline = null;
+    s.turnRemainingMs = null;
     s.phase = "battle";
+    // The 13-second proxy clock runs from the battle start for a
+    // player who is already away; clocks freeze from here too.
+    for (const p of s.players)
+      if (p && !p.connected) p.disconnectedAt = this.now;
     this.armDisconnectClocks();
     s.phaseAt = this.now;
     s.players.forEach((p) => { p.ready = false; p.rematch = false; });
@@ -274,7 +314,10 @@ export class RoomCore {
     if (!Array.isArray(this.s.clocks))
       this.s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
     const remain = Math.max(0, this.s.clocks[b.current]);
-    if (cur.connected) {
+    if (this.s.clocksFrozen) {
+      this.s.turnDeadline = null;
+      this.s.turnRemainingMs = remain;
+    } else if (cur.connected) {
       this.s.turnDeadline = this.now + remain;
       this.s.turnRemainingMs = null;
     } else {
@@ -286,6 +329,9 @@ export class RoomCore {
   // increment (uncapped). Timeout pass: clock hit 0, then +5s, so
   // the player's next turn starts with 5 seconds.
   chargeClock(seat, timeout) {
+    // Frozen (someone disconnected): no elapsed charge and no
+    // Fischer increment, for the remaining player and proxy alike.
+    if (this.s.clocksFrozen) return;
     if (!Array.isArray(this.s.clocks))
       this.s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];
     let remain;
@@ -299,6 +345,7 @@ export class RoomCore {
   }
   clockRemainingMs(seat) {
     if (!Array.isArray(this.s.clocks)) return CLOCK_INITIAL_MS;
+    if (this.s.clocksFrozen) return Math.max(0, this.s.clocks[seat]);
     const b = this.s.battle;
     if (b && !b.over && this.s.phase === "battle" && b.current === seat) {
       if (this.s.turnDeadline !== null)
@@ -307,6 +354,20 @@ export class RoomCore {
         return Math.max(0, this.s.turnRemainingMs);
     }
     return Math.max(0, this.s.clocks[seat]);
+  }
+
+  // CPU proxy move submitted by the remaining player's client for
+  // the disconnected opponent. The server re-validates everything:
+  // opponent disconnected for at least PROXY_AFTER_MS, it is the
+  // opponent's turn, and the play itself is legal (playCards).
+  proxyPlay(senderSeat, msg) {
+    const s = this.s, b = s.battle;
+    if (s.phase !== "battle" || !b || b.over) return { error: "not_battle" };
+    const targetSeat = otherSeat(senderSeat);
+    if (!this.proxyEligible(senderSeat, targetSeat))
+      return { error: "proxy_not_eligible" };
+    if (b.current !== targetSeat) return { error: "not_your_turn" };
+    return this.playCards(targetSeat, { ...msg, timeout: false });
   }
 
   playCards(seat, msg) {
@@ -458,6 +519,7 @@ export class RoomCore {
     this.s.phaseAt = this.now;
     this.s.turnDeadline = null;
     this.s.turnRemainingMs = null;
+    this.s.clocksFrozen = false;
     return true;
   }
   surrender(seat, reason) {
@@ -473,6 +535,7 @@ export class RoomCore {
     s.phaseAt = this.now;
     s.turnDeadline = null;
     s.turnRemainingMs = null;
+    s.clocksFrozen = false;
     return { ok: true };
   }
   rematch(seat, msg = {}) {
@@ -496,6 +559,9 @@ export class RoomCore {
       }
       s.nextFirstSeat = s.firstSeat === null ? null : otherSeat(s.firstSeat);
       s.battle = null;
+      s.clocksFrozen = false;
+      s.turnDeadline = null;
+      s.turnRemainingMs = null;
       s.phase = "placement";
       s.phaseAt = this.now;
       this.armDisconnectClocks();
@@ -525,6 +591,7 @@ export class RoomCore {
     this.s.closeReason = null;
     this.s.turnDeadline = null;
     this.s.turnRemainingMs = null;
+    this.s.clocksFrozen = false;
   }
 
   // Advance timers. Returns true if state changed.
@@ -532,25 +599,26 @@ export class RoomCore {
     const s = this.s;
     if (!s || s.phase === "closed") return false;
     let changed = false;
-    // Disconnect grace: forfeit in battle (whoever's turn it is),
-    // close otherwise. If both are gone, the one who disconnected
-    // first forfeits.
+    // Disconnect grace outside battle: close (or return the host
+    // to recruiting) after 54s. In battle there is no disconnect
+    // forfeit any more: after 13s the remaining player's client
+    // plays that side by CPU proxy, and the player may return and
+    // take over from the current state at any time.
     const expired = [0, 1].filter((seat) => {
       const p = s.players[seat];
       return p && !p.connected && p.disconnectedAt !== null &&
+        s.phase !== "battle" &&
         this.now - p.disconnectedAt > DISCONNECT_GRACE_MS &&
         // A finished room only closes for a disconnect that began
-        // after the finish; the forfeit-causing disconnect must not
-        // close the room (and kill rematch) right after the result.
+        // after the finish; a disconnect from during the battle
+        // must not close the room (and kill rematch) right after
+        // the result.
         !(s.phase === "finished" && p.disconnectedAt < s.phaseAt);
     }).sort((a, b) =>
       s.players[a].disconnectedAt - s.players[b].disconnectedAt);
     if (expired.length) {
       const seat = expired[0];
-      if (s.phase === "battle" && s.battle && !s.battle.over) {
-        this.surrender(seat, "disconnect");
-        changed = true;
-      } else if (s.phase === "placement" && seat === 1 && s.players[0]) {
+      if (s.phase === "placement" && seat === 1 && s.players[0]) {
         // Guest never came back: host returns to recruiting.
         this.returnToWaiting();
         changed = true;
@@ -590,10 +658,16 @@ export class RoomCore {
     const times = [];
     if (s.turnDeadline !== null) times.push(s.turnDeadline);
     for (const p of s.players) {
-      if (p && !p.connected && p.disconnectedAt !== null &&
-          s.phase !== "waiting" &&
-          !(s.phase === "finished" && p.disconnectedAt < s.phaseAt))
+      if (!p || p.connected || p.disconnectedAt === null) continue;
+      if (s.phase === "battle") {
+        // Wake up when CPU proxy becomes available so the remaining
+        // client receives the proxy hand and can move.
+        const at = p.disconnectedAt + PROXY_AFTER_MS + 1;
+        if (at > this.now) times.push(at);
+      } else if (s.phase !== "waiting" &&
+          !(s.phase === "finished" && p.disconnectedAt < s.phaseAt)) {
         times.push(p.disconnectedAt + DISCONNECT_GRACE_MS + 1);
+      }
     }
     const ttl = s.phase === "waiting" ? WAITING_TTL_MS
       : s.phase === "placement" ? PLACEMENT_TTL_MS
@@ -602,21 +676,29 @@ export class RoomCore {
     return times.length ? Math.min(...times) : null;
   }
 
-  // State as one seat may see it. Opponent hand and all deck order
-  // are never included.
+  // State as one seat may see it. Deck order is never included;
+  // the opponent hand is included only for CPU proxy (see below).
   viewFor(seat) {
     const s = this.s;
     const view = {
       type: "state", version: s.version, serverNow: this.now,
       code: s.code, mode: s.mode, phase: s.phase, seat,
       closeReason: s.closeReason,
-      players: s.players.map((p) => p ? {
+      players: s.players.map((p, i) => p ? {
         color: p.color, avatar: p.avatar, ready: p.ready,
         rematch: p.rematch, connected: p.connected,
         hasPlacement: !!p.order,
-        disconnectDeadline: !p.connected && p.disconnectedAt !== null
+        disconnectedAt: !p.connected ? p.disconnectedAt : null,
+        // Battle only: when CPU proxy for this player starts.
+        proxyAt: s.phase === "battle" && !p.connected &&
+            p.disconnectedAt !== null
+          ? p.disconnectedAt + PROXY_AFTER_MS : null,
+        proxyActive: this.proxyEligible(1 - i, i),
+        disconnectDeadline: s.phase !== "battle" && !p.connected &&
+            p.disconnectedAt !== null
           ? p.disconnectedAt + DISCONNECT_GRACE_MS : null,
       } : null),
+      clocksFrozen: !!s.clocksFrozen,
       turnDeadline: s.turnDeadline,
       turnRemainingMs: s.turnRemainingMs,
       clocks: [0, 1].map((i) => ({
@@ -646,7 +728,13 @@ export class RoomCore {
           handCount: p.hand.length,
           deckCount: s.mode === "sep" ? p.deck.length : null,
           discard: s.mode === "sep" ? p.discard.map(publicCard) : null,
-          hand: i === seat ? p.hand.map(publicCard) : null,
+          // The proxy side's hand goes only to the remaining
+          // connected player, only once proxy is eligible and it
+          // is the proxy side's turn (accepted trade-off; the
+          // client never renders it). Otherwise hands stay hidden.
+          hand: i === seat ? p.hand.map(publicCard)
+            : (b.current === i && this.proxyEligible(seat, i)
+              ? p.hand.map(publicCard) : null),
         })),
       };
       if (b.over) {
