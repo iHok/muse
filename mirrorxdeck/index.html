@@ -794,6 +794,26 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .rolegrid{grid-template-columns:repeat(4,1fr)}
   .modal{max-width:920px}
 }
+/* PC battle: use the spare height for card-shaped cards and larger
+   text instead of stretching the central log panel. Short windows
+   keep the max-height shrink rules below. */
+@media (min-width:760px) and (min-height:761px){
+  #battle .centerpanel{flex:0 1 34dvh}
+  #battle #hand .hcard{min-height:clamp(150px,21dvh,185px);padding:8px 5px 7px}
+  #battle #hand .hcard .rank{font-size:21px}
+  #battle #hand .hcard .ricon{font-size:34px;line-height:1.2;margin-top:4px}
+  #battle #hand .hcard{--rname:16.5px}
+  #battle #hand .hcard .eff{font-size:15px;margin-top:4px}
+  #battle #hand .hcard .jname{font-size:15px}
+  #battle #hand .hcard.joker .ricon{font-size:27px}
+  #battle #hand .hcard.joker .eff{font-size:14px}
+  #battle #hand .hcard .wild{font-size:11px}
+  #battle .status .name,#battle .status .hpnum{font-size:19px}
+  #battle .logcard{font-size:13.5px}
+  #battle .logcard .effline{font-size:17px}
+  #battle .logcard.previewcard{font-size:14.5px}
+  #battle .tutorialbar{font-size:15px;padding:10px 12px}
+}
 /* wide PC: each placement frame is one wide row — the pair's two cards
    side by side (♥1 effect　♦K effect), role name below the divider */
 @media (min-width:1024px){
@@ -813,6 +833,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .hcard.tut-bright{filter:brightness(1.09)}
 .hcard.tut-dim{filter:brightness(.52) saturate(.65)}
 .playrow #btnPlay.tut-play{animation:tutPulse 1s ease-in-out infinite}
+.playrow #btnPlay.tut-pass-dim{opacity:.35;filter:grayscale(.7);cursor:default}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(125,179,232,.0)}50%{box-shadow:0 0 0 5px rgba(125,179,232,.85)}}
 @media (prefers-reduced-motion:reduce){.playrow #btnPlay.tut-play{animation:none;box-shadow:0 0 0 4px rgba(125,179,232,.85)}}
 .replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:5px 7px;font-size:13px;color:var(--gold);margin-top:6px;flex:none;display:flex;gap:4px;align-items:center;justify-content:flex-start;flex-wrap:nowrap}
@@ -1017,6 +1038,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #modalBox .deckgrid{gap:4px}
   #modalBox .deckitem{font-size:11.5px;padding:4px 6px}
   #modalBox #detailText{font-size:10.5px;padding:5px}
+  #modalBox .detailbtnrow{flex-wrap:nowrap}
+  #modalBox .detailbtnrow .btn{flex:1 1 0;min-width:0;font-size:11.5px;padding:8px 2px;white-space:nowrap}
   #modalBox #renameInput{font-size:14px;padding:8px;min-height:38px}
   #modalBox #copyText{font-size:11px;padding:6px}
   #modalBox #jokerCancel{padding:7px 14px;font-size:13px;min-height:38px;min-width:104px}
@@ -1031,6 +1054,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #modalBox .onlinemodal input{font-size:12px;padding:6px 4px}
   #modalBox .avatargrid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
   #modalBox .avatargrid .avatarbtn{height:36px;font-size:19px}
+  #modalBox .detailbtnrow{gap:3px}
+  #modalBox .detailbtnrow .btn{font-size:10.5px;padding:7px 1px}
 }
 </style>
 </head>
@@ -3642,7 +3667,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1436";
+var VERSION="2026.12.26.1457";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -4999,7 +5024,11 @@ function renderBattle(){
     playBtn.disabled=G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
   }else{
     playBtn.textContent=t("pass");
-    playBtn.disabled=G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
+    /* Tutorial: passing would loop the guidance forever, so the
+       pass button is dimmed and disabled until the tutorial ends. */
+    var tutPass=typeof TUTORIAL!=="undefined"&&TUTORIAL.active;
+    playBtn.classList.toggle("tut-pass-dim",!!tutPass);
+    playBtn.disabled=tutPass||G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
   }
   var desBtn=$("btnDeselect");
   desBtn.textContent=t("deselect");
@@ -5485,7 +5514,7 @@ function openDetail(fromEnd){
      the replay already on screen. */
   var replayData=G.replay?null:currentReplayData();
   openModal("<h2>"+t("detailTitle")+'</h2><div id="detailText">'+lines+"</div>"+
-    '<div class="btnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
+    '<div class="btnrow detailbtnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
     '<button class="btn" id="btnCopyLog">'+t("copyLog")+'</button>'+
     (replayData?'<button class="btn" id="btnReplay">'+
       (lang==="ja"?"リプレイ":"Replay")+"</button>":"")+
@@ -6174,6 +6203,7 @@ function init(){
     if(G.over){openEndModal();return}
     if(G.busy||G.current!==G.you)return;
     var sel=selectedCards();
+    if(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&!sel.length)return;
     if(!validPlay(sel,G.you.hand.length))return;
     /* Necromancer ⚰️Revive: choose the card(s) to bring back before the
        play resolves (only when an eligible discard exists;
@@ -6612,6 +6642,8 @@ var TUTORIAL_STEPS=[
    "Cards with the same number or character form a combo and get stronger."],
   ["「出す」ボタンで効果が発動します。相手のHPを0にすれば勝ちです。",
    "Press Play to trigger the effects. Reduce the foe's HP to 0 to win."],
+  ["以上でチュートリアルは終了です。もう一度最初から始めますか？",
+   "That is the end of the tutorial. Start it again from the beginning?"],
 ];
 function tutorialEligible(){
   try{return !localStorage.getItem("mirrorxdeck-tutorial-done")}
@@ -6693,7 +6725,7 @@ function tutorialEnd(markDone){
   if(markDone){try{localStorage.setItem("mirrorxdeck-tutorial-done","1")}catch(e){}}
   TUTORIAL.active=false;
   var bar=$("tutorialBar");if(bar)bar.style.display="none";
-  var pb=$("btnPlay");if(pb)pb.classList.remove("tut-play");
+  var pb=$("btnPlay");if(pb){pb.classList.remove("tut-play");pb.classList.remove("tut-pass-dim")}
   /* Skipping mid-step must clear the card dimming too. */
   if(G&&!G.online&&!G.replay&&$("battle").style.display!=="none")
     renderHand();
@@ -6753,12 +6785,33 @@ function renderTutorial(){
   tutorialBindIntroTap();
   var ja=lang==="ja";
   bar.style.display="flex";
+  if(TUTORIAL.step>=TUTORIAL_STEPS.length-1){
+    bar.innerHTML='<span class="ttext">💡 '+
+      esc(TUTORIAL_STEPS[TUTORIAL.step][ja?0:1])+"</span>"+
+      '<button id="btnTutorialRestart">'+(ja?"最初から始める":"Restart")+"</button>"+
+      '<button id="btnTutorialFinish">'+(ja?"終了する":"Finish")+"</button>";
+    $("btnTutorialRestart").onclick=function(){
+      /* Not marked done yet, so a fresh CPU battle re-rigs and
+         replays the tutorial from the introduction. */
+      if(G&&G.cpuTimer)clearTimeout(G.cpuTimer);
+      TUTORIAL.active=false;
+      startBattle(false);
+    };
+    $("btnTutorialFinish").onclick=function(){
+      tutorialEnd(true);
+      if(G&&!G.online&&!G.replay)renderBattle();
+    };
+    return;
+  }
   bar.innerHTML='<span class="ttext">💡 '+
     esc(TUTORIAL_STEPS[TUTORIAL.step][ja?0:1])+"</span>"+
     '<button id="btnTutorialNext">'+(ja?"次へ":"Next")+"</button>"+
     '<button id="btnTutorialSkip">'+(ja?"スキップ":"Skip")+"</button>";
   $("btnTutorialNext").onclick=tutorialAdvance;
-  $("btnTutorialSkip").onclick=function(){tutorialEnd(true)};
+  $("btnTutorialSkip").onclick=function(){
+    tutorialEnd(true);
+    if(G&&!G.online&&!G.replay)renderBattle();
+  };
 }
 
 /* ================= matchmaking queue =================

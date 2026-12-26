@@ -17,7 +17,7 @@ export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
 // Clients older than this are told to refresh before they wait or
 // play: server judging cannot fix a stale client's previews/text.
-export const MIN_CLIENT_VERSION = "2026.12.26.1436";
+export const MIN_CLIENT_VERSION = "2026.12.26.1457";
 export function isStaleVersion(v) {
   if (typeof v !== "string") return true;
   const a = v.split(".").map((x) => parseInt(x, 10));

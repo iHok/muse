@@ -42,3 +42,26 @@ test("narrow phones shrink modal interiors incl. online modal", () => {
   assert.ok(html.includes('class="hint roomhead"'));
   assert.ok(!html.includes('class="hint" style="font-size:14px"'));
 });
+
+test("detail modal buttons stay on one row on narrow phones", () => {
+  assert.ok(html.includes('class="btnrow detailbtnrow"'));
+  assert.ok(html.includes("#modalBox .detailbtnrow{flex-wrap:nowrap}"));
+  assert.ok(html.includes("#modalBox .detailbtnrow .btn{flex:1 1 0;min-width:0;font-size:11.5px"));
+  assert.ok(html.includes("#modalBox .detailbtnrow .btn{font-size:10.5px;padding:7px 1px}"));
+});
+
+test("PC battle uses spare height for taller cards and larger text", () => {
+  assert.ok(html.includes("@media (min-width:760px) and (min-height:761px){"));
+  assert.ok(html.includes("#battle .centerpanel{flex:0 1 34dvh}"));
+  assert.ok(html.includes("#battle #hand .hcard{min-height:clamp(150px,21dvh,185px)"));
+  assert.ok(html.includes("#battle #hand .hcard .eff{font-size:15px"));
+});
+
+test("tutorial pass is dimmed/disabled and ends with restart confirmation", () => {
+  assert.ok(html.includes("playBtn.classList.toggle(\"tut-pass-dim\",!!tutPass)"));
+  assert.ok(html.includes("playBtn.disabled=tutPass||"));
+  assert.ok(html.includes("TUTORIAL.active&&!sel.length)return;"));
+  assert.ok(html.includes("以上でチュートリアルは終了です。もう一度最初から始めますか？"));
+  assert.ok(html.includes('id="btnTutorialRestart"'));
+  assert.ok(html.includes('id="btnTutorialFinish"'));
+});
