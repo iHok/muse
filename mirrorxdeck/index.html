@@ -3445,7 +3445,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1224";
+var VERSION="2026.12.26.1302";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -6035,13 +6035,22 @@ function init(){
      the shared page stays clean. */
   $("appTitle").addEventListener("click",debugTap);
   $("turnLabel").addEventListener("click",debugTap);
+  /* Tapping the shadow behind the recruiting / auto-match modal
+     (or Escape) asks the same end-waiting confirmation as its
+     閉じる button, instead of just hiding the modal. */
+  var modalDismiss=function(){
+    if(typeof ONLINE!=="undefined"&&ONLINE.modalOpen&&$("hOnline")&&
+       typeof onlineRecruiting==="function"&&onlineRecruiting()){
+      onlineModalClose();return;
+    }
+    closeModal();debugResumeCpu();
+  };
   $("modalBg").addEventListener("click",function(e){
-    if(e.target===this&&!modalLocked){closeModal();debugResumeCpu()}
+    if(e.target===this&&!modalLocked)modalDismiss();
   });
   document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&!modalLocked&&$("modalBg").className.indexOf("open")>=0){
-      closeModal();debugResumeCpu();
-    }
+    if(e.key==="Escape"&&!modalLocked&&$("modalBg").className.indexOf("open")>=0)
+      modalDismiss();
   });
   document.addEventListener("gesturestart",function(e){e.preventDefault()});
   document.addEventListener("gesturechange",function(e){e.preventDefault()});
@@ -6389,15 +6398,19 @@ function replayInit(){
    First CPU battle only (never online/replay): light callouts,
    skippable, shown once. The battle is rigged a little (see
    startBattle): you go first and the first draw pairs with the
-   strongest number in hand. Steps advance on their own — select
-   a card, form a combo, play — and Next/Skip stay available.
-   Highlighting is guidance only: step 1 brightens cards that can
-   be part of a combo, step 2 cards that would form a combo with
-   the current selection, step 3 pulses the Play button. Outside
+   strongest number in hand. Step 0 is a one-line introduction:
+   tapping anywhere advances to card selection without selecting
+   a card. Later steps advance on their own — select a card, form
+   a combo, play — and Next/Skip stay available. Highlighting is
+   guidance only: step 1 brightens cards that can be part of a
+   combo, step 2 cards that would form a combo with the current
+   selection, step 3 pulses the Play button. Outside
    cards remain selectable; tapping one ends the highlight effect
    for the rest of the tutorial. */
 var TUTORIAL={active:false,step:0,highlight:true};
 var TUTORIAL_STEPS=[
+  ["ミラクデクは、ポーカーの役とキャラの効果を組み合わせた対戦カードゲームです。",
+   "MirrorXDeck is a battle card game combining poker hands with character effects."],
   ["カードをタップして選んでみましょう。","Tap a card to select it."],
   ["同じ数字や同じキャラのカードで「役」ができ、効果が強くなります。",
    "Cards with the same number or character form a combo and get stronger."],
@@ -6472,10 +6485,10 @@ function tutorialCompletingIds(sel,hand){
    ended by an outside tap, step 3 (Play button instead), not
    your turn, or no targets at all. */
 function tutorialHighlightIds(){
-  if(!TUTORIAL.active||!TUTORIAL.highlight||TUTORIAL.step>=2)return null;
+  if(!TUTORIAL.active||!TUTORIAL.highlight||TUTORIAL.step<1||TUTORIAL.step>=3)return null;
   if(!G||G.online||G.replay||G.over||G.current!==G.you)return null;
   var sel=selectedCards();
-  var ids=TUTORIAL.step===0?tutorialPossibleComboIds(G.you.hand)
+  var ids=TUTORIAL.step===1?tutorialPossibleComboIds(G.you.hand)
     :tutorialCompletingIds(sel,G.you.hand);
   sel.forEach(function(c){ids[c.id]=true});
   return Object.keys(ids).length?ids:null;
@@ -6497,11 +6510,29 @@ function tutorialAdvance(){
 function tutorialCheckAdvance(){
   if(!TUTORIAL.active||!G||G.online||G.replay)return;
   var sel=selectedCards();
-  if(TUTORIAL.step===0&&sel.length)TUTORIAL.step=1;
-  if(TUTORIAL.step===1&&sel.length>=2&&combo(sel).valid)TUTORIAL.step=2;
+  if(TUTORIAL.step===1&&sel.length)TUTORIAL.step=2;
+  if(TUTORIAL.step===2&&sel.length>=2&&combo(sel).valid)TUTORIAL.step=3;
 }
 function tutorialOnPlay(actor){
-  if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===2)tutorialAdvance();
+  if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===3)tutorialAdvance();
+}
+/* Introduction step: a tap anywhere on the battle screen moves
+   to card selection. Capture phase + stopPropagation keeps the
+   tap from also selecting a card or pressing a button; the
+   tutorial bar's own Next/Skip buttons keep working. */
+var tutorialIntroTapBound=false;
+function tutorialBindIntroTap(){
+  if(tutorialIntroTapBound)return;
+  tutorialIntroTapBound=true;
+  document.addEventListener("click",function(e){
+    if(!TUTORIAL.active||TUTORIAL.step!==0)return;
+    if(!G||G.online||G.replay)return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest("#btnTutorialNext,#btnTutorialSkip"))return;
+    e.preventDefault();
+    e.stopPropagation();
+    tutorialAdvance();
+  },true);
 }
 function renderTutorial(){
   var bar=$("tutorialBar");
@@ -6513,10 +6544,11 @@ function renderTutorial(){
     return;
   }
   if(pb){
-    if(TUTORIAL.step===2&&TUTORIAL.highlight&&!G.over)
+    if(TUTORIAL.step===3&&TUTORIAL.highlight&&!G.over)
       pb.classList.add("tut-play");
     else pb.classList.remove("tut-play");
   }
+  tutorialBindIntroTap();
   var ja=lang==="ja";
   bar.style.display="flex";
   bar.innerHTML='<span class="ttext">💡 '+
@@ -6909,12 +6941,15 @@ function closeOnlineModal(){
    Right after a reload the server state has not arrived yet
    (接続中…, view is null): closing then must still end the
    waiting room, not just hide the modal. */
+function onlineRecruiting(){
+  return QUEUE.active||(ONLINE.active&&!ONLINE.view)||
+    (ONLINE.active&&ONLINE.view&&ONLINE.view.phase==="waiting");
+}
 function onlineModalClose(){
   var connecting=ONLINE.active&&!ONLINE.view;
-  var recruiting=QUEUE.active||connecting||
-    (ONLINE.active&&ONLINE.view&&ONLINE.view.phase==="waiting");
+  var recruiting=onlineRecruiting();
   if(recruiting&&!confirm(onlineText(
-      "閉じると募集・待ちも終了します。\n閉じますか？",
+      "閉じると、募集・待ちも終了します。\n閉じますか？",
       "Closing also ends recruiting / waiting.\nClose anyway?")))return;
   if(QUEUE.active)queueCancel();
   if(connecting||(ONLINE.active&&ONLINE.view&&ONLINE.view.phase==="waiting"))
@@ -7252,7 +7287,7 @@ function renderOnlinePanel(){
   if(h)h.textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
   var rules=$("onlineRules");
   if(rules)rules.innerHTML=onlineText(
-    "持ち時間162秒、1手毎に5秒回復、切断時はCPUに切り替わります<br>"+
+    "持ち時間162秒、1手毎に5秒回復、切断時はCPUに代わります<br>"+
     "山札と色のルールは、部屋作成側の設定が適用されます",
     "162 seconds each, +5 seconds per move; disconnecting switches that side to CPU.<br>"+
     "Deck and color rules follow the room creator's settings.");
@@ -7438,6 +7473,12 @@ function onlineOnState(view){
     setup.mode=view.mode;setup.modeRandom=false;
   }
   if(view.phase==="waiting"||view.phase==="placement"){
+    /* Leaving the finished state (rematch preparation on an older
+       server, or back to recruiting) closes the result modal. */
+    if(prevPhase==="finished"){
+      ONLINE.endModalShownFor=null;
+      if($("modalBg").className.indexOf("open")>=0)closeModal();
+    }
     /* A rematch both players voted for moves on from the replay. */
     if(inOnlineReplay)clearReplayState();
     if(G&&(G.online||G.replay)){G=null;$("battle").style.display="none";
@@ -7466,6 +7507,14 @@ function onlineOnState(view){
       return;
     }
     if(inOnlineReplay)clearReplayState();
+    /* A battle starting (first match or rematch) closes any result
+       modal left open and resets the end-modal-shown key, so a
+       rematch ending on the same turn count as the previous battle
+       still shows its result modal. */
+    if(view.phase==="battle"&&prevPhase!=="battle"){
+      ONLINE.endModalShownFor=null;
+      if($("modalBg").className.indexOf("open")>=0)closeModal();
+    }
     /* Rematch starts immediately (no preparation step): adopt the
        server-side own placement (shuffled deck) for later setup. */
     if(view.phase==="battle"&&prevPhase==="finished"&&view.ownPlacement){
@@ -7720,7 +7769,7 @@ function onlineUpdateBattleBar(){
   var opMs=onlineClockMs(v,1-ONLINE.seat);
   var clockSpan=function(color,ms){
     return '<span class="'+(color==="red"?"clockred":"clockblack")+
-      '">⏱'+clockText(ms||0)+"</span>"};
+      '">'+clockText(ms||0)+"</span>"};
   var proxyNow=false;
   if(v.phase==="battle"&&opp&&!opp.connected){
     var nowMs=Date.now()+ONLINE.clockOffset;
@@ -7728,7 +7777,7 @@ function onlineUpdateBattleBar(){
   }
   /* While the CPU proxies, clocks are frozen: hide both seconds
      and show only the proxy notice; they return on reconnect. */
-  var html=proxyNow?"":esc(setup.avatar)+" "+clockSpan(me&&me.color,myMs)+
+  var html=proxyNow?"":"⏱ "+esc(setup.avatar)+" "+clockSpan(me&&me.color,myMs)+
     "\u3000"+opponentAvatar()+" "+clockSpan(opp&&opp.color,opMs);
   if(v.phase==="battle"&&opp&&!opp.connected){
     var nowMs=Date.now()+ONLINE.clockOffset;
