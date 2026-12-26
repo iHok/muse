@@ -17,7 +17,7 @@ export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
 // Clients older than this are told to refresh before they wait or
 // play: server judging cannot fix a stale client's previews/text.
-export const MIN_CLIENT_VERSION = "2026.12.26.1302";
+export const MIN_CLIENT_VERSION = "2026.12.26.1404";
 export function isStaleVersion(v) {
   if (typeof v !== "string") return true;
   const a = v.split(".").map((x) => parseInt(x, 10));
@@ -268,7 +268,7 @@ export class RoomCore {
       v: 1, m: s.mode, c: s.players[0].color === "black" ? 1 : 0,
       o: s.players.map((p) => p.order.slice()),
       j: s.players.map((p) => p.jokerRole),
-      f: first, s: seed, a: [],
+      f: first, s: seed, a: [], on: 1,
     };
     s.battle = battle;
     s.clocks = [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS];

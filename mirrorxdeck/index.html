@@ -213,7 +213,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .suit-r{color:#f08a7d}.suit-b{color:#050505;text-shadow:0 0 2px #f3ecd9,0 0 5px rgba(243,236,217,.9)}
 .roletable .r{color:#f08a7d}.roletable .b{color:#050505;text-shadow:0 0 2px #f3ecd9,0 0 5px rgba(243,236,217,.9)}
 .status .hpnum{font-weight:800;font-size:16.5px;white-space:nowrap}
-.hpbar{flex:1;height:10px;background:#0a2119;border-radius:99px;overflow:hidden;min-width:36px}
+.hpbar{flex:1;height:10px;background:#0a2119;border-radius:99px;overflow:hidden;min-width:16px}
 .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#4fae62,#a8d86a);border-radius:99px;transition:width .4s,background .4s}
 /* HP stages: mid (<=1/2) yellow, low (<=1/4) red, crit (<=10) red blinking, dead (0) gray/black */
 .status.mid{background:rgba(74,64,18,.9);border-color:#8a7a2e}
@@ -252,7 +252,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .cardbacks{display:inline-flex;gap:3px;align-items:center}
 .cardbacks i{width:13px;height:20px;background:repeating-linear-gradient(45deg,#2b3a67,#2b3a67 3px,#1c2949 3px,#1c2949 6px);border:1.5px solid #d8d2bd;border-radius:3px}
 .cardbacks i.red{background:repeating-linear-gradient(45deg,#8a3038,#8a3038 3px,#5f1f26 3px,#5f1f26 6px)}
-.centerpanel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#071e16;border:1px solid #224c3a;border-radius:16px;padding:7px 9px;margin:6px 0}
+.centerpanel{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:#071e16;border:1px solid #224c3a;border-radius:16px;padding:7px 9px;margin:6px 0}
 /* The button side gets the wider track: in English the two buttons
    (🏳️ Give up / 📜 Log) are wider than the deck counts, and with
    equal 1fr tracks they overflowed left over the turn label. */
@@ -583,6 +583,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .endbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .endbtns button{background:#174534;color:var(--ink);border:1.5px solid #386854;border-radius:12px;padding:11px 6px;font-size:14.5px;font-weight:700;min-height:48px}
 .endbtns button.primary{background:linear-gradient(180deg,#f6c453,#efb63e);color:#3a2c05;border-color:#c79a2e;font-weight:900}
+.endbtns button.green{background:linear-gradient(180deg,#35a862,#227a45);color:#fff;border-color:#57c785;font-weight:900}
 .endbtns button:disabled{opacity:.55;cursor:default}
 .endsecondary{display:flex;gap:7px;margin-top:7px}
 .endsecondary button{flex:1;background:transparent;color:var(--sub);border:1px solid #386854;border-radius:12px;padding:9px 6px;font-size:13.5px;font-weight:700;min-height:44px}
@@ -814,9 +815,9 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .playrow #btnPlay.tut-play{animation:tutPulse 1s ease-in-out infinite}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(125,179,232,.0)}50%{box-shadow:0 0 0 5px rgba(125,179,232,.85)}}
 @media (prefers-reduced-motion:reduce){.playrow #btnPlay.tut-play{animation:none;box-shadow:0 0 0 4px rgba(125,179,232,.85)}}
-.replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;color:var(--gold);margin-top:6px;flex:none;display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
-.replaybar .replaycount{flex:1;text-align:center;white-space:nowrap}
-.replaybar button{background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-weight:800}
+.replaybar{background:rgba(10,33,25,.85);border:1px solid var(--line);border-radius:9px;padding:5px 7px;font-size:13px;color:var(--gold);margin-top:6px;flex:none;display:flex;gap:4px;align-items:center;justify-content:flex-start;flex-wrap:nowrap}
+.replaybar .replaycount{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.replaybar button{flex:none;white-space:nowrap;background:rgba(18,60,45,.9);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-weight:800}
 .replaybar button:disabled{opacity:.4}
 /* Replay only: the opponent hand face-up, upright like your own,
    in a compact grid under the opponent status panel. */
@@ -830,6 +831,37 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 #cpuHand .hcard.joker .ricon{font-size:15px}
 #cpuHand .hcard.joker .eff{font-size:10.5px}
 @media (min-width:760px){#cpuHand{grid-template-columns:repeat(8,1fr)}}
+/* Short viewports in replay: the face-up opponent hand adds two
+   card rows, so both hands (and the panels around them) shrink
+   together to keep everything on one screen. Taller phones keep
+   the normal sizes. */
+@media (max-height:760px){
+  #battle.replaying .status{padding:4px 8px}
+  #battle.replaying .chips{margin-top:2px;min-height:16px;font-size:10.5px}
+  #battle.replaying .centerpanel{margin:4px 0;padding:5px 7px}
+  #battle.replaying .logcard{padding:4px 6px}
+  #battle.replaying #cpuHand{gap:4px;margin-top:4px}
+  #battle.replaying #cpuHand .hcard{min-height:clamp(52px,8dvh,64px);padding:3px 2px 2px}
+  #battle.replaying #cpuHand .hcard .rank{font-size:12.5px}
+  #battle.replaying #cpuHand .hcard .ricon{font-size:15px}
+  #battle.replaying #cpuHand .hcard{--rname:10.5px}
+  #battle.replaying #cpuHand .hcard .eff{font-size:10px;margin-top:1px}
+  #battle.replaying #cpuHand .hcard .jname{font-size:10px}
+  #battle.replaying #cpuHand .hcard.joker .ricon{font-size:13px}
+  #battle.replaying #cpuHand .hcard.joker .eff{font-size:9.5px}
+  #battle.replaying #hand{gap:4px}
+  #battle.replaying #hand .hcard{min-height:clamp(64px,9.5dvh,78px);padding:3px 2px 2px}
+  #battle.replaying #hand .hcard .rank{font-size:14px}
+  #battle.replaying #hand .hcard .ricon{font-size:17px}
+  #battle.replaying #hand .hcard{--rname:11.5px}
+  #battle.replaying #hand .hcard .eff{font-size:10.5px;margin-top:1px}
+  #battle.replaying #hand .hcard .jname{font-size:11px}
+  #battle.replaying #hand .hcard.joker .ricon{font-size:15px}
+  #battle.replaying #hand .hcard.joker .eff{font-size:10px}
+  #battle.replaying .hcard .wild{font-size:8.5px}
+  #battle.replaying .replaybar{margin-top:4px;padding:4px 6px;font-size:12px}
+  #battle.replaying .replaybar button{padding:4px 8px}
+}
 
 .quickbtn.onlinebtn{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;border-color:#157347}
 .qrwrap{text-align:center;margin:10px 0}
@@ -3018,12 +3050,19 @@ function bestReviveChoice(cards){
   return best;
 }
 function other(p){return p===G.you?G.cpu:G.you}
-function playerName(p){return p.key==="you"?t("you"):(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&(G.online||G.onlineReplay)?opponentName():t("cpu"))}
+/* The other side is a human opponent in an online battle and in
+   any replay of one (same-screen or shared URL, where ONLINE is
+   not active); only a CPU battle/replay says CPU. */
+function isOnlineOpponent(){
+  return !!(typeof G!=="undefined"&&G&&(G.onlineReplay||
+    (typeof ONLINE!=="undefined"&&ONLINE.active&&G.online)));
+}
+function playerName(p){return p.key==="you"?t("you"):(isOnlineOpponent()?opponentName():t("cpu"))}
 /* "🎩 あなた ♠♣" / "🤖 CPU ♥♦" with colored suits (start log). */
 function playerTagHTML(p){
   var suits=suitsFor(p.color).map(function(x){
     return '<span class="s'+suitClass(x)+'">'+x+"</span>"}).join("");
-  return (p.key==="cpu"?"🤖":setup.avatar)+" "+esc(playerName(p))+" "+suits;
+  return (p.key==="cpu"?(isOnlineOpponent()?opponentAvatar():"🤖"):setup.avatar)+" "+esc(playerName(p))+" "+suits;
 }
 
 function playerTagText(p){
@@ -3317,7 +3356,7 @@ function handText(cards){
    "▶ 〇〇のターン" separator and for the saved / copied log. */
 function handInfoLines(snap){
   var colon=lang==="ja"?"：":": ";
-  var online=typeof ONLINE!=="undefined"&&ONLINE.active&&G&&(G.online||G.onlineReplay);
+  var online=isOnlineOpponent();
   return[setup.avatar+" "+t("yourHandLabel")+colon+handText(snap.you),
          (online?opponentAvatar()+" "+onlineText("相手手札","Opponent hand")
                 :"🤖 "+t("cpuHandLabel"))+colon+handText(snap.cpu)];
@@ -3445,7 +3484,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1302";
+var VERSION="2026.12.26.1404";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -4715,7 +4754,7 @@ function statusHTML(p,which){
   if(p.buff>0)chips+='<span class="chip buff">'+t("buff")(p.buff)+"</span>";
   if(p.endure)chips+='<span class="chip endure">'+t("endure")+"</span>";
   if(p.fullGuard)chips+='<span class="chip full">'+t("fullGuard")+"</span>";
-  return '<div class="row1"><span class="avatar'+(p.key==="you"?" ownavatar":"")+'">'+(p.key==="cpu"?(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&(G.online||G.onlineReplay)?opponentAvatar():"🤖"):setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
+  return '<div class="row1"><span class="avatar'+(p.key==="you"?" ownavatar":"")+'">'+(p.key==="cpu"?(isOnlineOpponent()?opponentAvatar():"🤖"):setup.avatar)+'</span><span class="name">'+playerName(p)+'</span><span class="suits">'+suits+'</span>'+
     '<div class="hpbar"><i style="width:'+Math.max(0,p.hp)/54*100+'%"></i></div>'+
     '<span class="hpnum">HP '+Math.max(0,p.hp)+"/54</span></div>"+
     '<div class="chips">'+chips+"</div>";
@@ -4731,6 +4770,7 @@ function hpStageClass(hp){
 }
 function renderBattle(){
   if(!G)return;
+  $("battle").classList.toggle("replaying",!!G.replay);
   /* Every HP/result change is followed by a render, so syncing
      the music here switches it exactly when the situation
      changes (and back to 正常 at a battle's start). */
@@ -4772,7 +4812,7 @@ function renderBattle(){
   /* The simple log never reveals hands, even after the battle ends;
      the post-battle hand reveal lives in the detail log only. */
   log.innerHTML=previewCardHTML()+G.logCards.slice().reverse().map(function(e){
-    var who=e.who?'<span class="who">'+(e.kind==="cpu"?(typeof ONLINE!=="undefined"&&ONLINE.active&&(G.online||G.onlineReplay)?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(e.who)+"</span>":"";
+    var who=e.who?'<span class="who">'+(e.kind==="cpu"?(isOnlineOpponent()?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(e.who)+"</span>":"";
     return '<div class="logcard '+e.kind+'"><div class="head">'+
       (e.kind!=="sys"?'<span class="turnchip">'+turnLabelText(e.turn)+"</span>":"")+
       who+e.head+"</div>"+e.chips+
@@ -4825,11 +4865,11 @@ function scheduleEndModal(){
   },(g.surrendered||g.oppDisconnectWin)?60:850);
 }
 function contactLinkHTML(){return ""}
-/* Replay entry point. Two contexts stay on this screen so their
-   connection survives: a CPU battle played while auto-matching
-   (the queue must not drop) and an online battle result (the room
-   connection and rematch votes must keep arriving). Every other
-   replay opens in a new tab as before. */
+/* Replay entry point: every replay opens on this same screen,
+   whatever it was launched from (CPU result, detail log, queue
+   CPU battle, online result), so the underlying battle / queue /
+   room connection survives and 対戦結果に戻る can return to it.
+   Only a shared ?replay= URL starts without an underlying battle. */
 function openReplay(){
   if(G&&G.replay){closeModal();return} /* already viewing it here */
   if(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online){
@@ -4838,24 +4878,7 @@ function openReplay(){
   if(typeof QUEUE!=="undefined"&&QUEUE.active&&QUEUE.cpuWait&&G&&!G.online){
     openReplaySameScreen("queue");return;
   }
-  var data=currentReplayData();
-  if(!data)return;
-  /* Encode synchronously (uncompressed "u" form, which the replay
-     decoder already accepts) and open the real URL inside the
-     click handler. Opening about:blank first and navigating it
-     after async compression was silently ignored in the iPhone
-     embedded view. If the new tab is blocked, navigate this tab
-     instead so the tap always does something. (The queue/online
-     contexts above never reach this fallback.) */
-  var url;
-  try{
-    url=PUBLIC_BASE+"?replay=u"+
-      b64urlEncode(new TextEncoder().encode(JSON.stringify(data)));
-  }catch(e){return}
-  var win=null;
-  try{win=window.open(url,"_blank")}catch(e){}
-  if(win){try{win.opener=null}catch(e){}}
-  else location.assign(url);
+  openReplaySameScreen("cpu");
 }
 function openReplaySameScreen(context){
   var data=currentReplayData();
@@ -4926,13 +4949,14 @@ function openEndModal(){
     var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
     var myRematch=v&&v.players[ONLINE.seat]&&v.players[ONLINE.seat].rematch;
     openModal('<div class="endpanel">'+contactLinkHTML()+'<div class="big">'+omsg+'</div>'+
-      (oppRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。"+(oppRematch==="shuffle"?"（シャッフル）":""),
+      (ONLINE.oppGone?'<p class="hint">'+onlineText("相手が部屋を出たため、再戦できません。","Your opponent left the room, so no rematch.")+"</p>":"")+
+      (!ONLINE.oppGone&&oppRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。"+(oppRematch==="shuffle"?"（シャッフル）":""),
         "Your opponent wants a rematch."+(oppRematch==="shuffle"?" (shuffle)":""))+"</p>":"")+
-      (myRematch&&!oppRematch?'<p class="hint">'+onlineText("相手の再戦希望を待っています…","Waiting for your opponent to accept a rematch…")+"</p>":"")+
+      (!ONLINE.oppGone&&myRematch&&!oppRematch?'<p class="hint">'+onlineText("相手の再戦希望を待っています…","Waiting for your opponent to accept a rematch…")+"</p>":"")+
       '<div class="endbtns">'+
-      '<button class="primary'+(myRematch==="same"?" selected":"")+'" id="btnOnlineRematch">'+
+      '<button class="primary'+(myRematch==="same"?" selected":"")+'" id="btnOnlineRematch"'+(ONLINE.oppGone?" disabled":"")+'>'+
         onlineText("色/先手交代で再戦","Rematch with swapped color/first")+"</button>"+
-      '<button class="primary'+(myRematch==="shuffle"?" selected":"")+'" id="btnOnlineRematchShuffle">'+
+      '<button class="primary'+(myRematch==="shuffle"?" selected":"")+'" id="btnOnlineRematchShuffle"'+(ONLINE.oppGone?" disabled":"")+'>'+
         t("rematchShuffle")+"</button>"+
       replayBtnHTML()+
       '<button id="btnBackSetup">'+onlineText("配置に戻る","Back to setup")+"</button></div>"+
@@ -4941,7 +4965,7 @@ function openEndModal(){
       '<button id="btnEndClose">'+t("viewBoard")+"</button></div></div>");
     var voteRematch=function(shuffle){
       var vv=ONLINE.view;
-      if(!vv||vv.phase==="closed"){onlineOpponentGone();return}
+      if(!vv||vv.phase==="closed"){onlineRematchOpponentGone();return}
       ONLINE.rematchRequested=true;
       onlineSend({type:"rematch",shuffle:!!shuffle});
       /* Switchable until both have voted: highlight the choice
@@ -4958,8 +4982,8 @@ function openEndModal(){
     $("btnEndClose").onclick=closeModal;
     return;
   }
-  var msg=G.surrendered?t("surrendered")+"　"+t("lose"):
-    G.result==="win"?t("win"):G.result==="lose"?t("lose"):t("drawGame");
+  var msg=G.surrendered?t("surrendered")+"　"+loseText():
+    G.result==="win"?t("win"):G.result==="lose"?loseText():t("drawGame");
   /* Replay result: no same-placement rematch and no replay button
      (the placement on this screen is the replay's, not yours).
      Saving a deck lives in デッキを見る, not on this panel.
@@ -4968,10 +4992,14 @@ function openEndModal(){
      placement screen (配置に戻る, same role as on the online
      result panel). */
   var onlineReplay=G.replay&&REPLAY.context==="online";
+  /* Same-screen replay (CPU / queue / online): back to the result
+     it came from (green) or to placement. Shared-URL replay has no
+     result to return to: shuffle rematch (yellow) + placement. */
+  var sameScreenReplay=G.replay&&!!REPLAY.context;
   openModal('<div class="endpanel">'+contactLinkHTML()+'<div class="big">'+msg+'</div>'+
     '<div class="endbtns">'+
-    (onlineReplay
-      ?'<button class="primary" id="btnReplayReturnResult">'+
+    (sameScreenReplay
+      ?'<button class="green" id="btnReplayReturnResult">'+
         onlineText("対戦結果に戻る","Back to result")+"</button>"
       :(G.replay?"":'<button class="primary" id="btnRematchSame">'+t("rematchSame")+"</button>")+
        '<button class="primary" id="btnRematchShuffle">'+t("rematchShuffle")+"</button>"+
@@ -4984,9 +5012,7 @@ function openEndModal(){
   if($("btnRematchShuffle"))$("btnRematchShuffle").onclick=function(){startBattle(true)};
   if($("btnReplayReturnResult"))$("btnReplayReturnResult").onclick=replayReturn;
   if($("btnEndReplay"))$("btnEndReplay").onclick=openReplay;
-  $("btnBackSetup").onclick=onlineReplay
-    ?function(){clearReplayState();onlineLeave()}
-    :backToSetup;
+  $("btnBackSetup").onclick=backToSetup; /* handles online/queue exits */
   $("btnEndDetail").onclick=function(){openDetail(true)};
   $("btnEndDecks").onclick=openEndDecks;
   $("btnEndClose").onclick=closeModal;
@@ -5006,7 +5032,7 @@ function openEndDecks(){
   if(!G||!G.over)return;
   function section(key){
     var saved=G.endDeckSaved[key];
-    var title=key==="cpu"?((typeof ONLINE!=="undefined"&&ONLINE.active&&(G.online||G.onlineReplay)?opponentAvatar()+" "+onlineText("相手のデッキ","Opponent deck"):"🤖 "+t("cpuDeck"))):setup.avatar+" "+t("yourDeck");
+    var title=key==="cpu"?((isOnlineOpponent()?opponentAvatar()+" "+onlineText("相手のデッキ","Opponent deck"):"🤖 "+t("cpuDeck"))):setup.avatar+" "+t("yourDeck");
     return '<section class="enddecksec"><div class="enddecksechead"><h3>'+
       title+"</h3>"+
       (G.replay?"":'<button class="enddeck-save" data-side="'+key+'"'+
@@ -5044,8 +5070,14 @@ function clearReplayState(){
   }catch(e){}
 }
 function backToSetup(){
-  if(REPLAY.active&&REPLAY.context==="online"){
-    clearReplayState();onlineLeave();return;
+  /* 配置に戻る from a replay leaves for the placement screen and
+     ends the room connection (終了扱い), whatever context the
+     replay was opened from; it never returns to the result. */
+  if(REPLAY.active&&typeof ONLINE!=="undefined"&&ONLINE.active){
+    /* onlineLeave clears the replay itself; clearing first here
+       would hide that this was a replay and leave the battle
+       screen up instead of the placement screen. */
+    onlineLeave();return;
   }
   if(typeof ONLINE!=="undefined"&&ONLINE.active&&G&&G.online){onlineLeave();return}
   var wasQueueCpuWait=typeof QUEUE!=="undefined"&&QUEUE.active&&QUEUE.cpuWait;
@@ -5108,12 +5140,12 @@ function previewCardHTML(){
     if(b.poison!==a.poison)resPill(emoji,"☠️",a.poison>b.poison?"c-poison":"c-cure",a.poison);
     if(b.buff!==a.buff)resPill(emoji,"⬆️","c-buff",a.buff);
   }
-  seg(typeof ONLINE!=="undefined"&&ONLINE.active&&(G.online||G.onlineReplay)?opponentAvatar():"🤖",before.cpu,S.cpu,false);
+  seg(isOnlineOpponent()?opponentAvatar():"🤖",before.cpu,S.cpu,false);
   seg(setup.avatar,before.you,S.you,true);
   if(sum.drawn>0)resPill(setup.avatar,repeatStr("🃏",sum.drawn),"c-draw","");
   if(sum.revived>0)resPill(setup.avatar,repeatStr("⚰️",sum.revived),"c-revive","");
   if(sum.stolen>0)resPill(setup.avatar,repeatStr("🤏"+t("stealWord"),sum.stolen),"c-steal","");
-  if(sum.discarded>0)resPill(typeof ONLINE!=="undefined"&&ONLINE.active&&(G.online||G.onlineReplay)?opponentAvatar():"🤖",repeatStr("🗑️",sum.discarded)+t("discardWord"),"c-discard","");
+  if(sum.discarded>0)resPill(isOnlineOpponent()?opponentAvatar():"🤖",repeatStr("🗑️",sum.discarded)+t("discardWord"),"c-discard","");
   /* Lethal check uses the previewed end state, so shield, full guard,
      and endure are already accounted for (poison/self-damage floor at 1).
      Not shown for an invalid selection, which cannot be played. */
@@ -5283,7 +5315,7 @@ function openDetail(fromEnd){
       var actorName=turnMatch[2].replace(/のターン$/,"").replace(/ turn$/,"");
       return '<div class="dsep-turn">'+esc(turnMatch[1])+"</div>"+
         '<div class="dsep-actor '+(isCpu?"cpu":"you")+'"><span class="dactorpill">'+
-        (isCpu?(typeof ONLINE!=="undefined"&&ONLINE.active&&(G.online||G.onlineReplay)?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(actorName)+"</span></div>";
+        (isCpu?(isOnlineOpponent()?opponentAvatar():"🤖")+" ":setup.avatar+" ")+esc(actorName)+"</span></div>";
     }
     var cls=detailLineClass(line);
     var html=esc(line).replace(/^\[([^\]]+)\] /,'<span class="dturn">$1</span>')
@@ -5291,7 +5323,9 @@ function openDetail(fromEnd){
         return '<span class="suit-'+suitClass(x)+'">'+x+"</span>"});
     return '<div class="dline'+(cls?" "+cls:"")+'">'+html+"</div>";
   }).join("");
-  var replayData=currentReplayData();
+  /* No replay button inside a replay: it would only reopen
+     the replay already on screen. */
+  var replayData=G.replay?null:currentReplayData();
   openModal("<h2>"+t("detailTitle")+'</h2><div id="detailText">'+lines+"</div>"+
     '<div class="btnrow"><button class="btn" id="btnDownload">'+t("download")+'</button>'+
     '<button class="btn" id="btnCopyLog">'+t("copyLog")+'</button>'+
@@ -6222,7 +6256,11 @@ function currentReplayData(){
   if(G.online){
     var v=typeof ONLINE!=="undefined"?ONLINE.view:null;
     if(!v||!v.battle||!v.battle.over||!v.battle.replay)return null;
-    return replayFromSeat(v.battle.replay,ONLINE.seat);
+    var rec=replayFromSeat(v.battle.replay,ONLINE.seat);
+    /* Mark online battles so a shared replay still says 相手,
+       not CPU, when opened without a room connection. */
+    if(!rec.on)rec=Object.assign({},rec,{on:1});
+    return rec;
   }
   if(G.replay)return REPLAY.data;
   return G.replayData||null;
@@ -6232,7 +6270,7 @@ function replayFromSeat(rec,seat){
   if(seat===0)return rec;
   function flipKey(k){return k>=100?k-100:k+100}
   return{v:1,m:rec.m,c:rec.c?0:1,o:[rec.o[1],rec.o[0]],j:[rec.j[1],rec.j[0]],
-    f:1-rec.f,s:rec.s,
+    f:1-rec.f,s:rec.s,on:rec.on?1:undefined,
     a:rec.a.map(function(act){
       return[1-act[0],act[1].map(flipKey),act[2],act[3].map(flipKey),act[4]];
     })};
@@ -6262,7 +6300,7 @@ function replaySimulate(data,context){
      shared:[],sharedDiscard:[],result:null,surrendered:false,debugHand:false,
      endModalShown:true,endModalPending:false,
      endDeckSaved:{you:false,cpu:false},replay:true,replayData:data,
-     onlineReplay:context==="online"};
+     onlineReplay:context==="online"||!!data.on};
   setSeed(data.s);
   var youDeck=buildDeckCards(youColor,data.o[0],"you",data.j[0]);
   var cpuDeck=buildDeckCards(cpuColor,data.o[1],"cpu",data.j[1]);
@@ -6498,10 +6536,16 @@ function tutorialEnd(markDone){
   TUTORIAL.active=false;
   var bar=$("tutorialBar");if(bar)bar.style.display="none";
   var pb=$("btnPlay");if(pb)pb.classList.remove("tut-play");
+  /* Skipping mid-step must clear the card dimming too. */
+  if(G&&!G.online&&!G.replay&&$("battle").style.display!=="none")
+    renderHand();
 }
 function tutorialAdvance(){
   TUTORIAL.step++;
   if(TUTORIAL.step>=TUTORIAL_STEPS.length)tutorialEnd(true);
+  /* Full battle render, not just the bar: entering the selection
+     step must dim non-combo cards (and leaving it must undim). */
+  else if(G&&!G.online&&!G.replay)renderBattle();
   else renderTutorial();
 }
 /* Auto-advance: step 1 on any selection, step 2 once the
@@ -6913,7 +6957,7 @@ var ONLINE_API="https://mirrorxdeck-match.ihokya.workers.dev";
 var ONLINE={active:false,code:null,seat:null,token:null,ws:null,view:null,
   reconnectTimer:null,reconnectDelay:1000,lastSubmitted:null,lastLogLen:0,
   endModalShownFor:null,opSeq:0,closed:false,clockOffset:0,
-  modalOpen:false,qrShown:false,rematchRequested:false,oppGoneTimer:null,
+  modalOpen:false,qrShown:false,rematchRequested:false,oppGone:false,oppGoneTimer:null,
   proxyKey:null,proxyTimer:null,proxyOpId:null,proxyFallbackKey:null};
 /* The online button/modal only exists in the Cloudflare-hosted
    version (and localhost for development); the Muse shared copy
@@ -7005,7 +7049,7 @@ function bindRoomCodeCopy(){
 }
 function opponentName(){return onlineText("相手","Opponent")}
 function loseText(){
-  return (typeof ONLINE!=="undefined"&&ONLINE.active&&G&&(G.online||G.onlineReplay))
+  return isOnlineOpponent()
     ?opponentName()+(lang==="ja"?"の勝ち…":" wins…"):t("lose");
 }
 function opponentAvatar(){
@@ -7101,7 +7145,7 @@ function onlineEnter(code,seat,token){
     url.searchParams.set("room",code);
     history.replaceState(null,"",url.toString());
   }catch(e){}
-  ONLINE.rematchRequested=false;
+  ONLINE.rematchRequested=false;ONLINE.oppGone=false;
   onlineConnect();
   if(ONLINE.suppressModalOnce){ONLINE.suppressModalOnce=false;renderOnlinePanel()}
   else if(onlineAvailable())openOnlineModal();
@@ -7200,9 +7244,9 @@ function onlineLeave(){
   if(ONLINE.oppGoneTimer){clearTimeout(ONLINE.oppGoneTimer);ONLINE.oppGoneTimer=null}
   if(ONLINE.proxyTimer){clearTimeout(ONLINE.proxyTimer);ONLINE.proxyTimer=null}
   ONLINE.proxyKey=null;ONLINE.proxyOpId=null;ONLINE.proxyFallbackKey=null;
-  ONLINE.modalOpen=false;ONLINE.qrShown=false;ONLINE.rematchRequested=false;
+  ONLINE.modalOpen=false;ONLINE.qrShown=false;ONLINE.rematchRequested=false;ONLINE.oppGone=false;
   closeModal();
-  var wasOnlineReplay=REPLAY.active&&REPLAY.context==="online";
+  var wasOnlineReplay=REPLAY.active;
   if(wasOnlineReplay)clearReplayState();
   if(ONLINE.active&&ONLINE.ws&&ONLINE.ws.readyState===1&&ONLINE.view)
     onlineSend({type:"leave"});
@@ -7228,8 +7272,20 @@ function onlineLeave(){
   renderSetup();
   syncDebugButtons();
 }
-/* Rematch was requested but the opponent has already left: say so,
-   then return to the placement screen after a few seconds. */
+/* Rematch was requested but the opponent has already left: note
+   it under the result text and stay here, so the final board,
+   opponent hand reveal and logs remain viewable. 配置に戻る is
+   left to the player. */
+function onlineRematchOpponentGone(){
+  ONLINE.oppGone=true;
+  ONLINE.rematchRequested=false;
+  renderOnlinePanel();
+  onlineUpdateBattleBar();
+  var inReplay=REPLAY.active&&REPLAY.context==="online";
+  if(!inReplay&&G&&G.online&&G.over)openEndModal();
+}
+/* Opponent vanished before the battle could start: say so, then
+   return to the placement screen after a few seconds. */
 function onlineOpponentGone(preBattle){
   if(ONLINE.oppGoneTimer)return;
   openModal("<h2>"+onlineText("相手がいません。",
@@ -7312,7 +7368,7 @@ function renderOnlinePanel(){
          '<button class="btn primary big" id="btnQueueCpu">🤖'+
           onlineText("CPU戦で待つ","Wait in CPU battle")+"</button>"
         :'<button class="btn primary big" id="btnQueueJoin">'+
-          onlineText("⚡ 自動マッチング（山札・色ランダム）","⚡ Auto match (random deck/color)")+"</button>")+
+          onlineText("⚡ 自動マッチング（色・山札ランダム）","⚡ Auto match (random color/deck)")+"</button>")+
       "</div>"+
       '<p class="hint" id="queueStatus">'+esc(QUEUE.statusText||"")+"</p>"+
       closeRow;
@@ -7457,7 +7513,8 @@ function onlineOnState(view){
     var oppLeft=view.closeReason&&
       (view.closeReason==="left:"+(1-view.seat)||
        view.closeReason==="disconnect:"+(1-view.seat));
-    if(oppLeft&&ONLINE.rematchRequested){onlineOpponentGone();return}
+    if(oppLeft&&(ONLINE.rematchRequested||ONLINE.oppGone)){
+      onlineRematchOpponentGone();return}
     if(oppLeft&&!inOnlineReplay&&!(G&&G.online&&G.over)){
       onlineOpponentGone(true);return;
     }
@@ -7489,7 +7546,7 @@ function onlineOnState(view){
       setup.order=view.ownPlacement.order.slice();
       setup.jokerRole=view.ownPlacement.jokerRole;
       ONLINE.lastSubmitted=setup.order.join(",")+"/"+setup.jokerRole;
-      ONLINE.rematchRequested=false;
+      ONLINE.rematchRequested=false;ONLINE.oppGone=false;
       saveLocal();
       if(onlineAvailable()&&!ONLINE.modalOpen)openOnlineModal();
     }
@@ -7520,7 +7577,7 @@ function onlineOnState(view){
     if(view.phase==="battle"&&prevPhase==="finished"&&view.ownPlacement){
       setup.order=view.ownPlacement.order.slice();
       setup.jokerRole=view.ownPlacement.jokerRole;
-      ONLINE.rematchRequested=false;saveLocal();
+      ONLINE.rematchRequested=false;ONLINE.oppGone=false;saveLocal();
     }
     onlineBuildBattle(view,prevPhase);
     /* Opponent voted (or I switched) while the result modal is
@@ -7777,7 +7834,7 @@ function onlineUpdateBattleBar(){
   }
   /* While the CPU proxies, clocks are frozen: hide both seconds
      and show only the proxy notice; they return on reconnect. */
-  var html=proxyNow?"":"⏱ "+esc(setup.avatar)+" "+clockSpan(me&&me.color,myMs)+
+  var html=proxyNow?"":"🕰️ "+esc(setup.avatar)+" "+clockSpan(me&&me.color,myMs)+
     "\u3000"+opponentAvatar()+" "+clockSpan(opp&&opp.color,opMs);
   if(v.phase==="battle"&&opp&&!opp.connected){
     var nowMs=Date.now()+ONLINE.clockOffset;

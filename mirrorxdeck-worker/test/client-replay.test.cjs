@@ -9,7 +9,7 @@ const assert = require("assert");
 
 function makeEl(depth) { depth = depth || 0;
   const el = {
-    style: {}, children: depth < 2 ? [makeEl(depth+1), makeEl(depth+1), makeEl(depth+1), makeEl(depth+1)] : [], classList: { add() {}, remove() {}, contains: () => false },
+    style: {}, children: depth < 2 ? [makeEl(depth+1), makeEl(depth+1), makeEl(depth+1), makeEl(depth+1)] : [], classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     dataset: {}, value: "", textContent: "", innerHTML: "", className: "",
     disabled: false, scrollTop: 0, scrollHeight: 0, clientHeight: 0,
     appendChild(c) { this.children.push(c); return c; },
@@ -134,6 +134,40 @@ const driver2 = `
   openEndModal();
   out.onlineReplayModal =
     document.getElementById("modalBox").innerHTML;
+  // Online replay loss says 相手の勝ち, never CPUの勝ち; a shared
+  // online replay (no room connection) does too, while a CPU
+  // replay still says CPUの勝ち.
+  G.result = "lose"; G.onlineReplay = true; G.detail = [];
+  openEndModal();
+  out.onlineReplayLoseModal =
+    document.getElementById("modalBox").innerHTML;
+  // Detail log inside a replay has no replay button.
+  openDetail(true);
+  out.detailInReplay =
+    document.getElementById("modalBox").innerHTML;
+  ONLINE.active = false; REPLAY.context = null;
+  openEndModal();
+  out.sharedOnlineLoseModal =
+    document.getElementById("modalBox").innerHTML;
+  G.onlineReplay = false;
+  openEndModal();
+  out.cpuReplayLoseModal =
+    document.getElementById("modalBox").innerHTML;
+  // 配置に戻る from an online replay leaves the room and lands on
+  // the placement screen, not back on the result.
+  ONLINE.active = true; ONLINE.code = "ABC234"; ONLINE.seat = 0;
+  ONLINE.token = "tok"; ONLINE.view = { phase: "finished" };
+  let leaveSent = 0;
+  ONLINE.ws = { readyState: 1, send() { leaveSent++; }, close() {} };
+  REPLAY.active = true; REPLAY.context = "online";
+  const realRenderSetup1 = renderSetup;
+  renderSetup = function() {};
+  backToSetup();
+  renderSetup = realRenderSetup1;
+  out.replayBackSetup = { leaveSent, onlineActive: ONLINE.active,
+    replayActive: REPLAY.active,
+    battleDisplay: document.getElementById("battle").style.display,
+    setupDisplay: document.getElementById("setup").style.display };
   REPLAY.active = false; REPLAY.context = null;
   ONLINE.active = false; ONLINE.view = null; ONLINE.ws = null;
   // Queue-waiting CPU replay stays on this screen, queue intact.
@@ -195,6 +229,38 @@ const driver2 = `
   out.proxy = { move, levels: [...new Set(levels)],
     foeHandSample: foeHands[0], gRestored: G === gBefore,
     proxyIds: proxyHand.map(c => c.id) };
+  // Rematch: result modal closes at battle start and the shown key
+  // resets, so a rematch ending on the same turn count still shows
+  // its result modal.
+  const bp = () => ({ hp: 30, shield: 0, poison: 0, buff: 0,
+    endure: false, fullGuard: false, handCount: 4, deckCount: 20,
+    discard: [], hand: [] });
+  const mkView = (phase, over) => ({ code: "ABC234", mode: "mix",
+    phase, seat: 0, serverNow: Date.now(),
+    players: [{ color: "red", connected: true, rematch: false },
+              { color: "black", connected: true, rematch: false,
+                avatar: "🦊" }],
+    clocks: [{ remainingMs: 162000, running: false },
+             { remainingMs: 162000, running: false }],
+    battle: { turn: 9, current: 0, over, draw: false, winner: 0,
+      log: [], sharedDeckCount: 0, sharedDiscard: [],
+      players: [bp(), bp()] } });
+  ONLINE.active = true; ONLINE.code = "ABC234"; ONLINE.seat = 0;
+  ONLINE.ws = { readyState: 1 }; ONLINE.view = mkView("finished", true);
+  ONLINE.endModalShownFor = "ABC234-9-over";
+  openModal('<div class="endpanel">result</div>');
+  onlineOnState(mkView("battle", false));
+  out.rematchStart = {
+    modalClosed: document.getElementById("modalBg").className
+      .indexOf("open") < 0,
+    keyReset: ONLINE.endModalShownFor === null };
+  onlineOnState(mkView("finished", true));
+  out.rematchEndShownFlag = G.endModalShown;
+  openEndModal();
+  out.rematchEndModal = document.getElementById("modalBox").innerHTML
+    .includes("色/先手交代で再戦");
+  closeModal();
+  ONLINE.active = false; ONLINE.view = null; ONLINE.ws = null;
   // Modal close while connecting (view null) ends waiting.
   ONLINE.active = true; ONLINE.view = null; ONLINE.code = "ABC234";
   let left = 0;
@@ -221,6 +287,19 @@ test("same-screen replay, proxy blindness, online display rows", async () => {
   assert.ok(r.onlineReplayModal.includes("対戦結果に戻る"));
   assert.ok(r.onlineReplayModal.includes("配置に戻る"));
   assert.ok(!r.onlineReplayModal.includes("シャッフルで再戦"));
+  assert.ok(r.onlineReplayLoseModal.includes("相手の勝ち"),
+    r.onlineReplayLoseModal);
+  assert.ok(!r.onlineReplayLoseModal.includes("CPUの勝ち"));
+  assert.ok(r.sharedOnlineLoseModal.includes("相手の勝ち"),
+    r.sharedOnlineLoseModal);
+  assert.ok(!r.sharedOnlineLoseModal.includes("CPUの勝ち"));
+  assert.ok(r.cpuReplayLoseModal.includes("CPUの勝ち"),
+    r.cpuReplayLoseModal);
+  assert.ok(!r.detailInReplay.includes('id="btnReplay"'),
+    r.detailInReplay);
+  assert.deepEqual(r.replayBackSetup, { leaveSent: 1,
+    onlineActive: false, replayActive: false,
+    battleDisplay: "none", setupDisplay: "" });
   assert.deepEqual(r.queueReplay, { active: true, context: "queue",
     queueActive: true, cpuWait: true, hrefSame: true,
     isReplayBoard: true });
@@ -234,5 +313,12 @@ test("same-screen replay, proxy blindness, online display rows", async () => {
     id < 0 && rank === 0), JSON.stringify(r.proxy.foeHandSample));
   assert.equal(r.proxy.gRestored, true);
   assert.equal(r.connectingCloseLeft, 1);
+  assert.deepEqual(r.rematchStart, { modalClosed: true, keyReset: true });
+  assert.equal(r.rematchEndShownFlag, false);
+  assert.equal(r.rematchEndModal, true);
+  // One clock emoji, left of own avatar; none inside the seconds.
+  assert.equal((r.barSpot.match(/🕰️/g) || []).length, 1, r.barSpot);
+  assert.ok(r.barSpot.indexOf("🕰️") < r.barSpot.indexOf("162秒"),
+    r.barSpot);
   console.log("CLIENT_CONTEXT_OK");
 });
