@@ -137,21 +137,10 @@ test("tutorial blocks discard/surrender/detail clicks, look unchanged", () => {
   assert.ok(html.indexOf("#btnSurrender,#btnDetail") < html.indexOf("if(TUTORIAL.step>3)return;"));
 });
 
-test("bookmark/install button in setup header, public host only", () => {
+test("no bookmark/install button in setup header", () => {
   const header = html.slice(html.indexOf('class="topbtns"'),
     html.indexOf('id="subtitle"'));
-  assert.ok(header.indexOf('id="btnContact"') < header.indexOf('id="btnShareX"'));
-  assert.ok(header.indexOf('id="btnShareX"') < header.indexOf('id="btnInstall"'));
-  assert.ok(header.indexOf('id="btnInstall"') < header.indexOf('id="btnLang"'));
-  assert.ok(header.includes(">🔖</button>"));
-  // Same visibility gate as 📩/📤, hidden once installed/standalone
-  assert.ok(html.includes(
-    'onlineAvailable()&&!isStandaloneApp()?"":"none"'));
-  assert.ok(html.includes('window.addEventListener("beforeinstallprompt"'));
-  assert.ok(html.includes("e.preventDefault();deferredInstallPrompt=e;"));
-  assert.ok(html.includes("promptEvent.prompt();"));
-  // Fallback instructions (iOS has no install prompt)
-  assert.ok(html.includes("ホーム画面に追加"));
-  assert.ok(html.includes("Add to Home Screen"));
-  assert.ok(html.includes('window.addEventListener("appinstalled"'));
+  assert.ok(!header.includes('id="btnInstall"'));
+  assert.ok(!html.includes("beforeinstallprompt"));
+  assert.ok(!html.includes("openInstallHelp"));
 });

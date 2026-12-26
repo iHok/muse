@@ -1078,7 +1078,6 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
       <button class="langbtn" id="btnDebugSetup" style="display:none" title="デバッグ">🛠</button>
       <a class="langbtn contactbtn" id="btnContact" href="https://docs.google.com/forms/d/e/1FAIpQLSdsAG9671rPX6HdosyBnq0yoPJw3U14sJukbLq9DVaP1ZTuyA/viewform" target="_blank" rel="noopener noreferrer" style="display:none">📩</a>
       <button class="sharebtn" id="btnShareX" title="共有">📤</button>
-      <button class="sharebtn" id="btnInstall" title="ブックマーク／ホーム画面に追加" style="display:none">🔖</button>
       <button class="langbtn" id="btnLang">English</button>
     </div>
   </div>
@@ -3677,7 +3676,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1651";
+var VERSION="2026.12.26.1707";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -3701,40 +3700,6 @@ function applyManifest(){
     var at=document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if(at)at.setAttribute("content",m.short_name);
   }catch(e){}
-}
-/* Bookmark / install button (🔖 in the setup header, public host
-   only like 📩/📤): keep the browser's install prompt when it
-   offers one (Chrome/Edge on Android/PC); otherwise the button
-   shows manual instructions (iOS Safari has no install prompt). */
-var deferredInstallPrompt=null;
-if(window.addEventListener)window.addEventListener("beforeinstallprompt",function(e){
-  e.preventDefault();deferredInstallPrompt=e;
-});
-if(window.addEventListener)window.addEventListener("appinstalled",function(){
-  deferredInstallPrompt=null;
-  var b=document.getElementById("btnInstall");if(b)b.style.display="none";
-});
-function isStandaloneApp(){
-  try{
-    return (window.matchMedia&&
-      window.matchMedia("(display-mode: standalone)").matches)||
-      navigator.standalone===true;
-  }catch(e){return false}
-}
-function openInstallHelp(){
-  var ja=lang==="ja";
-  openModal("<h2>🔖 "+(ja?"ブックマーク／ホーム画面に追加":
-      "Bookmark / Add to Home Screen")+"</h2>"+
-    "<p>"+(ja?"ホーム画面に追加すると、アプリのようにすぐ開けて、オフラインでもCPU戦ができます。"
-      :"Adding this page to your home screen lets you open it like an app, and CPU battles work offline.")+"</p>"+
-    "<p>"+(ja?"iPhone / iPad（Safari）：共有ボタン（□↑）→「ホーム画面に追加」"
-      :"iPhone / iPad (Safari): Share button → “Add to Home Screen”")+"</p>"+
-    "<p>"+(ja?"Android（Chrome）：メニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」"
-      :"Android (Chrome): menu (⋮) → “Install app” or “Add to Home screen”")+"</p>"+
-    "<p>"+(ja?"PC（Chrome / Edge）：アドレスバー右のインストールアイコン、またはメニュー→「アプリをインストール」"
-      :"PC (Chrome / Edge): install icon in the address bar, or menu → “Install app”")+"</p>"+
-    '<div class="btnrow"><button class="btn" id="installClose">'+t("close")+"</button></div>");
-  $("installClose").onclick=closeModal;
 }
 /* Offline PWA: service worker (sw.js, network-first with cache
    fallback) only on the public Cloudflare host / localhost —
@@ -4005,12 +3970,6 @@ function renderSetup(){
   $("btnShareX").textContent="📤";
   $("btnShareX").title=lang==="ja"?"共有":"Share";
   $("btnShareX").setAttribute("aria-label",$("btnShareX").title);
-  $("btnInstall").style.display=
-    onlineAvailable()&&!isStandaloneApp()?"":"none";
-  $("btnInstall").textContent="🔖";
-  $("btnInstall").title=lang==="ja"?"ブックマーク／ホーム画面に追加":
-    "Bookmark / Add to Home Screen";
-  $("btnInstall").setAttribute("aria-label",$("btnInstall").title);
   $("btnPlaceStart").textContent=t("placeStart");
   $("btnSelectedStart").textContent=t("selectedStart");
   $("quickHint").textContent=t("quickHint");
@@ -6389,14 +6348,6 @@ function init(){
     else if(dy<0&&scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1)
       e.preventDefault();
   },{passive:false});
-  $("btnInstall").onclick=function(){
-    if(deferredInstallPrompt){
-      var promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
-      promptEvent.prompt();
-      if(promptEvent.userChoice)promptEvent.userChoice.then(function(){},
-        function(){});
-    }else openInstallHelp();
-  };
   $("btnShareX").onclick=function(){
     var url=PUBLIC_BASE+"?start=mix";
     var text=shareHeaderText();
