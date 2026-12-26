@@ -831,36 +831,51 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 #cpuHand .hcard.joker .ricon{font-size:15px}
 #cpuHand .hcard.joker .eff{font-size:10.5px}
 @media (min-width:760px){#cpuHand{grid-template-columns:repeat(8,1fr)}}
-/* Short viewports in replay: the face-up opponent hand adds two
-   card rows, so both hands (and the panels around them) shrink
-   together to keep everything on one screen. Taller phones keep
-   the normal sizes. */
+/* Short viewports (small phones): both hands and the panels
+   around them shrink together to keep everything on one screen.
+   Replay adds the face-up opponent hand, so it needs this most,
+   but the normal battle screen gets the same treatment.
+   Taller phones keep the normal sizes. */
 @media (max-height:760px){
-  #battle.replaying .status{padding:4px 8px}
-  #battle.replaying .chips{margin-top:2px;min-height:16px;font-size:10.5px}
-  #battle.replaying .centerpanel{margin:4px 0;padding:5px 7px}
-  #battle.replaying .logcard{padding:4px 6px}
-  #battle.replaying #cpuHand{gap:4px;margin-top:4px}
-  #battle.replaying #cpuHand .hcard{min-height:clamp(52px,8dvh,64px);padding:3px 2px 2px}
-  #battle.replaying #cpuHand .hcard .rank{font-size:12.5px}
-  #battle.replaying #cpuHand .hcard .ricon{font-size:15px}
-  #battle.replaying #cpuHand .hcard{--rname:10.5px}
-  #battle.replaying #cpuHand .hcard .eff{font-size:10px;margin-top:1px}
-  #battle.replaying #cpuHand .hcard .jname{font-size:10px}
-  #battle.replaying #cpuHand .hcard.joker .ricon{font-size:13px}
-  #battle.replaying #cpuHand .hcard.joker .eff{font-size:9.5px}
-  #battle.replaying #hand{gap:4px}
-  #battle.replaying #hand .hcard{min-height:clamp(64px,9.5dvh,78px);padding:3px 2px 2px}
-  #battle.replaying #hand .hcard .rank{font-size:14px}
-  #battle.replaying #hand .hcard .ricon{font-size:17px}
-  #battle.replaying #hand .hcard{--rname:11.5px}
-  #battle.replaying #hand .hcard .eff{font-size:10.5px;margin-top:1px}
-  #battle.replaying #hand .hcard .jname{font-size:11px}
-  #battle.replaying #hand .hcard.joker .ricon{font-size:15px}
-  #battle.replaying #hand .hcard.joker .eff{font-size:10px}
-  #battle.replaying .hcard .wild{font-size:8.5px}
-  #battle.replaying .replaybar{margin-top:4px;padding:4px 6px;font-size:12px}
-  #battle.replaying .replaybar button{padding:4px 8px}
+  #battle .status{padding:4px 8px}
+  #battle .chips{margin-top:2px;min-height:16px;font-size:10.5px}
+  #battle .centerpanel{margin:4px 0;padding:5px 7px}
+  #battle .logcard{padding:4px 6px}
+  #battle .onlinebar{margin-bottom:4px;padding:4px 7px}
+  #battle #cpuHand{gap:4px;margin-top:4px}
+  #battle #cpuHand .hcard{min-height:clamp(52px,8dvh,64px);padding:3px 2px 2px}
+  #battle #cpuHand .hcard .rank{font-size:12.5px}
+  #battle #cpuHand .hcard .ricon{font-size:15px}
+  #battle #cpuHand .hcard{--rname:10.5px}
+  #battle #cpuHand .hcard .eff{font-size:10px;margin-top:1px}
+  #battle #cpuHand .hcard .jname{font-size:10px}
+  #battle #cpuHand .hcard.joker .ricon{font-size:13px}
+  #battle #cpuHand .hcard.joker .eff{font-size:9.5px}
+  #battle #hand{gap:4px}
+  #battle #hand .hcard{min-height:clamp(64px,9.5dvh,78px);padding:3px 2px 2px}
+  #battle #hand .hcard .rank{font-size:14px}
+  #battle #hand .hcard .ricon{font-size:17px}
+  #battle #hand .hcard{--rname:11.5px}
+  #battle #hand .hcard .eff{font-size:10.5px;margin-top:1px}
+  #battle #hand .hcard .jname{font-size:11px}
+  #battle #hand .hcard.joker .ricon{font-size:15px}
+  #battle #hand .hcard.joker .eff{font-size:10px}
+  #battle .hcard .wild{font-size:8.5px}
+  #battle .playrow{margin-top:5px}
+  #battle .playrow #btnPlay{padding:8px 6px;font-size:15.5px}
+  #battle .tutorialbar{padding:6px 8px;font-size:12.5px;margin-top:4px}
+  #battle .replaybar{margin-top:4px;padding:4px 6px;font-size:12px}
+  #battle .replaybar button{padding:4px 8px}
+}
+/* Narrow phones: the battle top row (room code + clock + both
+   seconds) must stay on one line instead of wrapping before the
+   second seconds display. */
+@media (max-width:480px){
+  .onlinebar{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .onlinebar .clockred,.onlinebar .clockblack{padding:0 3px}
+}
+@media (max-width:360px){
+  .onlinebar{font-size:10.5px;padding:4px 5px}
 }
 
 .quickbtn.onlinebtn{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;border-color:#157347}
@@ -3484,7 +3499,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1404";
+var VERSION="2026.12.26.1428";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -7513,7 +7528,11 @@ function onlineOnState(view){
     var oppLeft=view.closeReason&&
       (view.closeReason==="left:"+(1-view.seat)||
        view.closeReason==="disconnect:"+(1-view.seat));
-    if(oppLeft&&(ONLINE.rematchRequested||ONLINE.oppGone)){
+    /* Opponent left/disconnected after the finish: show the
+       no-rematch message and disable the rematch buttons right
+       at detection time, not only when rematch is pressed.
+       The board / logs stay viewable. */
+    if(oppLeft&&(inOnlineReplay||(G&&G.online&&G.over))){
       onlineRematchOpponentGone();return}
     if(oppLeft&&!inOnlineReplay&&!(G&&G.online&&G.over)){
       onlineOpponentGone(true);return;
@@ -7558,7 +7577,12 @@ function onlineOnState(view){
     if(ONLINE.modalOpen)closeOnlineModal();
     if(inOnlineReplay&&view.phase==="finished"){
       /* Stay in the replay; the room-code row picks up the
-         opponent's rematch wish from the fresh view. */
+         opponent's rematch wish from the fresh view. Disconnect
+         state is synced so returning to the result shows the
+         no-rematch message / disabled buttons at once. */
+      var oppR=view.players[1-view.seat];
+      ONLINE.oppGone=!!(oppR&&!oppR.connected);
+      if(ONLINE.oppGone)ONLINE.rematchRequested=false;
       ONLINE.lastLogLen=view.battle?view.battle.log.length:ONLINE.lastLogLen;
       onlineUpdateBattleBar();
       return;
@@ -7580,6 +7604,14 @@ function onlineOnState(view){
       ONLINE.rematchRequested=false;ONLINE.oppGone=false;saveLocal();
     }
     onlineBuildBattle(view,prevPhase);
+    if(view.phase==="finished"){
+      /* Disconnect detection in the finished state: message +
+         disabled rematch buttons immediately; reconnecting
+         re-enables them. */
+      var oppP=view.players[1-view.seat];
+      ONLINE.oppGone=!!(oppP&&!oppP.connected);
+      if(ONLINE.oppGone)ONLINE.rematchRequested=false;
+    }
     /* Opponent voted (or I switched) while the result modal is
        open: refresh it so the rematch notice/selection updates.
        Other modals (detail/decks) and board view are left alone. */
