@@ -871,13 +871,110 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
    seconds) must stay on one line instead of wrapping before the
    second seconds display. */
 @media (max-width:480px){
-  .onlinebar{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .onlinebar .clockred,.onlinebar .clockblack{padding:0 3px}
+  #battle .onlinebar{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #battle .onlinebar .clockred,#battle .onlinebar .clockblack{padding:0 3px}
 }
 @media (max-width:360px){
-  .onlinebar{font-size:10.5px;padding:4px 5px}
+  #battle .onlinebar{font-size:10.5px;padding:4px 5px}
 }
 
+/* Narrow phones, whole screen: setup rows that wrapped onto
+   2-3 lines (quick buttons, color/deck segments, saved decks,
+   settings) tighten text and spacing to use fewer rows.
+   Wider screens keep the normal sizes. #setup/#battle prefixes
+   keep these above the base rules that follow in the sheet. */
+@media (max-width:480px){
+  #setup.wrap{padding:6px 6px 14px}
+  #setup h1{font-size:17px}
+  #setup .subtitle{font-size:10px;margin-bottom:6px}
+  #setup .langbtn,#setup .sharebtn{padding:2px 8px;font-size:10.5px}
+  #setup .quickrow{gap:4px}
+  #setup .quickbtn{font-size:12.5px;padding:8px 3px;white-space:nowrap}
+  #setup .quickhint{font-size:9.5px;margin:3px 1px 0}
+  #setup section.plain{margin-top:7px}
+  #setup section.plain h2{font-size:12px;margin-bottom:3px}
+  #setup .seg{gap:4px;flex-wrap:nowrap}
+  #setup .seg button{padding:5px 16px 5px 6px;font-size:11.5px}
+  #setup .seg button.on::after{right:4px}
+  #setup .seg button .opttitle{font-size:12px;white-space:nowrap}
+  #setup .seg button .suits{margin-left:3px}
+  #setup .seg button small{font-size:9.5px;line-height:1.3}
+  #setup .placehintrow{gap:5px}
+  #setup .placehintrow .hint{font-size:9.5px}
+  #setup .placehintrow .facenote{font-size:9px}
+  #setup .hint{font-size:10px;margin:2px 0 4px}
+  #setup .grid{gap:4px}
+  #setup .slot{min-height:58px;padding:4px 5px 2px}
+  #setup .slot .eff{font-size:10.5px;line-height:1.35;margin-bottom:2px}
+  #setup .slot .ranklab{width:2.4em;font-size:11.5px}
+  #setup .slot .effnum,#setup .slot .effword{font-size:12.5px}
+  #setup .slot .face{font-size:9.5px}
+  #setup .slot .face .effnum{font-size:10.5px}
+  #setup .slot .role{font-size:12px;padding-top:3px}
+  #setup .slot.joker .jokertap{font-size:9px}
+  #setup .btnrow{gap:4px;margin-top:6px;flex-wrap:nowrap}
+  #setup .btn{padding:6px 7px;font-size:11.5px;white-space:nowrap}
+  #setup .btn.big{font-size:13px;padding:8px 6px;min-height:38px}
+  #setup .deckcoderow{gap:4px;margin-top:4px}
+  #setup .deckcoderow input{font-size:12px;padding:6px 7px;letter-spacing:.03em}
+  #setup section.box{padding:6px;margin:6px 0}
+  #setup section.box h2{font-size:12.5px;margin-bottom:4px}
+  #setup .deckrow{gap:4px;margin-top:4px}
+  #setup .deckrow select{min-height:38px;padding:6px;font-size:13px}
+  #setup .iconbtn{width:38px;min-height:38px;font-size:16px}
+  #setup .cpudeckbtn{font-size:18px}
+  #setup .deckstartbtn{padding:0 8px;min-height:38px;font-size:13px}
+  #setup .deckgrid{gap:4px}
+  #setup .deckitem{font-size:11px;padding:4px 6px}
+  #setup .settingrow{gap:5px;padding:5px 0;flex-wrap:nowrap}
+  #setup .settinglabel{width:2.9em;font-size:12px}
+  :root[lang="en"] #setup .settinglabel{width:5em;font-size:11.5px}
+  #setup .soundseg,#setup .duoseg{gap:4px}
+  #setup .soundseg button{padding:6px 4px;font-size:12px;min-width:54px;min-height:38px;white-space:nowrap}
+  #setup .soundseg select,#setup .duoseg select{min-height:38px;padding:6px 4px;font-size:12px}
+  #setup .soundseg button.resetbtn{min-width:38px;width:38px;font-size:15px}
+  #setup .duoseg .duolabel{font-size:12px;padding-left:2px}
+  #setup .avatarbtn.current{width:46px;height:46px;font-size:26px;border-radius:11px}
+  #setup .tonebtn{height:38px;font-size:17px;max-width:34px}
+  #setup .volseg{gap:5px}
+  #setup .volseg input[type=range]{height:34px}
+  #setup .volstack input[type=range]{height:32px}
+  #setup .volseg .volkind{width:2.7em;font-size:11px}
+  #setup .volseg .volval{width:2.9em;font-size:12px}
+  #setup details.rules{padding:6px 8px;margin:6px 0}
+  #setup details.rules summary{font-size:12px;padding:3px 0}
+  #setup .authorfooter{margin:12px 0 6px;font-size:10.5px}
+  #setup .footerlogo{font-size:22px}
+  .modal{padding:11px 9px calc(11px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .modal h2{font-size:15.5px}
+  .endpanel .big{font-size:23px;margin-bottom:9px}
+  .endbtns{gap:5px}
+  .endbtns button{font-size:12.5px;padding:9px 4px;min-height:42px}
+  .endsecondary{gap:5px;margin-top:5px}
+  .endsecondary button{font-size:12px;padding:7px 3px;min-height:38px}
+  .rolegrid{gap:5px}
+  .rolebtn,.revivebtn,.discardcard{padding:7px 8px 6px;min-height:50px}
+  .rolebtn .rn,.revivebtn .rn,.discardcard .rn{font-size:14px}
+  .rolebtn .re,.revivebtn .re,.discardcard .re{font-size:12px}
+}
+@media (max-width:360px){
+  #setup .quickbtn{font-size:11.5px;padding:7px 2px}
+  #setup .seg button{padding:4px 13px 4px 5px;font-size:10.5px}
+  #setup .seg button .opttitle{font-size:11px}
+  #setup .seg button small{font-size:9px}
+  #setup .slot{min-height:54px}
+  #setup .btn.big{font-size:12px;padding:7px 4px}
+  #setup .deckrow select{font-size:12px}
+  #setup .iconbtn{width:34px;font-size:15px}
+  #setup .deckstartbtn{padding:0 6px;font-size:12px}
+  #setup .settinglabel{width:2.7em;font-size:11.5px}
+  :root[lang="en"] #setup .settinglabel{width:4.6em;font-size:11px}
+  #setup .soundseg button{font-size:11px;min-width:48px;padding:5px 3px}
+  #setup .soundseg select,#setup .duoseg select{font-size:11px;padding:5px 3px}
+  #setup .soundseg button.resetbtn{min-width:34px;width:34px}
+  #setup .duoseg .duolabel{font-size:11px}
+  #setup .avatarbtn.current{width:42px;height:42px;font-size:24px}
+}
 .quickbtn.onlinebtn{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;border-color:#157347}
 .qrwrap{text-align:center;margin:10px 0}
 .qrwrap canvas{background:#fff;border-radius:10px;padding:10px;max-width:100%;height:auto}
@@ -3499,7 +3596,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1428";
+var VERSION="2026.12.26.1433";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name

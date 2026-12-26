@@ -17,7 +17,7 @@ test("short-viewport shrink applies to the normal battle screen", () => {
 
 test("battle top row stays on one line on narrow phones", () => {
   assert.ok(html.includes("@media (max-width:480px){"));
-  assert.ok(/\.onlinebar\{font-size:11px;padding:4px 6px;white-space:nowrap/.test(html));
+  assert.ok(/#battle \.onlinebar\{font-size:11px;padding:4px 6px;white-space:nowrap/.test(html));
 });
 
 test("no-rematch state syncs at disconnect detection in finished", () => {
@@ -25,4 +25,11 @@ test("no-rematch state syncs at disconnect detection in finished", () => {
   assert.ok(html.includes("ONLINE.oppGone=!!(oppR&&!oppR.connected)"));
   assert.ok(html.includes(
     'if(oppLeft&&(inOnlineReplay||(G&&G.online&&G.over)))'));
+});
+
+test("narrow phones shrink the whole setup screen", () => {
+  assert.ok(html.includes("#setup .quickbtn{font-size:12.5px;padding:8px 3px;white-space:nowrap}"));
+  assert.ok(html.includes("#setup .seg{gap:4px;flex-wrap:nowrap}"));
+  assert.ok(html.includes("#setup .settingrow{gap:5px;padding:5px 0;flex-wrap:nowrap}"));
+  assert.ok(html.includes("#setup .deckrow{gap:4px;margin-top:4px}"));
 });
