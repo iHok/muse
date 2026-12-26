@@ -794,26 +794,6 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   .rolegrid{grid-template-columns:repeat(4,1fr)}
   .modal{max-width:920px}
 }
-/* PC battle: use the spare height for card-shaped cards and larger
-   text instead of stretching the central log panel. Short windows
-   keep the max-height shrink rules below. */
-@media (min-width:760px) and (min-height:761px){
-  #battle .centerpanel{flex:0 1 34dvh}
-  #battle #hand .hcard{min-height:clamp(150px,21dvh,185px);padding:8px 5px 7px}
-  #battle #hand .hcard .rank{font-size:21px}
-  #battle #hand .hcard .ricon{font-size:34px;line-height:1.2;margin-top:4px}
-  #battle #hand .hcard{--rname:16.5px}
-  #battle #hand .hcard .eff{font-size:15px;margin-top:4px}
-  #battle #hand .hcard .jname{font-size:15px}
-  #battle #hand .hcard.joker .ricon{font-size:27px}
-  #battle #hand .hcard.joker .eff{font-size:14px}
-  #battle #hand .hcard .wild{font-size:11px}
-  #battle .status .name,#battle .status .hpnum{font-size:19px}
-  #battle .logcard{font-size:13.5px}
-  #battle .logcard .effline{font-size:17px}
-  #battle .logcard.previewcard{font-size:14.5px}
-  #battle .tutorialbar{font-size:15px;padding:10px 12px}
-}
 /* wide PC: each placement frame is one wide row — the pair's two cards
    side by side (♥1 effect　♦K effect), role name below the divider */
 @media (min-width:1024px){
@@ -825,7 +805,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 }
 .sharebtn{background:rgba(6,24,18,.5);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:900;flex:none;margin-top:1px}
 .tutorialbar{background:rgba(43,94,167,.97);color:#fff;border:1px solid #7db3e8;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:700;margin:6px 0 0;display:flex;gap:8px;align-items:center;flex:none}
-.tutorialbar .ttext{flex:1}
+.tutorialbar .ttext{flex:1;cursor:pointer}
 .tutorialbar button{background:#eaf3ff;border:1px solid #7db3e8;border-radius:7px;padding:5px 10px;font-weight:800;color:#173a63}
 /* Tutorial guidance is brightness only (no frame: frames already
    mean combo kinds). Targets stay bright, the rest dim; step 3
@@ -884,9 +864,34 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #battle .hcard .wild{font-size:8.5px}
   #battle .playrow{margin-top:5px}
   #battle .playrow #btnPlay{padding:8px 6px;font-size:15.5px}
-  #battle .tutorialbar{padding:6px 8px;font-size:12.5px;margin-top:4px}
+  #battle .tutorialbar{padding:6px 8px;font-size:12.5px;margin-top:4px;gap:5px}
+  #battle .tutorialbar button{padding:4px 7px;font-size:12px;white-space:nowrap}
   #battle .replaybar{margin-top:4px;padding:4px 6px;font-size:12px}
   #battle .replaybar button{padding:4px 8px}
+}
+/* PC battle (wide screens, incl. app panels whose height is
+   under 761px): use the spare height for card-shaped cards and
+   larger text instead of stretching the central log panel.
+   Placed after the max-height shrink block above so that block
+   (meant for small phones) cannot override PC sizes; the dvh
+   clamps still fit shorter PC windows. */
+@media (min-width:760px) and (min-height:561px){
+  #battle .centerpanel{flex:1 1 auto;min-height:0}
+  #battle #hand{gap:7px}
+  #battle #hand .hcard{min-height:clamp(124px,19dvh,168px);padding:8px 6px 7px}
+  #battle #hand .hcard .rank{font-size:20px}
+  #battle #hand .hcard .ricon{font-size:28px;line-height:1.2;margin-top:4px}
+  #battle #hand .hcard{--rname:16px}
+  #battle #hand .hcard .eff{font-size:14.5px;margin-top:4px}
+  #battle #hand .hcard .jname{font-size:14.5px}
+  #battle #hand .hcard.joker .ricon{font-size:23px}
+  #battle #hand .hcard.joker .eff{font-size:13.5px}
+  #battle #hand .hcard .wild{font-size:11.5px}
+  #battle #cpuHand .hcard{min-height:clamp(84px,12dvh,108px);padding:5px 4px 4px}
+  #battle #cpuHand .hcard .rank{font-size:17px}
+  #battle #cpuHand .hcard .ricon{font-size:20px}
+  #battle #cpuHand .hcard{--rname:14px}
+  #battle #cpuHand .hcard .eff{font-size:13px}
 }
 /* Narrow phones: the battle top row (room code + clock + both
    seconds) must stay on one line instead of wrapping before the
@@ -894,9 +899,13 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 @media (max-width:480px){
   #battle .onlinebar{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #battle .onlinebar .clockred,#battle .onlinebar .clockblack{padding:0 3px}
+  #battle .tutorialbar{font-size:12px;padding:6px 7px;gap:5px}
+  #battle .tutorialbar button{padding:4px 7px;font-size:12px;white-space:nowrap}
 }
 @media (max-width:360px){
   #battle .onlinebar{font-size:10.5px;padding:4px 5px}
+  #battle .tutorialbar{font-size:11.5px;padding:5px 6px;gap:4px}
+  #battle .tutorialbar button{padding:3px 6px;font-size:11.5px}
 }
 
 /* Narrow phones, whole screen: setup rows that wrapped onto
@@ -948,8 +957,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #setup .deckgrid{gap:4px}
   #setup .deckitem{font-size:11px;padding:4px 6px}
   #setup .settingrow{gap:5px;padding:5px 0;flex-wrap:nowrap}
-  #setup .settinglabel{width:2.9em;font-size:12px}
-  :root[lang="en"] #setup .settinglabel{width:5em;font-size:11.5px}
+  #setup .settinglabel{width:max-content;min-width:3.1em;font-size:12px}
+  :root[lang="en"] #setup .settinglabel{width:max-content;min-width:5em;font-size:11.5px}
   #setup .soundseg,#setup .duoseg{gap:4px}
   #setup .soundseg button{padding:6px 4px;font-size:12px;min-width:54px;min-height:38px;white-space:nowrap}
   #setup .soundseg select,#setup .duoseg select{min-height:38px;padding:6px 4px;font-size:12px}
@@ -960,7 +969,7 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #setup .volseg{gap:5px}
   #setup .volseg input[type=range]{height:34px}
   #setup .volstack input[type=range]{height:32px}
-  #setup .volseg .volkind{width:2.7em;font-size:11px}
+  #setup .volseg .volkind{width:max-content;min-width:3.1em;font-size:11px}
   #setup .volseg .volval{width:2.9em;font-size:12px}
   #setup details.rules{padding:6px 8px;margin:6px 0}
   #setup details.rules summary{font-size:12px;padding:3px 0}
@@ -988,8 +997,8 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
   #setup .deckrow select{font-size:12px}
   #setup .iconbtn{width:34px;font-size:15px}
   #setup .deckstartbtn{padding:0 6px;font-size:12px}
-  #setup .settinglabel{width:2.7em;font-size:11.5px}
-  :root[lang="en"] #setup .settinglabel{width:4.6em;font-size:11px}
+  #setup .settinglabel{width:max-content;min-width:3.1em;font-size:11.5px}
+  :root[lang="en"] #setup .settinglabel{width:max-content;min-width:4.6em;font-size:11px}
   #setup .soundseg button{font-size:11px;min-width:48px;padding:5px 3px}
   #setup .soundseg select,#setup .duoseg select{font-size:11px;padding:5px 3px}
   #setup .soundseg button.resetbtn{min-width:34px;width:34px}
@@ -3667,7 +3676,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1457";
+var VERSION="2026.12.26.1638";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -4754,6 +4763,17 @@ function doPlay(actor,cards,revivePicks){
   if(statSegs.length)addDetail(G.turn,(lang==="ja"?"結果：":"Result: ")+statSegs.join("　／　"));
   foe.endure=false;foe.fullGuard=false;
   G.selected={};
+  /* Tutorial final step: the forced combo play is only a demo.
+     Show its result briefly, then automatically return to the
+     state before the cards were played — the battle never
+     continues (or ends) with the tutorial still up, and the
+     player is not stuck with a meaningless forced pair. */
+  if(typeof TUTORIAL!=="undefined"&&TUTORIAL.pendingReturn){
+    G.busy=true;
+    renderBattle();
+    TUTORIAL.returnTimer=setTimeout(tutorialAutoReturn,1400);
+    return;
+  }
   if(checkEnd()){if(!G.replay)playEndSfx();renderBattle();return}
   G.turn++;
   G.current=foe;
@@ -4987,7 +5007,7 @@ function renderBattle(){
     ?deckHead+' <button class="discardbtn" data-pile="'+discardWhich+'" aria-label="捨札（全体）を見る">捨札 <span class="decknum">'+discardTotal+"</span></button>"
     :deckHead+' <button class="discardbtn" data-pile="'+discardWhich+'" aria-label="View discard pile (all)">Discard <span class="decknum">'+discardTotal+"</span></button>";
   $("btnSurrender").textContent=t("surrender");
-  $("btnSurrender").style.display=(G.over||G.replay)?"none":"";
+  $("btnSurrender").style.display=(G.over||G.replay||(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&TUTORIAL.step>=4))?"none":"";
   $("playRow").style.display=G.replay?"none":"";
   $("btnDetail").textContent=t("detail");
   syncDebugButtons();
@@ -5021,7 +5041,13 @@ function renderBattle(){
     playBtn.innerHTML=lang==="ja"
       ?"<span>"+sel.length+"枚</span>"+pills+"<span>を出す</span>"
       :"<span>"+t("play")(sel.length)+"</span>"+pills;
-    playBtn.disabled=G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
+    /* Tutorial step 3 (combo): a single-card play is dimmed and
+       disabled so the combo is what gets played; from step 4 on
+       (even after deselecting down to one card) it is playable. */
+    var tutSingle=typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&
+      (TUTORIAL.step===2&&sel.length===1||TUTORIAL.step>=4);
+    playBtn.classList.toggle("tut-pass-dim",!!tutSingle);
+    playBtn.disabled=tutSingle||G.busy||G.current!==G.you||!validPlay(sel,G.you.hand.length);
   }else{
     playBtn.textContent=t("pass");
     /* Tutorial: passing would loop the guidance forever, so the
@@ -5032,7 +5058,7 @@ function renderBattle(){
   }
   var desBtn=$("btnDeselect");
   desBtn.textContent=t("deselect");
-  desBtn.disabled=G.over||G.busy||G.current!==G.you||!sel.length;
+  desBtn.disabled=G.over||G.busy||G.current!==G.you||!sel.length||(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&TUTORIAL.step>=4);
   if(G.over&&!G.replay)scheduleEndModal();
   renderTutorial();
 }
@@ -5404,7 +5430,7 @@ function renderHand(){
       !canJoinSelection(sel,card,G.you.hand);
     b.className="hcard"+(card.joker?" joker":"")+(isSel?" sel":"")+(kind?" sel-"+kind:"")+
       (cant?" cant":"")+(tutIds?(tutIds[card.id]?" tut-bright":" tut-dim"):"");
-    b.disabled=G.over||G.busy||G.current!==G.you||cant||!!G.replay;
+    b.disabled=G.over||G.busy||G.current!==G.you||cant||!!G.replay||!!(tutIds&&!tutIds[card.id]&&!isSel)||(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&TUTORIAL.step>=4);
     var entries;
     if(resolved&&isSel){
       entries=resolved.entries.filter(function(e){return e.card===card})
@@ -6204,6 +6230,7 @@ function init(){
     if(G.busy||G.current!==G.you)return;
     var sel=selectedCards();
     if(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&!sel.length)return;
+    if(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&(TUTORIAL.step>=4||(TUTORIAL.step===2&&sel.length===1)))return;
     if(!validPlay(sel,G.you.hand.length))return;
     /* Necromancer ⚰️Revive: choose the card(s) to bring back before the
        play resolves (only when an eligible discard exists;
@@ -6226,6 +6253,7 @@ function init(){
   };
   $("btnSurrender").onclick=function(){
     if(!G||G.over)return;
+    if(typeof TUTORIAL!=="undefined"&&TUTORIAL.active&&TUTORIAL.step>=4)return;
     openModal("<h2>"+t("surrenderQ")+"</h2>"+
       '<div class="btnrow"><button class="btn" id="surCancel">'+t("cancel")+'</button>'+
       '<button class="btn danger" id="surYes">'+t("surrenderYes")+"</button></div>");
@@ -6626,24 +6654,27 @@ function replayInit(){
    startBattle): you go first and the first draw pairs with the
    strongest number in hand. Step 0 is a one-line introduction:
    tapping anywhere advances to card selection without selecting
-   a card. Later steps advance on their own — select a card, form
-   a combo, play — and Next/Skip stay available. Highlighting is
-   guidance only: step 1 brightens cards that can be part of a
-   combo, step 2 cards that would form a combo with the current
-   selection, step 3 pulses the Play button. Outside
-   cards remain selectable; tapping one ends the highlight effect
-   for the rest of the tutorial. */
-var TUTORIAL={active:false,step:0,highlight:true};
+   a card. Later steps advance by screen tap or on their own —
+   select a card, form a combo, play — with no Next button
+   (step 1 keeps Next) and an End button throughout. Highlighting is
+   guidance only: from the introduction (step 0) on, the same
+   shadow state as the selection steps brightens cards that can
+   form a combo with the current selection; step 3 pulses the
+   Play button. Selecting a card during the introduction skips
+   the selection step (step 1) and goes straight to the combo
+   step (step 2) — or to step 3 if the selection already forms
+   a combo. Shadowed cards are not selectable. */
+var TUTORIAL={active:false,step:0,highlight:true,beforePlay:null,pendingReturn:false,returnTimer:null};
 var TUTORIAL_STEPS=[
   ["ミラクデクは、ポーカーの役とキャラの効果を組み合わせた対戦カードゲームです。",
    "MirrorXDeck is a battle card game combining poker hands with character effects."],
-  ["カードをタップして選んでみましょう。","Tap a card to select it."],
+  ["明るいカードをタップしてください。","Tap a bright card."],
   ["同じ数字や同じキャラのカードで「役」ができ、効果が強くなります。",
    "Cards with the same number or character form a combo and get stronger."],
   ["「出す」ボタンで効果が発動します。相手のHPを0にすれば勝ちです。",
    "Press Play to trigger the effects. Reduce the foe's HP to 0 to win."],
-  ["以上でチュートリアルは終了です。もう一度最初から始めますか？",
-   "That is the end of the tutorial. Start it again from the beginning?"],
+  ["チュートリアルは以上です。出す前に戻ります。",
+   "That is the end of the tutorial. Returning to before you played."],
 ];
 function tutorialEligible(){
   try{return !localStorage.getItem("mirrorxdeck-tutorial-done")}
@@ -6652,7 +6683,7 @@ function tutorialEligible(){
 function tutorialMaybeStart(){
   if(!G||G.online||G.replay)return;
   if(!tutorialEligible())return;
-  TUTORIAL.active=true;TUTORIAL.step=0;TUTORIAL.highlight=true;
+  TUTORIAL.active=true;TUTORIAL.step=0;TUTORIAL.highlight=true;TUTORIAL.beforePlay=null;TUTORIAL.pendingReturn=false;if(TUTORIAL.returnTimer){clearTimeout(TUTORIAL.returnTimer);TUTORIAL.returnTimer=null}
 }
 /* Move a card matching the strongest number in hand to the top of
    the deck (the end drawCards pops from), preferring your own
@@ -6713,20 +6744,20 @@ function tutorialCompletingIds(sel,hand){
    ended by an outside tap, step 3 (Play button instead), not
    your turn, or no targets at all. */
 function tutorialHighlightIds(){
-  if(!TUTORIAL.active||!TUTORIAL.highlight||TUTORIAL.step<1||TUTORIAL.step>=3)return null;
+  if(!TUTORIAL.active||!TUTORIAL.highlight||TUTORIAL.step>=3)return null;
   if(!G||G.online||G.replay||G.over||G.current!==G.you)return null;
   var sel=selectedCards();
-  var ids=TUTORIAL.step===1?tutorialPossibleComboIds(G.you.hand)
-    :tutorialCompletingIds(sel,G.you.hand);
+  var ids=tutorialCompletingIds(sel,G.you.hand);
   sel.forEach(function(c){ids[c.id]=true});
   return Object.keys(ids).length?ids:null;
 }
 function tutorialEnd(markDone){
   if(markDone){try{localStorage.setItem("mirrorxdeck-tutorial-done","1")}catch(e){}}
-  TUTORIAL.active=false;
+  if(TUTORIAL.returnTimer){clearTimeout(TUTORIAL.returnTimer);TUTORIAL.returnTimer=null}
+  TUTORIAL.active=false;TUTORIAL.beforePlay=null;TUTORIAL.pendingReturn=false;
   var bar=$("tutorialBar");if(bar)bar.style.display="none";
   var pb=$("btnPlay");if(pb){pb.classList.remove("tut-play");pb.classList.remove("tut-pass-dim")}
-  /* Skipping mid-step must clear the card dimming too. */
+  /* Finishing mid-step must clear the card dimming too. */
   if(G&&!G.online&&!G.replay&&$("battle").style.display!=="none")
     renderHand();
 }
@@ -6738,31 +6769,89 @@ function tutorialAdvance(){
   else if(G&&!G.online&&!G.replay)renderBattle();
   else renderTutorial();
 }
-/* Auto-advance: step 1 on any selection, step 2 once the
-   selection forms a combo. Runs before the hand renders so the
-   highlight matches the step shown. */
+/* Auto-advance: selecting a card during the introduction skips
+   the selection step straight to the combo step; a selection
+   that already forms a combo goes straight to the play step.
+   Runs before the hand renders so the highlight matches the
+   step shown. */
 function tutorialCheckAdvance(){
   if(!TUTORIAL.active||!G||G.online||G.replay)return;
   var sel=selectedCards();
-  if(TUTORIAL.step===1&&sel.length)TUTORIAL.step=2;
-  if(TUTORIAL.step===2&&sel.length>=2&&combo(sel).valid)TUTORIAL.step=3;
+  if(TUTORIAL.step<=2&&sel.length>=2&&combo(sel).valid){TUTORIAL.step=3;return}
+  if(TUTORIAL.step<=1&&sel.length)TUTORIAL.step=2;
+}
+/* Snapshot of the battle just before the tutorial play, so the
+   final step can automatically return to before the cards
+   were played instead of forcing that play on the battle. */
+function tutorialSnapshotBeforePlay(){
+  try{
+    return JSON.parse(JSON.stringify(G,function(k,v){
+      return k==="cpuTimer"?undefined:v;
+    }));
+  }catch(e){return null}
+}
+/* Restore the pre-play snapshot. The tutorial stays on its
+   final step showing only the end text (plus Finish); battle
+   input is blocked until Finish, so play cannot continue or
+   be lost with the tutorial remaining. */
+function tutorialAutoReturn(){
+  TUTORIAL.returnTimer=null;
+  var snap=TUTORIAL.beforePlay;
+  TUTORIAL.beforePlay=null;TUTORIAL.pendingReturn=false;
+  if(G&&G.cpuTimer)clearTimeout(G.cpuTimer);
+  if(snap){
+    G=snap;
+    G.current=G.current&&G.current.key==="cpu"?G.cpu:G.you;
+    G.first=G.first&&G.first.key==="cpu"?G.cpu:G.you;
+    G.busy=false;G.over=false;G.endModalShown=false;G.endModalPending=false;
+    G.selected={}; /* back to the initial state, selection cleared */
+  }
+  TUTORIAL.active=true;TUTORIAL.step=TUTORIAL_STEPS.length-1;
+  try{localStorage.setItem("mirrorxdeck-tutorial-done","1")}catch(e){}
+  if(G&&!G.online&&!G.replay)renderBattle();
+}
+function tutorialFinishFinal(){
+  /* Finish pressed during the brief result display: return
+     first, never continue from the played state. */
+  if(TUTORIAL.pendingReturn){
+    if(TUTORIAL.returnTimer){clearTimeout(TUTORIAL.returnTimer);TUTORIAL.returnTimer=null}
+    tutorialAutoReturn();
+  }
+  tutorialEnd(true);
+  if(G&&!G.online&&!G.replay)renderBattle();
 }
 function tutorialOnPlay(actor){
-  if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===3)tutorialAdvance();
+  if(TUTORIAL.active&&actor===G.you&&TUTORIAL.step===3){
+    TUTORIAL.beforePlay=tutorialSnapshotBeforePlay();
+    TUTORIAL.pendingReturn=true;
+    TUTORIAL.step=TUTORIAL_STEPS.length-1;
+  }
 }
-/* Introduction step: a tap anywhere on the battle screen moves
-   to card selection. Capture phase + stopPropagation keeps the
-   tap from also selecting a card or pressing a button; the
-   tutorial bar's own Next/Skip buttons keep working. */
+/* Step 1: a tap anywhere advances (Next also kept).
+   Steps 2-4: only tapping the prominent tutorial bar advances.
+   Capture phase + stopPropagation keeps the tap from also
+   selecting a card or pressing a button; interactive elements
+   (buttons, hand cards, links, inputs) keep working normally,
+   and a hand card tap goes through as a selection. */
 var tutorialIntroTapBound=false;
 function tutorialBindIntroTap(){
   if(tutorialIntroTapBound)return;
   tutorialIntroTapBound=true;
   document.addEventListener("click",function(e){
-    if(!TUTORIAL.active||TUTORIAL.step!==0)return;
+    if(!TUTORIAL.active)return;
     if(!G||G.online||G.replay)return;
     var t=e.target;
-    if(t&&t.closest&&t.closest("#btnTutorialNext,#btnTutorialSkip"))return;
+    /* During the tutorial the discard pile, surrender and detail
+       log are not selectable (look unchanged, clicks just do
+       nothing and do not advance the tutorial either). */
+    if(t&&t.closest&&t.closest("#btnSurrender,#btnDetail,.discardbtn,.deckbtn")){
+      e.preventDefault();e.stopPropagation();return;
+    }
+    if(TUTORIAL.step>3)return;
+    if(t&&t.closest&&t.closest("button,a,input,select,textarea,#hand .hcard,#modalBg"))return;
+    /* Steps 2-4: only the prominent tutorial bar advances;
+       other screen taps do nothing. Step 1 keeps tap-anywhere. */
+    if(TUTORIAL.step>=1&&!(t&&t.closest&&t.closest("#tutorialBar")))return;
     e.preventDefault();
     e.stopPropagation();
     tutorialAdvance();
@@ -6788,26 +6877,17 @@ function renderTutorial(){
   if(TUTORIAL.step>=TUTORIAL_STEPS.length-1){
     bar.innerHTML='<span class="ttext">💡 '+
       esc(TUTORIAL_STEPS[TUTORIAL.step][ja?0:1])+"</span>"+
-      '<button id="btnTutorialRestart">'+(ja?"最初から始める":"Restart")+"</button>"+
-      '<button id="btnTutorialFinish">'+(ja?"終了する":"Finish")+"</button>";
-    $("btnTutorialRestart").onclick=function(){
-      /* Not marked done yet, so a fresh CPU battle re-rigs and
-         replays the tutorial from the introduction. */
-      if(G&&G.cpuTimer)clearTimeout(G.cpuTimer);
-      TUTORIAL.active=false;
-      startBattle(false);
-    };
-    $("btnTutorialFinish").onclick=function(){
-      tutorialEnd(true);
-      if(G&&!G.online&&!G.replay)renderBattle();
-    };
+      '<button id="btnTutorialFinish">'+(ja?"終了":"Finish")+"</button>";
+    $("btnTutorialFinish").onclick=tutorialFinishFinal;
     return;
   }
+  /* Next only on step 1; steps 2-4 advance by screen tap. */
   bar.innerHTML='<span class="ttext">💡 '+
     esc(TUTORIAL_STEPS[TUTORIAL.step][ja?0:1])+"</span>"+
-    '<button id="btnTutorialNext">'+(ja?"次へ":"Next")+"</button>"+
-    '<button id="btnTutorialSkip">'+(ja?"スキップ":"Skip")+"</button>";
-  $("btnTutorialNext").onclick=tutorialAdvance;
+    (TUTORIAL.step===0
+      ?'<button id="btnTutorialNext">'+(ja?"次へ":"Next")+"</button>":"")+
+    '<button id="btnTutorialSkip">'+(ja?"終了":"Finish")+"</button>";
+  if(TUTORIAL.step===0)$("btnTutorialNext").onclick=tutorialAdvance;
   $("btnTutorialSkip").onclick=function(){
     tutorialEnd(true);
     if(G&&!G.online&&!G.replay)renderBattle();
