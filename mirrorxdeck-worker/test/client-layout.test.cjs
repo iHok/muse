@@ -33,3 +33,12 @@ test("narrow phones shrink the whole setup screen", () => {
   assert.ok(html.includes("#setup .settingrow{gap:5px;padding:5px 0;flex-wrap:nowrap}"));
   assert.ok(html.includes("#setup .deckrow{gap:4px;margin-top:4px}"));
 });
+
+test("narrow phones shrink modal interiors incl. online modal", () => {
+  const tail = html.slice(html.indexOf("modal interiors"));
+  assert.ok(tail.includes("#modalBox .btnrow .btn,#modalBox .btn.big{font-size:12.5px"));
+  assert.ok(tail.includes("#modalBox .onlinemodal input{font-size:13px"));
+  assert.ok(tail.includes("#modalBox .onlinemodal .roomhead{font-size:11.5px}"));
+  assert.ok(html.includes('class="hint roomhead"'));
+  assert.ok(!html.includes('class="hint" style="font-size:14px"'));
+});

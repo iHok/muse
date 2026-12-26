@@ -986,6 +986,52 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .onlinemodal{width:100%}
 .modal .onlinemodal .btnrow{max-width:none;margin-left:0;width:100%;justify-content:flex-start}
 .onlinemodal h2,.onlinemodal .hint{width:100%;text-align:left}
+.onlinemodal .roomhead{font-size:14px}
+/* Narrow phones, modal interiors: the online modal (and every
+   other modal) shrinks like the setup/battle screens. Placed at
+   the end of the sheet with #modalBox specificity so the base
+   .modal/.btn.big/.onlinemodal input rules above cannot win. */
+@media (max-width:480px){
+  #modalBox.modal{padding:11px 9px calc(11px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #modalBox h2{font-size:15.5px;margin-bottom:4px}
+  #modalBox p{font-size:11.5px;line-height:1.5}
+  #modalBox .hint{font-size:10.5px;margin:2px 0 4px;line-height:1.45}
+  #modalBox .onlinemodal .roomhead{font-size:12.5px}
+  #modalBox .btnrow{gap:4px;margin-top:6px}
+  #modalBox .btnrow .btn,#modalBox .btn.big{font-size:12.5px;padding:8px 5px;min-height:38px;border-radius:9px;white-space:nowrap}
+  #modalBox .onlinemodal input{font-size:13px;padding:7px 6px;letter-spacing:.08em;min-height:38px}
+  #modalBox .qrwrap{margin:6px 0}
+  #modalBox .qrwrap canvas{padding:6px;width:min(200px,70vw)}
+  #modalBox .avatargrid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+  #modalBox .avatargrid .avatarbtn{height:40px;font-size:21px}
+  #modalBox .avatargroup h3{font-size:11.5px;margin:8px 0 4px}
+  #modalBox .jokerhead h2{font-size:15.5px}
+  #modalBox .jokershort{font-size:11.5px;margin-top:5px}
+  #modalBox #jokerDetail{padding:6px 7px}
+  #modalBox .roletable{font-size:11.5px}
+  #modalBox .roletable th,#modalBox .roletable td{padding:4px 5px}
+  #modalBox .discardsec{padding:6px 7px 7px;margin-top:7px}
+  #modalBox .discardsec h3{font-size:12px}
+  #modalBox .deckpreview{margin-top:7px}
+  #modalBox .deckmeta{font-size:11.5px;margin-bottom:4px}
+  #modalBox .deckgrid{gap:4px}
+  #modalBox .deckitem{font-size:11.5px;padding:4px 6px}
+  #modalBox #detailText{font-size:10.5px;padding:5px}
+  #modalBox #renameInput{font-size:14px;padding:8px;min-height:38px}
+  #modalBox #copyText{font-size:11px;padding:6px}
+  #modalBox #jokerCancel{padding:7px 14px;font-size:13px;min-height:38px;min-width:104px}
+  #modalBox .dbggrid{gap:4px}
+  #modalBox .dbglist{font-size:11.5px;padding:5px 7px}
+}
+@media (max-width:360px){
+  #modalBox h2{font-size:14.5px}
+  #modalBox .hint{font-size:10px}
+  #modalBox .onlinemodal .roomhead{font-size:11.5px}
+  #modalBox .btnrow .btn,#modalBox .btn.big{font-size:11.5px;padding:7px 3px}
+  #modalBox .onlinemodal input{font-size:12px;padding:6px 4px}
+  #modalBox .avatargrid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
+  #modalBox .avatargrid .avatarbtn{height:36px;font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -3596,7 +3642,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1433";
+var VERSION="2026.12.26.1436";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -7545,7 +7591,7 @@ function renderOnlinePanel(){
   /* Close button: hidden while preparing/ready with an opponent. */
   var showClose=phase!=="placement";
   body.innerHTML=
-    '<p class="hint" style="font-size:14px">'+
+    '<p class="hint roomhead">'+
     roomHeaderHTML(v,me,{copy:phase!=="placement"})+
       (opp?"　"+esc(opp.avatar||"🙂")+" "+opponentName()+
         (opp.connected?"":onlineText("（切断中）"," (disconnected)")):"")+
