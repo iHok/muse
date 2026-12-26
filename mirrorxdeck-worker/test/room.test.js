@@ -133,7 +133,7 @@ test("Fischer clock: 162s, +5s per move, timeout auto-passes", () => {
 });
 
 test("battle disconnect freezes both clocks; CPU proxy after 13s, no forfeit", () => {
-  assert.equal(DISCONNECT_GRACE_MS, 54_000);
+  assert.equal(DISCONNECT_GRACE_MS, 5 * 60_000);
   assert.equal(PROXY_AFTER_MS, 13_000);
   const { room, clock } = makeRoom();
   startBattle(room);
@@ -209,13 +209,10 @@ test("surrender and rematch swap color and first player", () => {
   room.handle(0, { type: "rematch" });
   assert.equal(room.state.phase, "finished"); // needs both
   room.handle(1, { type: "rematch" });
-  assert.equal(room.state.phase, "placement");
+  // Rematch starts immediately: no placement / ready step.
+  assert.equal(room.state.phase, "battle");
   assert.deepEqual(room.state.players.map((p) => p.color),
     colorsBefore.map((c) => (c === "red" ? "black" : "red")));
-  // Ready again: first player must be the other seat.
-  room.handle(0, { type: "ready" });
-  room.handle(1, { type: "ready" });
-  assert.equal(room.state.phase, "battle");
   assert.equal(room.state.firstSeat, 1 - firstBefore);
   assert.deepEqual(room.state.clocks, [CLOCK_INITIAL_MS, CLOCK_INITIAL_MS]);
 });
@@ -293,7 +290,7 @@ test("rematch shuffle vote: mixed same/shuffle placements", () => {
   assert.equal(room.state.players[0].rematch, "same");
   assert.equal(room.viewFor(1).players[0].rematch, "same");
   room.handle(1, { type: "rematch", shuffle: true });
-  assert.equal(room.state.phase, "placement");
+  assert.equal(room.state.phase, "battle"); // starts immediately
   assert.deepEqual(room.state.players[0].order, order0); // unchanged
   const shuffled = room.state.players[1].order;
   assert.deepEqual([...shuffled].sort((a, b) => a - b), ORDER); // valid permutation
@@ -302,10 +299,6 @@ test("rematch shuffle vote: mixed same/shuffle placements", () => {
   // Each client sees only its own placement for adoption.
   assert.deepEqual(room.viewFor(1).ownPlacement.order, shuffled);
   assert.deepEqual(room.viewFor(0).ownPlacement.order, order0);
-  // Both ready -> battle with the chosen placements.
-  room.handle(0, { type: "ready" });
-  room.handle(1, { type: "ready" });
-  assert.equal(room.state.phase, "battle");
   assert.deepEqual(room.state.battle.replay.o[0], order0);
   assert.deepEqual(room.state.battle.replay.o[1], shuffled);
   void order1;
@@ -480,4 +473,28 @@ test("disconnect after finish closes room for rematch waiter", () => {
   assert.equal(room.tick(), true);
   assert.equal(room.state.phase, "closed");
   assert.equal(room.state.closeReason, "disconnect:1");
+});
+
+test("rematch vote can be switched before both vote", () => {
+  const { room } = makeRoom();
+  startBattle(room);
+  room.handle(room.state.battle.current, { type: "surrender" });
+  room.handle(0, { type: "rematch" });
+  assert.equal(room.state.players[0].rematch, "same");
+  room.handle(0, { type: "rematch", shuffle: true });
+  assert.equal(room.state.players[0].rematch, "shuffle");
+  assert.equal(room.state.phase, "finished"); // still needs opponent
+  room.handle(1, { type: "rematch" });
+  assert.equal(room.state.phase, "battle"); // immediate start
+});
+
+test("preparation/rematch disconnect grace is 5 minutes, not 54s", () => {
+  const { room, clock } = makeRoom(); // placement
+  room.setConnected(1, false);
+  clock.advance(54_000 + 1);
+  assert.equal(room.tick(), false);
+  assert.equal(room.state.phase, "placement");
+  clock.advance(DISCONNECT_GRACE_MS - 54_000);
+  assert.equal(room.tick(), true);
+  assert.equal(room.state.phase, "waiting");
 });

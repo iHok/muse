@@ -10,14 +10,14 @@ import {
 
 export const CLOCK_INITIAL_MS = 162_000; // Fischer: 162s each
 export const CLOCK_INCREMENT_MS = 5_000; // +5s after each move
-export const DISCONNECT_GRACE_MS = 54_000; // 54 seconds (pre/post battle)
+export const DISCONNECT_GRACE_MS = 5 * 60_000; // 5 minutes (preparation / rematch wait; waiting rooms use WAITING_TTL_MS)
 export const PROXY_AFTER_MS = 13_000; // battle: CPU proxy after 13s disconnected
 export const WAITING_TTL_MS = 30 * 60_000;
 export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
 // Clients older than this are told to refresh before they wait or
 // play: server judging cannot fix a stale client's previews/text.
-export const MIN_CLIENT_VERSION = "2026.12.26.1112";
+export const MIN_CLIENT_VERSION = "2026.12.26.1224";
 export function isStaleVersion(v) {
   if (typeof v !== "string") return true;
   const a = v.split(".").map((x) => parseInt(x, 10));
@@ -547,7 +547,8 @@ export class RoomCore {
     if (s.players.every((p) => p && p.rematch)) {
       // Swap colors and first player. Same-deck voters keep their
       // placement; shuffle voters get a random placement and Joker
-      // role pre-filled (clients adopt it and may still edit).
+      // role. The rematch starts immediately: no preparation /
+      // ready step (clients adopt ownPlacement from the view).
       for (const p of s.players) {
         p.color = p.color === "red" ? "black" : "red";
         p.ready = false;
@@ -558,13 +559,7 @@ export class RoomCore {
         p.rematch = false;
       }
       s.nextFirstSeat = s.firstSeat === null ? null : otherSeat(s.firstSeat);
-      s.battle = null;
-      s.clocksFrozen = false;
-      s.turnDeadline = null;
-      s.turnRemainingMs = null;
-      s.phase = "placement";
-      s.phaseAt = this.now;
-      this.armDisconnectClocks();
+      this.startBattle();
     }
     return { ok: true };
   }
@@ -599,8 +594,8 @@ export class RoomCore {
     const s = this.s;
     if (!s || s.phase === "closed") return false;
     let changed = false;
-    // Disconnect grace outside battle: close (or return the host
-    // to recruiting) after 54s. In battle there is no disconnect
+    // Disconnect grace in preparation / after the finish: close
+    // (or return the host to recruiting) after 5 minutes. In battle there is no disconnect
     // forfeit any more: after 13s the remaining player's client
     // plays that side by CPU proxy, and the player may return and
     // take over from the current state at any time.

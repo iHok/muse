@@ -233,6 +233,11 @@ body.battling{position:fixed;inset:0;width:100%;height:100%;padding-bottom:0;ove
 .status.dead .hpbar{background:#262b30}
 .status.dead .hpbar i{background:#4a5158}
 .status.dead .hpnum{color:#8a939c}
+/* Current player's panel: gold frame so whose turn it is reads at a glance. */
+.status.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.55),0 0 12px rgba(242,193,78,.35)}
+.clockred{color:#b3352b;background:#fbe3e0;font-weight:800;padding:0 4px;border-radius:4px;font-variant-numeric:tabular-nums}
+.clockblack{color:#111;background:#f3ecd9;font-weight:800;padding:0 4px;border-radius:4px;font-variant-numeric:tabular-nums}
+.endbtns button.selected{outline:3px solid #fff3c4;outline-offset:-3px;box-shadow:0 0 0 2px #7a5a12,0 0 12px rgba(242,193,78,.8)}
 @media (prefers-reduced-motion:reduce){
   .status.crit .hpnum,.status.crit .hpbar i{animation:none}
 }
@@ -1154,7 +1159,7 @@ var T={
   jokerShort:"数値・マーク万能。ジョーカー専用の13役割から選びます。ジョーカーで役が成立すると、プレイ全体の数値効果に係数0.9が掛かります。",
   jokerDetailBtn:"詳細",deselect:"選択解除",
   jokerDetail:"ジョーカー専用の13役割から選んだ役割の効果を使います。全役割に共通で1枚ドローが付き、各ボタンの表示が実際の効果です（博徒は合計2枚ドロー）。選んだ役割は効果だけで、キャラ成分には数えません（数値・マークの万能札として数値成分を補います）。効果の先頭がメイン効果で、保持強化は先頭効果に乗ります（踊り子は⬆️強化自体がメイン効果です）。係数0.9は種類ごとの合計に掛かり切り捨て・最低1です（例：ダメージ合計10・回復合計5なら9と4。ドロー・破棄・盗む・自傷はそのまま）。配置画面で選んだ初期役割が、対戦でジョーカーを引いた時の初期役割になります。プレイ中は、ダブルタップで役割変更できます（選択後に再タップ）。",
-  detailTitle:"詳細ログ",download:"📥 ログ保存",copyLog:"📋 ログコピー",copiedLog:"コピー済み ✓",
+  detailTitle:"詳細ログ",download:"ログ保存",copyLog:"ログコピー",copiedLog:"コピー済み ✓",
   yourHandLabel:"あなた手札",cpuHandLabel:"CPU手札",finalHands:"試合終了時の手札",noHandCards:"なし",
   copyFail:"自動コピーできませんでした。下のテキストを長押し（または全選択）してコピーしてください。",back:"戻る",close:"閉じる",
   passLog:"パス",noCombo:"なし",resultYou:"あなた",resultCpu:"CPU",
@@ -1191,7 +1196,7 @@ var T={
   jokerShort:"Wild number and suit. Choose from 13 dedicated Joker roles. If a combo is made with the Joker, all numeric effects of the play are multiplied by 0.9.",
   jokerDetailBtn:"Details",deselect:"Deselect",
   jokerDetail:"Uses the effect of the chosen one of 13 dedicated Joker roles. Every role draws 1 card in common, and each button shows the actual effect (Gambler draws 2 in total). The chosen role is effect-only and does not count for the character component (the Joker completes the number component as a wild number/suit). The first-listed effect is the main effect, and a held buff lands on it (for the Dancer, the ⬆️buff itself is the main effect). The 0.9 factor applies to each effect-type total, rounded down, minimum 1 (e.g. damage total 10 and heal total 5 become 9 and 4; draw/discard/steal/self-damage are unchanged). The starting role chosen on the placement screen is the role when drawn. In battle, double-tap the Joker to change its role (re-tap it after selecting).",
-  detailTitle:"Detailed log",download:"📥 Save log",copyLog:"📋 Copy log",copiedLog:"Copied ✓",
+  detailTitle:"Detailed log",download:"Save log",copyLog:"Copy log",copiedLog:"Copied ✓",
   yourHandLabel:"Your hand",cpuHandLabel:"CPU hand",finalHands:"Final hands",noHandCards:"none",
   copyFail:"Automatic copy failed. Long-press (or select all) the text below to copy it.",back:"Back",close:"Close",
   passLog:"Pass",noCombo:"None",resultYou:"You",resultCpu:"CPU",
@@ -3440,7 +3445,7 @@ function loadLocal(){
 
 
 /* ================= version / PWA / deck share code ================= */
-var VERSION="2026.12.26.1112";
+var VERSION="2026.12.26.1224";
 var PUBLIC_BASE="https://mirrorxdeck.pages.dev/";
 /* PWA manifest: static manifest.webmanifest (Japanese name) is the
    fallback; when JS runs, swap in a blob manifest whose name
@@ -3930,7 +3935,7 @@ function renderRules(){
    [ja?"オンライン対戦":"Online battle","<ul>"+
    "<li>"+(ja?"部屋コード対戦と自動マッチングがあります。持ち時間は各162秒で、1手ごとに5秒回復します（上限なし）。持ち時間が0になると自動パスします（手札上限の時はランダムに1枚出します）。":"Room-code battles and auto match. Each player has 162 seconds, +5 seconds per move (no cap). At 0 seconds you auto-pass (or play a random card at the hand limit).")+"</li>"+
    "<li>"+(ja?"対戦中に切断しても負けにはなりません。切断した時点で両者の持ち時間が止まり（着手による5秒回復も止まります）、切断が13秒続くと切断側は「普通」の強さのCPU代行で打ち続けます。復帰すれば、CPUが打った手も含めたその時点の状態から引き継げます。両者とも切断している間は進行も止まります。":"Disconnecting mid-battle is not a loss. Both clocks stop at the disconnect (including the +5-second increment), and after 13 seconds a Normal-strength CPU plays the disconnected side. Return to take over from the current state, including moves the CPU made. If both players are disconnected, play stops too.")+"</li>"+
-   "<li>"+(ja?"降参はそのまま負けです。対戦開始前（入室待ち・準備中）と対戦終了後の切断は54秒で部屋が閉じる等の扱いになります。再戦は両者の希望で成立し、色と先手が交代します。":"Surrender is a loss as usual. Disconnecting before the battle (waiting/preparing) or after it ends closes the room after 54 seconds. A rematch needs both players to want one, and swaps color and first player.")+"</li>"+
+   "<li>"+(ja?"降参はそのまま負けです。入室待ちの部屋は30分で期限切れになります。準備中と対戦終了後（再戦待ち）の切断は5分で部屋が閉じる等の扱いになります。再戦は両者の希望で成立し、色と先手が交代してそのまま開始します。":"Surrender is a loss as usual. A waiting room expires after 30 minutes. Disconnecting while preparing or after the battle ends (waiting for a rematch) closes the room after 5 minutes. A rematch needs both players to want one, swaps color and first player, and starts right away.")+"</li>"+
    "</ul>"],
    [ja?"キャラ一覧（効果）":"Characters (effects)",
    '<p class="hint">'+(ja?"n＝数字、絵札は10":"n = rank, face cards = 10")+"</p>"+
@@ -4736,8 +4741,8 @@ function renderBattle(){
      (the element is recreated by the innerHTML above each render,
      so this never stacks listeners). */
   attachDebugLongPress(youEl.querySelector(".ownavatar"));
-  cpuEl.className="status"+hpStageClass(G.cpu.hp);
-  youEl.className="status"+hpStageClass(G.you.hp);
+  cpuEl.className="status"+hpStageClass(G.cpu.hp)+(!G.over&&G.current===G.cpu?" turn":"");
+  youEl.className="status"+hpStageClass(G.you.hp)+(!G.over&&G.current===G.you?" turn":"");
   $("turnLabel").textContent=G.over?t("endTitle"):turnLabelText(G.turn);
   $("turnLabel").className="turnpill"+(G.over?" endtitle":"");
   /* Deck/discard counts stay visible after the battle ends too.
@@ -4921,13 +4926,13 @@ function openEndModal(){
     var oppRematch=v&&v.players[1-ONLINE.seat]&&v.players[1-ONLINE.seat].rematch;
     var myRematch=v&&v.players[ONLINE.seat]&&v.players[ONLINE.seat].rematch;
     openModal('<div class="endpanel">'+contactLinkHTML()+'<div class="big">'+omsg+'</div>'+
-      (oppRematch&&!myRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。"+(oppRematch==="shuffle"?"（シャッフル）":""),
+      (oppRematch?'<p class="hint">'+onlineText("相手が再戦を希望しています。"+(oppRematch==="shuffle"?"（シャッフル）":""),
         "Your opponent wants a rematch."+(oppRematch==="shuffle"?" (shuffle)":""))+"</p>":"")+
       (myRematch&&!oppRematch?'<p class="hint">'+onlineText("相手の再戦希望を待っています…","Waiting for your opponent to accept a rematch…")+"</p>":"")+
       '<div class="endbtns">'+
-      '<button class="primary" id="btnOnlineRematch"'+(myRematch?" disabled":"")+">"+
-        onlineText("再戦（色・先手交代）","Rematch (swap color & first)")+"</button>"+
-      '<button class="primary" id="btnOnlineRematchShuffle"'+(myRematch?" disabled":"")+">🔀 "+
+      '<button class="primary'+(myRematch==="same"?" selected":"")+'" id="btnOnlineRematch">'+
+        onlineText("色/先手交代で再戦","Rematch with swapped color/first")+"</button>"+
+      '<button class="primary'+(myRematch==="shuffle"?" selected":"")+'" id="btnOnlineRematchShuffle">'+
         t("rematchShuffle")+"</button>"+
       replayBtnHTML()+
       '<button id="btnBackSetup">'+onlineText("配置に戻る","Back to setup")+"</button></div>"+
@@ -4939,8 +4944,10 @@ function openEndModal(){
       if(!vv||vv.phase==="closed"){onlineOpponentGone();return}
       ONLINE.rematchRequested=true;
       onlineSend({type:"rematch",shuffle:!!shuffle});
-      $("btnOnlineRematch").disabled=true;
-      $("btnOnlineRematchShuffle").disabled=true;
+      /* Switchable until both have voted: highlight the choice
+         instead of disabling (server accepts vote changes). */
+      $("btnOnlineRematch").classList.toggle("selected",!shuffle);
+      $("btnOnlineRematchShuffle").classList.toggle("selected",!!shuffle);
     };
     $("btnOnlineRematch").onclick=function(){voteRematch(false)};
     $("btnOnlineRematchShuffle").onclick=function(){voteRematch(true)};
@@ -4967,7 +4974,7 @@ function openEndModal(){
       ?'<button class="primary" id="btnReplayReturnResult">'+
         onlineText("対戦結果に戻る","Back to result")+"</button>"
       :(G.replay?"":'<button class="primary" id="btnRematchSame">'+t("rematchSame")+"</button>")+
-       '<button class="primary" id="btnRematchShuffle">🔀 '+t("rematchShuffle")+"</button>"+
+       '<button class="primary" id="btnRematchShuffle">'+t("rematchShuffle")+"</button>"+
        replayBtnHTML())+
     '<button id="btnBackSetup">'+(onlineReplay?onlineText("配置に戻る","Back to setup"):t("backSetup"))+"</button></div>"+
     '<div class="endsecondary"><button id="btnEndDetail">'+t("detail")+"</button>"+
@@ -6332,11 +6339,8 @@ function renderReplayBar(){
   bar.style.display="flex";
   var ja=lang==="ja";
   bar.innerHTML=
-    (REPLAY.context
-      ?'<button id="btnReplayReturn">'+
-        (REPLAY.context==="online"
-          ?(ja?"対戦結果に戻る":"Back to result")
-          :(ja?"対戦に戻る":"Back to battle"))+"</button>"
+    (REPLAY.context==="queue"
+      ?'<button id="btnReplayReturn">'+(ja?"対戦に戻る":"Back to battle")+"</button>"
       :"")+
     '<button id="btnReplayShare" title="'+(ja?"共有":"Share")+'">'+(ja?"共有":"Share")+"</button>"+
     '<button id="btnReplayResult">'+(ja?"結果":"Result")+"</button>"+
@@ -6926,8 +6930,8 @@ function staleVersionPrompt(onDecline){
   if(stalePromptShown)return;
   stalePromptShown=true;
   var ok=confirm(onlineText(
-    "新しい版があります。画面を更新しますか？\n（いいえで待ち状態を終了します）",
-    "A new version is available. Reload the page?\n(No ends waiting.)"));
+    "現在のバージョンが古いため、オンライン対戦が出来ません。画面を更新しますか？",
+    "Your version is too old for online battles. Reload the page?"));
   stalePromptShown=false;
   if(ok){location.reload();return}
   if(onDecline)onDecline();
@@ -7248,11 +7252,9 @@ function renderOnlinePanel(){
   if(h)h.textContent=onlineText("🌐 オンライン対戦","🌐 Online battle");
   var rules=$("onlineRules");
   if(rules)rules.innerHTML=onlineText(
-    "持ち時間162秒、1手毎に5秒回復。対戦中に切断すると両者の時計が止まり、"+
-    "13秒で切断側はCPU代行になります（復帰すればそのまま引き継げます）<br>"+
+    "持ち時間162秒、1手毎に5秒回復、切断時はCPUに切り替わります<br>"+
     "山札と色のルールは、部屋作成側の設定が適用されます",
-    "162 seconds each, +5 seconds per move. Disconnecting mid-battle stops both clocks; "+
-    "after 13 seconds a CPU plays that side (return to take over as-is).<br>"+
+    "162 seconds each, +5 seconds per move; disconnecting switches that side to CPU.<br>"+
     "Deck and color rules follow the room creator's settings.");
   var closeRow='<div class="btnrow"><button class="btn big" id="btnOnlineClose">'+
     onlineText("閉じる","Close")+"</button></div>";
@@ -7464,7 +7466,19 @@ function onlineOnState(view){
       return;
     }
     if(inOnlineReplay)clearReplayState();
+    /* Rematch starts immediately (no preparation step): adopt the
+       server-side own placement (shuffled deck) for later setup. */
+    if(view.phase==="battle"&&prevPhase==="finished"&&view.ownPlacement){
+      setup.order=view.ownPlacement.order.slice();
+      setup.jokerRole=view.ownPlacement.jokerRole;
+      ONLINE.rematchRequested=false;saveLocal();
+    }
     onlineBuildBattle(view,prevPhase);
+    /* Opponent voted (or I switched) while the result modal is
+       open: refresh it so the rematch notice/selection updates.
+       Other modals (detail/decks) and board view are left alone. */
+    if(view.phase==="finished"&&$("btnOnlineRematch")&&
+       $("modalBg").className.indexOf("open")>=0)openEndModal();
     maybeOnlineProxy(view);
   }
 }
@@ -7696,18 +7710,30 @@ function onlineUpdateBattleBar(){
   }
   var spot=$("onlineClockSpot");if(!spot)return;
   if(disc==="self"){
-    spot.textContent=onlineText("接続が切れました。再接続中…",
-      "Disconnected. Reconnecting…");
+    spot.textContent=ONLINE.closed
+      ?onlineText("部屋は閉じられました。","The room was closed.")
+      :onlineText("接続が切れました。再接続中…",
+        "Disconnected. Reconnecting…");
     return;
   }
   var myMs=onlineClockMs(v,ONLINE.seat);
   var opMs=onlineClockMs(v,1-ONLINE.seat);
-  var html=esc(setup.avatar)+" ⏱"+clockText(myMs||0)+
-    "\u3000"+opponentAvatar()+" ⏱"+clockText(opMs||0);
+  var clockSpan=function(color,ms){
+    return '<span class="'+(color==="red"?"clockred":"clockblack")+
+      '">⏱'+clockText(ms||0)+"</span>"};
+  var proxyNow=false;
   if(v.phase==="battle"&&opp&&!opp.connected){
     var nowMs=Date.now()+ONLINE.clockOffset;
-    if(opp.proxyActive||(opp.proxyAt&&nowMs>=opp.proxyAt))
-      html+="\u3000"+onlineText("🤖 CPU代行中","🤖 CPU proxy playing");
+    proxyNow=!!(opp.proxyActive||(opp.proxyAt&&nowMs>=opp.proxyAt));
+  }
+  /* While the CPU proxies, clocks are frozen: hide both seconds
+     and show only the proxy notice; they return on reconnect. */
+  var html=proxyNow?"":esc(setup.avatar)+" "+clockSpan(me&&me.color,myMs)+
+    "\u3000"+opponentAvatar()+" "+clockSpan(opp&&opp.color,opMs);
+  if(v.phase==="battle"&&opp&&!opp.connected){
+    var nowMs=Date.now()+ONLINE.clockOffset;
+    if(proxyNow)
+      html+=onlineText("🤖 CPU代行中","🤖 CPU proxy playing");
     else if(opp.proxyAt){
       var left=Math.max(0,Math.ceil((opp.proxyAt-nowMs)/1000));
       html+="\u3000"+onlineText("相手が切断中（あと"+left+"秒でCPU代行）",
