@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   RoomCore, CLOCK_INITIAL_MS, CLOCK_INCREMENT_MS, DISCONNECT_GRACE_MS,
+  isStaleVersion, MIN_CLIENT_VERSION,
 } from "../src/room.js";
 import { validPlay } from "../src/game.js";
 
@@ -130,8 +131,8 @@ test("Fischer clock: 162s, +5s per move, timeout auto-passes", () => {
   assert.equal(room.state.battle.replay.a.at(-1)[4], 1);
 });
 
-test("disconnect pauses turn timer; grace expiry forfeits (2min)", () => {
-  assert.equal(DISCONNECT_GRACE_MS, 120_000);
+test("disconnect pauses turn timer; grace expiry forfeits (54s)", () => {
+  assert.equal(DISCONNECT_GRACE_MS, 54_000);
   const { room, clock } = makeRoom();
   startBattle(room);
   const cur = room.state.battle.current;
@@ -139,7 +140,7 @@ test("disconnect pauses turn timer; grace expiry forfeits (2min)", () => {
   room.setConnected(cur, false);
   assert.equal(room.state.turnDeadline, null);
   assert.ok(room.state.turnRemainingMs <= CLOCK_INITIAL_MS - 10_000 + 50);
-  clock.advance(60_000);
+  clock.advance(30_000);
   room.tick();
   assert.equal(room.state.phase, "battle"); // still within grace, timer paused
   room.setConnected(cur, true); // reconnect in time
@@ -313,7 +314,7 @@ test("non-turn player disconnect: grace expiry forfeits, remaining wins", () => 
   const cur = room.state.battle.current;
   const opp = 1 - cur;
   room.setConnected(opp, false); // not their turn
-  // The remaining player's clock keeps running, but the 2-minute
+  // The remaining player's clock keeps running, but the 54-second
   // grace expires before the 162s clock, so disconnect forfeits.
   clock.advance(DISCONNECT_GRACE_MS + 1);
   assert.equal(room.tick(), true);
@@ -347,14 +348,31 @@ test("never-connected player in auto-match battle forfeits after grace", () => {
   assert.equal(room.state.battle.surrenderedBy, 1);
 });
 
-test("placement disconnect before start closes room, opponent notified via closeReason", () => {
+test("guest disconnect in placement returns host to recruiting", () => {
   const { room, clock } = makeRoom(); // placement phase, both connected
   room.setConnected(1, false);
   clock.advance(DISCONNECT_GRACE_MS + 1);
   assert.equal(room.tick(), true);
-  assert.equal(room.state.phase, "closed");
-  assert.equal(room.state.closeReason, "disconnect:1");
-  assert.equal(room.viewFor(0).closeReason, "disconnect:1");
+  assert.equal(room.state.phase, "waiting");
+  assert.equal(room.state.players[1], null);
+  assert.equal(room.state.players[0].ready, false);
+  // A new guest can join the same room code.
+  assert.deepEqual(room.join({ avatar: "🐰", tokenHash: "h2" }), { seat: 1 });
+  assert.equal(room.state.phase, "placement");
+});
+
+test("guest leave in placement returns host to recruiting", () => {
+  const { room } = makeRoom();
+  assert.equal(room.handle(1, { type: "leave" }).ok, true);
+  assert.equal(room.state.phase, "waiting");
+  assert.equal(room.state.players[1], null);
+});
+
+test("stale client version detection", () => {
+  assert.equal(isStaleVersion(MIN_CLIENT_VERSION), false);
+  assert.equal(isStaleVersion("2026.12.25.2313"), true);
+  assert.equal(isStaleVersion(undefined), true);
+  assert.equal(isStaleVersion("9999.1.1.1"), false);
 });
 
 test("never-connected guest in placement also expires", () => {
@@ -367,8 +385,8 @@ test("never-connected guest in placement also expires", () => {
   assert.equal(room.state.phase, "placement");
   now += DISCONNECT_GRACE_MS + 1; room.now = now;
   assert.equal(room.tick(), true);
-  assert.equal(room.state.phase, "closed");
-  assert.equal(room.state.closeReason, "disconnect:1");
+  assert.equal(room.state.phase, "waiting"); // host recruits again
+  assert.equal(room.state.players[1], null);
 });
 
 test("disconnect after finish closes room for rematch waiter", () => {

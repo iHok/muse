@@ -10,10 +10,23 @@ import {
 
 export const CLOCK_INITIAL_MS = 162_000; // Fischer: 162s each
 export const CLOCK_INCREMENT_MS = 5_000; // +5s after each move
-export const DISCONNECT_GRACE_MS = 120_000; // 2 minutes
+export const DISCONNECT_GRACE_MS = 54_000; // 54 seconds
 export const WAITING_TTL_MS = 30 * 60_000;
 export const PLACEMENT_TTL_MS = 10 * 60_000;
 export const FINISHED_TTL_MS = 60 * 60_000;
+// Clients older than this are told to refresh before they wait or
+// play: server judging cannot fix a stale client's previews/text.
+export const MIN_CLIENT_VERSION = "2026.12.26.0950";
+export function isStaleVersion(v) {
+  if (typeof v !== "string") return true;
+  const a = v.split(".").map((x) => parseInt(x, 10));
+  const b = MIN_CLIENT_VERSION.split(".").map((x) => parseInt(x, 10));
+  if (a.length !== b.length || a.some((x) => !Number.isInteger(x))) return true;
+  for (let i = 0; i < b.length; i++) {
+    if (a[i] !== b[i]) return a[i] < b[i];
+  }
+  return false;
+}
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const otherSeat = (s) => 1 - s;
@@ -490,10 +503,28 @@ export class RoomCore {
     return { ok: true };
   }
   leave(seat) {
+    // Guest leaves before the battle: the host goes back to
+    // recruiting instead of losing the room.
+    if (this.s.phase === "placement" && seat === 1 && this.s.players[0]) {
+      this.returnToWaiting();
+      this.bump();
+      return { ok: true };
+    }
     this.s.phase = "closed";
     this.s.closeReason = "left:" + seat;
     this.bump();
     return { ok: true };
+  }
+  returnToWaiting() {
+    this.s.players[1] = null;
+    const host = this.s.players[0];
+    if (host) { host.ready = false; host.rematch = false; }
+    this.s.battle = null;
+    this.s.phase = "waiting";
+    this.s.phaseAt = this.now;
+    this.s.closeReason = null;
+    this.s.turnDeadline = null;
+    this.s.turnRemainingMs = null;
   }
 
   // Advance timers. Returns true if state changed.
@@ -518,6 +549,10 @@ export class RoomCore {
       const seat = expired[0];
       if (s.phase === "battle" && s.battle && !s.battle.over) {
         this.surrender(seat, "disconnect");
+        changed = true;
+      } else if (s.phase === "placement" && seat === 1 && s.players[0]) {
+        // Guest never came back: host returns to recruiting.
+        this.returnToWaiting();
         changed = true;
       } else if (s.phase === "placement" || s.phase === "finished") {
         s.phase = "closed";

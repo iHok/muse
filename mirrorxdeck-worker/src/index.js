@@ -4,7 +4,7 @@
 //   POST /rooms/:code/join      join room   -> {code, seat, token}
 //   GET  /rooms/:code/ws        WebSocket; first message {type:"auth",token}
 //   GET  /health
-import { RoomCore } from "./room.js";
+import { RoomCore, isStaleVersion, MIN_CLIENT_VERSION } from "./room.js";
 import { QueueCore } from "./queue.js";
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
@@ -63,7 +63,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === "OPTIONS")
       return new Response(null, { status: 204, headers: corsHeaders(req) });
-    if (url.pathname === "/health") return json(req, { ok: true });
+    if (url.pathname === "/health") return json(req, { ok: true, minClientVersion: MIN_CLIENT_VERSION });
 
     if (url.pathname === "/queue/ws") {
       const origin = req.headers.get("Origin") || "";
@@ -78,6 +78,8 @@ export default {
         return json(req, { error: "rate_limited" }, 429);
       let body;
       try { body = await req.json(); } catch { return json(req, { error: "bad_json" }, 400); }
+      if (isStaleVersion(body.version))
+        return json(req, { error: "stale_version", minVersion: MIN_CLIENT_VERSION }, 426);
       for (let attempt = 0; attempt < 8; attempt++) {
         const code = randomCode();
         const token = randomToken();
@@ -105,6 +107,8 @@ export default {
           return json(req, { error: "rate_limited" }, 429);
         let body = {};
         try { body = await req.json(); } catch { /* avatar optional */ }
+        if (isStaleVersion(body.version))
+          return json(req, { error: "stale_version", minVersion: MIN_CLIENT_VERSION }, 426);
         const token = randomToken();
         const res = await stub.fetch("https://room/join", {
           method: "POST",
@@ -184,6 +188,11 @@ export class Room {
           const msg = JSON.parse(event.data);
           this.room.now = Date.now();
           if (seat < 0) {
+            if (msg.type === "auth" && isStaleVersion(msg.version)) {
+              server.send(JSON.stringify({ type: "error", error: "stale_version", minVersion: MIN_CLIENT_VERSION }));
+              server.close(4004, "stale version");
+              return;
+            }
             if (msg.type !== "auth" || !msg.token) {
               server.send(JSON.stringify({ type: "error", error: "auth_required" }));
               return;
@@ -268,6 +277,11 @@ export class Queue {
         const msg = JSON.parse(event.data);
         this.core.now = Date.now();
         if (msg.type === "join") {
+          if (isStaleVersion(msg.version)) {
+            server.send(JSON.stringify({ type: "error", error: "stale_version", minVersion: MIN_CLIENT_VERSION }));
+            try { server.close(4004, "stale version"); } catch {}
+            return;
+          }
           const r = this.core.join(id, msg.avatar, msg);
           if (r.matched) await this.createMatch(r.matched);
           else server.send(JSON.stringify(
